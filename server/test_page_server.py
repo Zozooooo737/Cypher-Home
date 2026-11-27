@@ -4,7 +4,7 @@
 #   server\.venv\Scripts\python server\test_page_server.py
 # Arrêt : Ctrl+C.
 #
-# Même port que test_upload_server.py (8000) : ne pas lancer les deux serveurs en même temps.
+# Même port que main.py (8000) : ne pas lancer les deux serveurs en même temps.
 # Seule la page / est servie en GET ; aucun fichier du disque n'est lu.
 # Pas d'authentification ni de TLS : serveur de test provisoire, sans lien avec le futur dashboard (D5).
 

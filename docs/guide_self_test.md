@@ -38,11 +38,11 @@ docker compose exec mosquitto mosquitto_sub -u cypherhome-server -P <MQTT_PASSWO
 ```
 Attendu : le terminal attend, sans message d'erreur.
 
-**Terminal 3 : serveur HTTP de test**
+**Terminal 3 : serveur Cypher Home**
 ```powershell
-server\.venv\Scripts\python server\test_upload_server.py
+server\.venv\Scripts\python server\main.py
 ```
-Attendu : `ecoute sur 0.0.0.0:8000, POST /upload (Ctrl+C pour arreter)`.
+Attendu : `Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)`. MongoDB doit être démarré (`docker compose up -d` dans `docker/`).
 
 **Terminal 4 : carte**
 ```powershell
