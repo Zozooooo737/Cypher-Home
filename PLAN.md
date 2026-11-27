@@ -186,7 +186,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Livrable : entités et attributs consignés dans DECISIONS.md, section « Modèle de données (D7) ».
   - Validation : chaque fonction retenue (ESSENTIEL et IMPORTANT) a sa collection.
   - Dépend de : P0.1, P2.2, P2.3, D4, D7.
-- [ ] **P5.2 Serveur Python** (ESSENTIEL)
+- [x] **P5.2 Serveur Python** (ESSENTIEL)
+  - Note : critère atteint le 2026-11-27 (mesures publiées avec mosquitto_pub : valide enregistrée, hors plage, champ manquant et sans fuseau rejetés ; 65 tests pytest ; self-test PHOTO HTTP vérifié sur la carte). Réception MQTT (mesures, événements, statut), POST /upload, routes GET /api ; détails dans DECISIONS.md, bloc « Serveur (P5.2) ». Sans authentification jusqu'à P5.3.
   - Tâches : réception MQTT et HTTP, validation des entrées, écriture en base, API pour le dashboard (code dans Claude Code).
   - Livrable : `server/`.
   - Validation : mesures simulées enregistrées, valeurs invalides rejetées.
