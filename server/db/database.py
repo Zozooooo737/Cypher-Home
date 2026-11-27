@@ -1,0 +1,52 @@
+# Accès à MongoDB : connexion avec le compte applicatif et initialisation de la base (modèle D7).
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+from dotenv import load_dotenv
+from pymongo import MongoClient
+
+DB_NAME = "cypherhome"
+
+# Expiration des mesures, événements et images : 30 jours (index TTL, D7).
+RETENTION_SECONDS = 30 * 24 * 3600
+
+# Document config créé au premier démarrage (valeurs initiales de D7).
+# Pression : sans consigne (affichée seulement) ; gaz : sans valeur.
+DEFAULT_CONFIG = {
+    "params": {
+        "temperature": {"setpoint": 20, "tolerance": 1, "critical_low": 5, "critical_high": 35},
+        "humidity": {"setpoint": 50, "tolerance": 5, "critical_low": 20, "critical_high": 80},
+        "pressure": {"setpoint": None, "tolerance": None, "critical_low": None, "critical_high": None},
+        "gas": {"setpoint": None, "tolerance": None, "critical_low": None, "critical_high": None},
+    },
+    "mq2_alert": 3000,
+    "mq2_release": 2500,
+    "surveillance_enabled": False,
+}
+
+
+# Connexion avec le compte applicatif lu dans server/.env (readWrite sur cypherhome seulement).
+def db_connect():
+    load_dotenv(Path(__file__).parent.parent / ".env")
+    client = MongoClient(
+        host=os.environ["MONGO_HOST"],
+        port=int(os.environ["MONGO_PORT"]),
+        username=os.environ["MONGO_APP_USERNAME"],
+        password=os.environ["MONGO_APP_PASSWORD"],
+        authSource=DB_NAME,
+    )
+    return client[DB_NAME]
+
+
+# Index et document config ; idempotent : ne crée que ce qui manque, ne modifie rien d'existant.
+def db_init(db):
+    db.measures.create_index("received_at", expireAfterSeconds=RETENTION_SECONDS)
+    db.events.create_index("at", expireAfterSeconds=RETENTION_SECONDS)
+    db.images.create_index("received_at", expireAfterSeconds=RETENTION_SECONDS)
+    db.users.create_index("username", unique=True)
+    db.config.update_one(
+        {},
+        {"$setOnInsert": {**DEFAULT_CONFIG, "updated_at": datetime.now(timezone.utc)}},
+        upsert=True,
+    )
