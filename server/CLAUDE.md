@@ -5,7 +5,7 @@ Sous-dossiers : `db/` (accès MongoDB) et `dashboard/` (interface web), chacun a
 Complète le `CLAUDE.md` racine.
 
 - Environnement `.venv` + `requirements.txt` à jour. Python uniquement.
-- Composants : réception des mesures (MQTT, repli HTTP), réception des photos (HTTP), base MongoDB (PyMongo), API pour le dashboard, dashboard web (NiceGUI ou Streamlit, non tranché).
+- Composants : réception des mesures (MQTT, repli HTTP), réception des photos (HTTP), base MongoDB (PyMongo), API pour le dashboard, dashboard web (NiceGUI, D5). Architecture et formats : `DECISIONS.md`, bloc « Serveur (P5.2) ».
 - Le serveur écoute sur `0.0.0.0`. Dashboard accessible depuis PC et iPhone.
 - Données horodatées : distinguer l'heure de mesure et l'heure de réception. Structure des collections : à proposer et faire valider avant d'implémenter (mesures, événements, configuration, images ou références d'images).
 - Authentification simple : un seul compte administrateur (identifiant + mot de passe haché). Code PIN distinct du mot de passe pour neutraliser une alerte. Validation de toutes les entrées.
