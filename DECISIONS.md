@@ -175,6 +175,14 @@ Base retenue : MongoDB (PyMongo, Docker). Dates en UTC, affichées à l'heure de
 - Limites acceptées : pas de TLS avant P10.2 (mot de passe à la connexion et cookie en clair sur le réseau local, cookie sans `Secure`) ; `/upload` ouvert à toute machine du réseau (authentification de la carte en P10) ; sessions perdues au redémarrage du serveur (reconnexion nécessaire).
 - À vérifier en P7 : NiceGUI doit lire ce cookie de session (`cypherhome_session`, `auth_session_valid()`) pour protéger ses pages.
 
+### Firmware (P6.1)
+- Découpage en 7 sous-étapes testables sur la carte : heure UTC ; mesure toutes les 5 s et publication ; LWT ; publication de la config par le serveur ; config sur la carte (RAM + EEPROM) ; conformité, `states` et LED ; événements de franchissement.
+- LED : rouge = température, bleue = humidité, jaune = qualité de l'air (CC) ; éteinte si conforme ou sans consigne, allumée fixe si hors tolérance, clignotante à 1 Hz si critique ; orange (surveillance) en P6.3. Buzzer en cas de critique : P6.2.
+- Événements de franchissement (carte) : conforme → hors tolérance = `out_of_tolerance` ; tout état → critique = `critical` ; hors tolérance ou critique → conforme = `back_in_tolerance` ; critique → hors tolérance = rien. Changement d'état confirmé après 2 mesures consécutives (hystérésis), LED sur l'état confirmé ; état initial = conforme (un `out_of_tolerance` part une fois si la pièce est déjà hors tolérance au démarrage).
+- Seuils du MQ-2 reçus dans la config : stockés dès P6.1, appliqués en P6.2 (seuils de `config.h` retirés à ce moment).
+- Messages série en production : une ligne pour la config reçue et pour chaque reconnexion MQTT ou Wi-Fi (`[config] …`, `[mqtt] …`, `[wifi] …`).
+- Keep-alive MQTT de 20 s (hors ligne détecté par le broker en environ 30 s) ; `poll()` appelé au moins toutes les 20 s, y compris pendant la fin du self-test et l'envoi d'une photo.
+
 ## À valider ou à trancher
 Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici et consignée dans « Décidé » avec son identifiant. L'étape qui dépend de chaque décision est indiquée dans `PLAN.md` (« Dépend de »).
 

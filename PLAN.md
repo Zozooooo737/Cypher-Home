@@ -205,7 +205,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 ## P6 : Firmware (en parallèle de P5.2)
 
 - [ ] **P6.1 Mesures BME680 (5 s), conformité calculée par la carte avec la config reçue du serveur (`cypherhome/config`, copie en EEPROM), LED d'état, publication MQTT, statut de connexion (LWT)** (ESSENTIEL ; LED : IMPORTANT). Validation : valeurs reçues par le serveur, statut visible. Dépend de : P4.1, P2.2.
-- [ ] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
+- [ ] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer ; buzzer en cas de critique (bips courts)** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
 - [ ] **P6.3 Surveillance, détection de présence, délai de 10 s, intrusion, réception des commandes du serveur (activation/désactivation, PIN)** (ESSENTIEL ; saisie du PIN avec les boutons : IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : scénario local complet (détection, délai de 10 s, neutralisation ou intrusion), puis commande reçue du serveur. Dépend de : P6.1, P1.1, D11.
 - [ ] **P6.4 Envoi de l'image d'intrusion (HTTP)** (ESSENTIEL). Validation : image reçue et stockée. Dépend de : P6.3, P2.5.
 - [ ] **P6.5 Écran et menus** (IMPORTANT). Validation : navigation fonctionnelle. Dépend de : P6.1.
