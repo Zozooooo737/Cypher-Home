@@ -155,6 +155,8 @@ Base retenue : MongoDB (PyMongo, Docker). Dates en UTC, affichées à l'heure de
 - Lien photo / événement : le serveur rattache la photo à l'événement `presence_detected` (`kind=detection`) ou `surveillance_on` (`kind=arming`) le plus récent sans image ; la carte n'envoie pas d'identifiant d'événement.
 - PIN (règles, codées en P6.3) : 4 chiffres (boutons 1 à 4) ; 5 échecs consécutifs = blocage de 60 s, essais comptés par le serveur tous canaux confondus (carte et dashboard), compteur remis à zéro par un PIN juste ; pendant un blocage, le délai de 10 s continue (intrusion possible) ; le dashboard exige en plus une session connectée.
 - Routes de lecture sans authentification jusqu'à P5.3 : limite acceptée, non exposée hors tests locaux.
+- Test de P5.2 : messages publiés à la main avec `mosquitto_pub` (via `docker exec`, compte `cypherhome-server`), sans simulateur ni firmware ; validation testée seule par `server/test_measures.py` (pytest). P6.1 (firmware) commence après P5.3.
+- Mesures reçues : `states` facultatif, gardé en mémoire et non enregistré ; `measured_at` en UTC obligatoire (`Z` ou `+00:00`), rejeté sans fuseau ; message rejeté = une ligne dans la console du serveur, rien en base.
 
 ## À valider ou à trancher
 Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici et consignée dans « Décidé » avec son identifiant. L'étape qui dépend de chaque décision est indiquée dans `PLAN.md` (« Dépend de »).
