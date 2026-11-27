@@ -6,13 +6,17 @@ from fastapi import FastAPI
 from db.database import db_connect, db_init
 from measures import measures_writer
 from mqtt_client import mqtt_start
+from upload import router as upload_router
 
 app = FastAPI()
+app.include_router(upload_router)
 
-# Démarrage : base initialisée, fil d'écriture des mesures, client MQTT, puis HTTP sur toutes les interfaces.
+# Démarrage : base initialisée (partagée avec les routes par app.state), fil d'écriture des mesures, client MQTT,
+# puis HTTP sur toutes les interfaces.
 if __name__ == "__main__":
     db = db_connect()
     db_init(db)
+    app.state.db = db
     threading.Thread(target=measures_writer, args=(db,), daemon=True).start()
     mqtt_start(db)
     uvicorn.run(app, host="0.0.0.0", port=8000)

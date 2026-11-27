@@ -62,6 +62,20 @@ def db_insert_event(db, event):
     db.events.insert_one(event)
 
 
+# Enregistre une photo déjà contrôlée (champs de D7) ; renvoie son identifiant.
+def db_insert_image(db, image):
+    return db.images.insert_one(image).inserted_id
+
+
+# Rattache l'image à l'événement event_type le plus récent sans image survenu depuis since ; renvoie l'événement, ou None.
+def db_attach_image(db, event_type, since, image_id):
+    return db.events.find_one_and_update(
+        {"type": event_type, "image_id": None, "at": {"$gte": since}},
+        {"$set": {"image_id": image_id}},
+        sort=[("at", -1)],
+    )
+
+
 # Dernier connection_lost ou connection_restored, ou None : état de la carte avant le démarrage du serveur.
 def db_last_connection_event(db):
     return db.events.find_one({"type": {"$in": ["connection_lost", "connection_restored"]}}, sort=[("at", -1)])
