@@ -1,0 +1,32 @@
+# Service MongoDB (P5.2), inclus par docker/docker-compose.yml.
+# Les ${...} sont remplacés par les valeurs de server/.env (env_file de l'include) : seules les quatre
+# variables listées sous environment entrent dans le conteneur, pas le reste de .env (moindre privilège).
+services:
+  # MongoDB, version figée (branche 8.0).
+  mongo:
+    image: mongo:8.0.38
+
+    # Port 27018 du PC -> port 27017 du conteneur : 27017 du PC est déjà pris par un MongoDB installé nativement.
+    # Publié sur 127.0.0.1 seulement : seul le serveur Python du PC y accède, ni la carte ni le réseau Wi-Fi.
+    # Aucune règle de pare-feu Windows à créer pour ce port.
+    ports:
+      - "127.0.0.1:27018:27017"
+
+    # Lues seulement au premier démarrage (volume vide) : ROOT crée le compte root et active l'authentification,
+    # APP sert au script d'initialisation. « :? » : Compose s'arrête si une variable manque, au lieu de créer
+    # une base sans authentification.
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?absent de server/.env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?absent de server/.env}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?absent de server/.env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?absent de server/.env}
+
+    volumes:
+      # Volume nommé, géré par Docker hors du dépôt : les données survivent à « docker compose down »
+      # (« docker compose down -v » les efface). Pas de dossier du PC : déconseillé pour MongoDB sous Windows.
+      - mongo-data:/data/db
+      # Script exécuté par l'image au premier démarrage : compte applicatif readWrite sur la base cypherhome.
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  mongo-data:

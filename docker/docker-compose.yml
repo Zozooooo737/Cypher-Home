@@ -1,8 +1,15 @@
-# Broker MQTT Mosquitto de Cypher Home (P2.2).
-# Depuis ce dossier : « docker compose up -d » pour démarrer, « docker compose down » pour arrêter.
+# Services Docker de Cypher Home : broker MQTT Mosquitto (P2.2) et base MongoDB (P5.2).
+# Depuis ce dossier : « docker compose up -d » démarre les deux, « docker compose up -d mongo » MongoDB seul,
+# « docker compose down » arrête tout (les données de MongoDB restent dans leur volume).
 
 # Nom du projet : le conteneur s'appelle cypherhome-mosquitto-1 (sinon : nom du dossier, « docker »).
 name: cypherhome
+
+# MongoDB dans son propre fichier : server/.env n'y sert qu'à remplacer les ${...}, sans entrer en entier
+# dans le conteneur.
+include:
+  - path: mongo/compose.yml
+    env_file: ../server/.env
 
 services:
   # Mosquitto, version figée : le même broker à chaque téléchargement.
