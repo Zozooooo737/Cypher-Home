@@ -14,5 +14,5 @@ if __name__ == "__main__":
     db = db_connect()
     db_init(db)
     threading.Thread(target=measures_writer, args=(db,), daemon=True).start()
-    mqtt_start()
+    mqtt_start(db)
     uvicorn.run(app, host="0.0.0.0", port=8000)

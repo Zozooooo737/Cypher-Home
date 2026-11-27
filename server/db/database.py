@@ -55,3 +55,13 @@ def db_init(db):
 # Enregistre une mesure déjà validée (champs de D7, received_at compris).
 def db_insert_measure(db, measure):
     db.measures.insert_one(measure)
+
+
+# Enregistre un événement déjà validé (champs de D7).
+def db_insert_event(db, event):
+    db.events.insert_one(event)
+
+
+# Dernier connection_lost ou connection_restored, ou None : état de la carte avant le démarrage du serveur.
+def db_last_connection_event(db):
+    return db.events.find_one({"type": {"$in": ["connection_lost", "connection_restored"]}}, sort=[("at", -1)])
