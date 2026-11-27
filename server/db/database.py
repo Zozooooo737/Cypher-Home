@@ -50,3 +50,8 @@ def db_init(db):
         {"$setOnInsert": {**DEFAULT_CONFIG, "updated_at": datetime.now(timezone.utc)}},
         upsert=True,
     )
+
+
+# Enregistre une mesure déjà validée (champs de D7, received_at compris).
+def db_insert_measure(db, measure):
+    db.measures.insert_one(measure)

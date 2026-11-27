@@ -1,0 +1,61 @@
+# Mesures reçues sur cypherhome/measures : validation stricte, dernière mesure gardée en mémoire,
+# écriture en base toutes les 30 s (DECISIONS.md, « Serveur (P5.2) » et modèle D7).
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pymongo.errors import PyMongoError
+from db.database import db_insert_measure
+
+WRITE_PERIOD_SECONDS = 30
+
+
+# Format du message : champ inconnu, type faux ou valeur hors plage = message entier rejeté.
+# mq2_raw est absent pendant le préchauffage ; states sert à l'affichage et n'est pas enregistré.
+class Measure(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    measured_at: datetime
+    temperature_c: float = Field(ge=-40, le=85)
+    humidity_pct: float = Field(ge=0, le=100)
+    pressure_hpa: float = Field(ge=300, le=1100)
+    gas_ohm: float = Field(gt=0)
+    mq2_raw: int | None = Field(default=None, ge=0, le=16383)
+    states: dict[Literal["temperature", "humidity", "pressure", "gas"], Literal["ok", "out", "critical"]] | None = None
+
+    # Heure NTP de la carte : UTC obligatoire (Z ou +00:00) ; sans fuseau ou autre décalage = rejeté.
+    @field_validator("measured_at")
+    @classmethod
+    def measured_at_utc(cls, value):
+        if value.utcoffset() != timedelta(0):
+            raise ValueError("UTC obligatoire")
+        return value
+
+
+# Dernière mesure valide et son heure de réception, partagée entre le fil MQTT et le fil d'écriture.
+latest = None
+
+
+# Appelée pour chaque message MQTT : la mesure valide remplace la précédente ; un rejet = une ligne en console.
+def measures_on_message(payload):
+    global latest
+    try:
+        latest = (Measure.model_validate_json(payload), datetime.now(timezone.utc))
+    except ValidationError as error:
+        first = error.errors()[0]
+        print(f"[measures] rejete : {'.'.join(map(str, first['loc']))} {first['msg']}")
+
+
+# Fil d'écriture : toutes les 30 s, enregistre la dernière mesure si elle n'a pas déjà été écrite.
+# Base injoignable : une ligne en console, nouvel essai au cycle suivant avec la mesure la plus récente.
+def measures_writer(db):
+    written = None
+    while True:
+        time.sleep(WRITE_PERIOD_SECONDS)
+        current = latest
+        if current is not None and current is not written:
+            measure, received_at = current
+            try:
+                db_insert_measure(db, {**measure.model_dump(exclude={"states"}, exclude_none=True), "received_at": received_at})
+                written = current
+            except PyMongoError as error:
+                print(f"[measures] base injoignable, nouvel essai dans {WRITE_PERIOD_SECONDS} s : {type(error).__name__}")
