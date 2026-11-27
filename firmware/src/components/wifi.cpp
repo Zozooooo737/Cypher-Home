@@ -1,18 +1,22 @@
 #include <Arduino.h>
 #include <WiFiS3.h>
+#include <time.h>
 
 #include "wifi.h"
 #include "config.h"
 #include "secrets.h"
 #include "self_test.h"
 
+constexpr unsigned long TIME_SYNC_TIMEOUT_MS = 5000;
+constexpr unsigned long TIME_SYNC_POLL_MS = 250;
+
 static unsigned long s_connect_ms = 0;
 static uint8_t s_attempts = 0;
 
-bool wifi_setup() {
+bool wifi_setup(uint8_t attempts) {
     unsigned long start_ms = millis();
     WiFi.setTimeout(WIFI_CONNECT_TIMEOUT_MS);
-    for (s_attempts = 1; s_attempts <= WIFI_CONNECT_ATTEMPTS; s_attempts++) {
+    for (s_attempts = 1; s_attempts <= attempts; s_attempts++) {
         if (WiFi.begin(WIFI_SSID, WIFI_PASSWORD) != WL_CONNECTED) {
             continue;
         }
@@ -32,7 +36,17 @@ bool wifi_connected() {
 }
 
 bool wifi_ensure_connected() {
-    return wifi_connected() || wifi_setup();
+    return wifi_connected() || wifi_setup(WIFI_CONNECT_ATTEMPTS);
+}
+
+bool wifi_utc_iso(char *buf, size_t len) {
+    time_t now = WiFi.getTime();
+    if (now == 0) {
+        return false;
+    }
+    struct tm utc;
+    gmtime_r(&now, &utc);
+    return strftime(buf, len, "%Y-%m-%dT%H:%M:%SZ", &utc) > 0;
 }
 
 bool wifi_test() {
@@ -52,5 +66,14 @@ bool wifi_test() {
     self_test_print("wifi", "tentatives", attempts);
     self_test_print("wifi", "adresse ip", WiFi.localIP().toString().c_str());
     self_test_print("wifi", "rssi", rssi);
+
+    char utc[21];
+    unsigned long time_start_ms = millis();
+    bool synced;
+    while (!(synced = wifi_utc_iso(utc, sizeof(utc))) && millis() - time_start_ms < TIME_SYNC_TIMEOUT_MS) {
+        delay(TIME_SYNC_POLL_MS);
+    }
+    self_test_print("wifi", "heure utc", synced ? utc : "non synchronisee");
+    self_test_print("wifi", "attente heure", millis() - time_start_ms, "ms");
     return true;
 }

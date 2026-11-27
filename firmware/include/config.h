@@ -58,6 +58,14 @@ constexpr uint16_t MQTT_BROKER_PORT = 1883;
 // MQTT : identifiant de la carte auprès du broker (deux clients de même identifiant se déconnectent l'un l'autre).
 constexpr char MQTT_CLIENT_ID[] = "cypherhome-board";
 
+// MQTT : keep-alive (carte jugée hors ligne par le broker après 1,5 fois ce délai sans échange, soit environ 30 s)
+// et délai minimal entre deux tentatives de reconnexion.
+constexpr unsigned long MQTT_KEEP_ALIVE_MS = 20000;
+constexpr unsigned long MQTT_RECONNECT_INTERVAL_MS = 30000;
+
+// Mesures : période de lecture du BME680 et du MQ-2 et de publication sur cypherhome/measures.
+constexpr unsigned long MEASURE_PERIOD_MS = 5000;
+
 // MQTT : délai maximal d'attente de la réponse du broker (CONNACK) à la connexion.
 constexpr unsigned long MQTT_CONNECT_TIMEOUT_MS = 5000;
 

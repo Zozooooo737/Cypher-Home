@@ -53,6 +53,7 @@ void self_test_print(const char *tag, const char *label, float value, const char
 static bool self_test_step(const char *name, bool (*test)()) {
     self_test_banner(name);
     bool ok = test();
+    mqtt_poll();
     Serial.println();
     return ok;
 }

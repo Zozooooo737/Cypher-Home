@@ -3,47 +3,76 @@
 #include <ArduinoMqttClient.h>
 
 #include "mqtt.h"
+#include "wifi.h"
 #include "config.h"
 #include "secrets.h"
 #include "self_test.h"
 
 constexpr char TEST_TOPIC[] = "cypherhome/test";
+constexpr char STATUS_TOPIC[] = "cypherhome/status";
+constexpr char STATUS_ONLINE[] = "online";
+constexpr char STATUS_OFFLINE[] = "offline";
 
 static WiFiClient s_wifi_client;
 static MqttClient s_mqtt_client(s_wifi_client);
 
 static unsigned long s_connect_ms = 0;
+static unsigned long s_last_attempt_ms = 0;
+
+static bool mqtt_send(const char *topic, const char *payload, bool retain, uint8_t qos) {
+    s_mqtt_client.beginMessage(topic, strlen(payload), retain, qos);
+    s_mqtt_client.print(payload);
+    return s_mqtt_client.endMessage();
+}
 
 bool mqtt_setup() {
     unsigned long start_ms = millis();
     s_mqtt_client.setId(MQTT_CLIENT_ID);
     s_mqtt_client.setUsernamePassword(MQTT_USERNAME, MQTT_PASSWORD);
     s_mqtt_client.setConnectionTimeout(MQTT_CONNECT_TIMEOUT_MS);
+    s_mqtt_client.setKeepAliveInterval(MQTT_KEEP_ALIVE_MS);
+    s_mqtt_client.beginWill(STATUS_TOPIC, strlen(STATUS_OFFLINE), true, 1);
+    s_mqtt_client.print(STATUS_OFFLINE);
+    s_mqtt_client.endWill();
     if (!s_mqtt_client.connect(MQTT_BROKER_IP, MQTT_BROKER_PORT)) {
         return false;
     }
     s_connect_ms = millis() - start_ms;
-    return true;
+    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1);
 }
 
-static bool mqtt_ensure_connected() {
+void mqtt_poll() {
     s_mqtt_client.poll();
-    return s_mqtt_client.connected() || mqtt_setup();
+}
+
+void mqtt_loop() {
+    mqtt_poll();
+    if (s_mqtt_client.connected() || millis() - s_last_attempt_ms < MQTT_RECONNECT_INTERVAL_MS) {
+        return;
+    }
+    s_last_attempt_ms = millis();
+    if (!wifi_connected()) {
+        bool wifi_ok = wifi_setup(1);
+        self_test_print("wifi", "reconnexion", wifi_ok ? "OK" : "KO");
+        if (!wifi_ok) {
+            return;
+        }
+    }
+    char result[16] = "OK";
+    if (!mqtt_setup()) {
+        snprintf(result, sizeof(result), "KO (%d)", s_mqtt_client.connectError());
+    }
+    self_test_print("mqtt", "reconnexion", result);
 }
 
 bool mqtt_publish(const char *topic, const char *payload) {
-    if (!mqtt_ensure_connected()) {
-        return false;
-    }
-    s_mqtt_client.beginMessage(topic);
-    s_mqtt_client.print(payload);
-    return s_mqtt_client.endMessage();
+    return s_mqtt_client.connected() && mqtt_send(topic, payload, false, 0);
 }
 
 bool mqtt_test() {
     char payload[40];
     snprintf(payload, sizeof(payload), "bonjour de la carte, %lu s", millis() / 1000);
-    if (!mqtt_publish(TEST_TOPIC, payload)) {
+    if (!(s_mqtt_client.connected() || mqtt_setup()) || !mqtt_publish(TEST_TOPIC, payload)) {
         Serial.println("[mqtt] KO");
         char code[8];
         snprintf(code, sizeof(code), "%d", s_mqtt_client.connectError());

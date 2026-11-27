@@ -10,6 +10,8 @@
 #include "components/buttons.h"
 #include "components/buzzer.h"
 #include "components/http.h"
+#include "components/mqtt.h"
+#include "measure.h"
 
 void setup() {
     Serial.begin(SERIAL_BAUD);
@@ -33,4 +35,6 @@ void setup() {
 }
 
 void loop() {
+    mqtt_loop();
+    measure_loop();
 }
