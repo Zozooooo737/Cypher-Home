@@ -1,11 +1,12 @@
 # Routes de lecture pour le dashboard (GET, JSON ; images en image/jpeg). Paramètres invalides : 422 (FastAPI).
-# Sans authentification jusqu'à P5.3 (DECISIONS.md, « Serveur (P5.2) »).
+# Toutes exigent une session (auth_required, P5.3) : 401 sans connexion.
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from auth import auth_required
 from db.database import db_events, db_image, db_last_measure, db_measures_between
 from events import events_board_status
 from measures import UtcDatetime, measures_latest
@@ -17,7 +18,7 @@ EventType = Literal[
     "connection_restored", "config_changed",
 ]
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(auth_required)])
 
 
 # Historique : since obligatoire, until = maintenant par défaut, dates UTC, 7 jours au plus.

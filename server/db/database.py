@@ -83,6 +83,16 @@ def db_last_connection_event(db):
     return db.events.find_one({"type": {"$in": ["connection_lost", "connection_restored"]}}, sort=[("at", -1)])
 
 
+# Compte du dashboard qui porte cet identifiant, ou None.
+def db_get_user(db, username):
+    return db.users.find_one({"username": username})
+
+
+# Compte unique (D7) : remplace le compte existant, quel que soit son identifiant.
+def db_save_user(db, user):
+    db.users.replace_one({}, user, upsert=True)
+
+
 # Lecture pour le dashboard : mesures dont measured_at est dans [since, until[, de la plus ancienne à la plus récente.
 def db_measures_between(db, since, until):
     return list(db.measures.find({"measured_at": {"$gte": since, "$lt": until}}, {"_id": 0}).sort("measured_at", 1))
