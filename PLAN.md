@@ -14,7 +14,7 @@
 | P2    | Test réseau précoce                | ESSENTIEL         | [x]  |
 | P3    | Câblage et schéma KiCad            | ESSENTIEL         | [x]  |
 | P4    | Code de vérification au démarrage  | ESSENTIEL         | [x]  |
-| P5    | Modèle de données et serveur       | ESSENTIEL         | [ ]  |
+| P5    | Modèle de données et serveur       | ESSENTIEL         | [x]  |
 | P6    | Firmware                           | ESSENTIEL         | [ ]  |
 | P7    | Dashboard                          | ESSENTIEL         | [ ]  |
 | P8    | Intégration et tests               | ESSENTIEL         | [ ]  |
@@ -192,7 +192,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Livrable : `server/`.
   - Validation : mesures simulées enregistrées, valeurs invalides rejetées.
   - Dépend de : P5.1, P2.2.
-- [ ] **P5.3 Authentification du dashboard** (ESSENTIEL)
+- [x] **P5.3 Authentification du dashboard** (ESSENTIEL)
+  - Note : critère atteint le 2026-11-27 pour les routes /api (401 sans connexion, 200 après connexion, 429 après 5 échecs ; 87 tests pytest ; vérifié par l'étudiant sur le port 8000 avec son compte). Argon2id, sessions par jeton en cookie HttpOnly + SameSite=Strict (8 h), compte créé par create_user.py ; détails dans DECISIONS.md, bloc « Authentification (P5.3) ». Pages NiceGUI à protéger en P7.
   - Tâches : identifiant + mot de passe haché, secrets dans `.env`.
   - Validation : accès refusé sans connexion.
   - Dépend de : P5.2.
