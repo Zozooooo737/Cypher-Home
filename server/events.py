@@ -25,6 +25,11 @@ class Event(BaseModel):
 board_status = None
 
 
+# Lecture pour le dashboard : "online", "offline" ou None.
+def events_board_status():
+    return board_status
+
+
 def events_write(db, event):
     try:
         db_insert_event(db, event)

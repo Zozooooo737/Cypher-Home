@@ -6,10 +6,12 @@ from fastapi import FastAPI
 from db.database import db_connect, db_init
 from measures import measures_writer
 from mqtt_client import mqtt_start
+from api import router as api_router
 from upload import router as upload_router
 
 app = FastAPI()
 app.include_router(upload_router)
+app.include_router(api_router)
 
 # Démarrage : base initialisée (partagée avec les routes par app.state), fil d'écriture des mesures, client MQTT,
 # puis HTTP sur toutes les interfaces.

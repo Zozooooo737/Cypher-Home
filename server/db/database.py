@@ -27,6 +27,7 @@ DEFAULT_CONFIG = {
 
 
 # Connexion avec le compte applicatif lu dans server/.env (readWrite sur cypherhome seulement).
+# tz_aware : dates lues en UTC avec leur fuseau (sinon PyMongo les rend sans fuseau, ambiguës en JSON).
 def db_connect():
     load_dotenv(Path(__file__).parent.parent / ".env")
     client = MongoClient(
@@ -35,6 +36,7 @@ def db_connect():
         username=os.environ["MONGO_APP_USERNAME"],
         password=os.environ["MONGO_APP_PASSWORD"],
         authSource=DB_NAME,
+        tz_aware=True,
     )
     return client[DB_NAME]
 
@@ -79,3 +81,32 @@ def db_attach_image(db, event_type, since, image_id):
 # Dernier connection_lost ou connection_restored, ou None : état de la carte avant le démarrage du serveur.
 def db_last_connection_event(db):
     return db.events.find_one({"type": {"$in": ["connection_lost", "connection_restored"]}}, sort=[("at", -1)])
+
+
+# Lecture pour le dashboard : mesures dont measured_at est dans [since, until[, de la plus ancienne à la plus récente.
+def db_measures_between(db, since, until):
+    return list(db.measures.find({"measured_at": {"$gte": since, "$lt": until}}, {"_id": 0}).sort("measured_at", 1))
+
+
+# Dernière mesure enregistrée, ou None : dernière communication connue après un redémarrage du serveur.
+def db_last_measure(db):
+    return db.measures.find_one({}, {"_id": 0}, sort=[("received_at", -1)])
+
+
+# Derniers événements, du plus récent au plus ancien, d'un seul type si event_type est donné.
+# Identifiants convertis en texte pour le JSON.
+def db_events(db, event_type, limit):
+    query = {} if event_type is None else {"type": event_type}
+    events = []
+    for event in db.events.find(query).sort("at", -1).limit(limit):
+        event["_id"] = str(event["_id"])
+        if event.get("image_id") is not None:
+            event["image_id"] = str(event["image_id"])
+        events.append(event)
+    return events
+
+
+# Octets JPEG de l'image, ou None si elle n'existe pas (ou a expiré).
+def db_image(db, image_id):
+    image = db.images.find_one({"_id": image_id}, {"jpeg": 1})
+    return None if image is None else image["jpeg"]

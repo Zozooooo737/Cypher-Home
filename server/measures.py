@@ -47,6 +47,15 @@ def measures_on_message(payload):
         print(f"[measures] rejete : {'.'.join(map(str, first['loc']))} {first['msg']}")
 
 
+# Dernière mesure valide en mémoire, states et received_at compris, ou None : lecture pour le dashboard.
+def measures_latest():
+    current = latest
+    if current is None:
+        return None
+    measure, received_at = current
+    return {**measure.model_dump(exclude_none=True), "received_at": received_at}
+
+
 # Fil d'écriture : toutes les 30 s, enregistre la dernière mesure si elle n'a pas déjà été écrite.
 # Base injoignable : une ligne en console, nouvel essai au cycle suivant avec la mesure la plus récente.
 def measures_writer(db):
