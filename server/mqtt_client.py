@@ -1,24 +1,43 @@
-# Client MQTT du serveur : compte cypherhome-server (server/.env), abonnement aux mesures, événements et statut.
-# paho-mqtt tourne dans son propre fil et se reconnecte seul si le broker est absent ou redémarre.
+# Client MQTT du serveur : compte cypherhome-server (server/.env), abonnement aux mesures, événements et statut,
+# publication de la config pour la carte. paho-mqtt tourne dans son propre fil et se reconnecte seul.
+import json
 import os
 from pathlib import Path
 import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
+from pymongo.errors import PyMongoError
+from db.database import db_get_config
 from events import events_on_message, events_on_status
 from measures import measures_on_message
 
 MEASURES_TOPIC = "cypherhome/measures"
 EVENTS_TOPIC = "cypherhome/events"
 STATUS_TOPIC = "cypherhome/status"
+CONFIG_TOPIC = "cypherhome/config"
 
 
-# Abonnement refait à chaque connexion : le broker ne garde pas la session du serveur.
+# Config de la base publiée retenue (la carte la reçoit à chaque connexion), updated_at en ISO 8601.
+# Base injoignable : une ligne en console, la config retenue précédente reste sur le broker.
+def mqtt_publish_config(client, db):
+    try:
+        config = db_get_config(db)
+    except PyMongoError as error:
+        print(f"[config] base injoignable, config non publiee : {type(error).__name__}")
+        return
+    config["updated_at"] = config["updated_at"].isoformat()
+    client.publish(CONFIG_TOPIC, json.dumps(config), qos=1, retain=True)
+
+
+# À chaque connexion : abonnements (le broker ne garde pas la session du serveur) et config republiée
+# (un broker redémarré a perdu ses messages retenus).
 def mqtt_on_connect(client, db, flags, reason_code, properties):
     print(f"[mqtt] connexion : {reason_code}")
     if not reason_code.is_failure:
         client.subscribe([(MEASURES_TOPIC, 0), (EVENTS_TOPIC, 0), (STATUS_TOPIC, 0)])
+        mqtt_publish_config(client, db)
 
 
+# Carte passée online : config republiée (DECISIONS.md, « Config sur la carte (P5.1) »).
 def mqtt_on_message(client, db, message):
     if message.topic == MEASURES_TOPIC:
         measures_on_message(message.payload)
@@ -26,6 +45,8 @@ def mqtt_on_message(client, db, message):
         events_on_message(db, message.payload)
     else:
         events_on_status(db, message.payload)
+        if message.payload == b"online":
+            mqtt_publish_config(client, db)
 
 
 # Connexion non bloquante : le serveur démarre même si le broker est arrêté. db est transmis aux fonctions de rappel.

@@ -83,6 +83,11 @@ def db_last_connection_event(db):
     return db.events.find_one({"type": {"$in": ["connection_lost", "connection_restored"]}}, sort=[("at", -1)])
 
 
+# Document config unique (D7), sans _id.
+def db_get_config(db):
+    return db.config.find_one({}, {"_id": 0})
+
+
 # Compte du dashboard qui porte cet identifiant, ou None.
 def db_get_user(db, username):
     return db.users.find_one({"username": username})
