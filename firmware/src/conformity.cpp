@@ -5,7 +5,10 @@
 #include "board_config.h"
 #include "pins.h"
 #include "components/leds.h"
+#include "components/mqtt.h"
+#include "components/wifi.h"
 
+constexpr char EVENTS_TOPIC[] = "cypherhome/events";
 constexpr uint8_t CONFORMITY_CONFIRM_MEASURES = 2;
 constexpr unsigned long CONFORMITY_BLINK_HALF_PERIOD_MS = 500;
 constexpr const char *PARAM_NAMES[CONFIG_PARAM_COUNT] = {"temperature", "humidity", "pressure", "gas"};
@@ -36,6 +39,32 @@ static State conformity_raw_state(const float field[], float value) {
     return STATE_OK;
 }
 
+static const char *conformity_event_type(State from, State to) {
+    if (to == STATE_CRITICAL) {
+        return "critical";
+    }
+    if (to == STATE_OK) {
+        return "back_in_tolerance";
+    }
+    return from == STATE_OK ? "out_of_tolerance" : nullptr;
+}
+
+static void conformity_publish_event(int param, State from, State to, float value) {
+    const char *type = conformity_event_type(from, to);
+    char utc[21];
+    if (type == nullptr || !wifi_utc_iso(utc, sizeof(utc))) {
+        return;
+    }
+    JsonDocument doc;
+    doc["at"] = utc;
+    doc["type"] = type;
+    doc["param"] = PARAM_NAMES[param];
+    doc["value"] = serialized(String(value, 2));
+    char payload[128];
+    serializeJson(doc, payload);
+    mqtt_publish(EVENTS_TOPIC, payload);
+}
+
 void conformity_update(const float values[]) {
     const BoardConfig *config = board_config_get();
     for (int i = 0; i < CONFIG_PARAM_COUNT; i++) {
@@ -54,6 +83,7 @@ void conformity_update(const float values[]) {
             state.count = 0;
         }
         if (++state.count >= CONFORMITY_CONFIRM_MEASURES) {
+            conformity_publish_event(i, state.confirmed, raw, values[i]);
             state.confirmed = raw;
             state.count = 0;
         }

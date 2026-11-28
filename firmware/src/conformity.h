@@ -1,7 +1,7 @@
 #pragma once
 #include <ArduinoJson.h>
 
-// Calcule l'état de chaque paramètre (values dans l'ordre de board_config.h, gaz en ohms) ; un changement n'est confirmé qu'après 2 mesures consécutives
+// Calcule l'état de chaque paramètre (values dans l'ordre de board_config.h, gaz en ohms), confirmé après 2 mesures consécutives ; publie l'événement de franchissement sur cypherhome/events
 void conformity_update(const float values[]);
 
 // Ajoute à doc un objet « states » avec l'état confirmé de chaque paramètre qui a une consigne (aucun sans config)
