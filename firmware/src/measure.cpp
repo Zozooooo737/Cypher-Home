@@ -30,10 +30,10 @@ void measure_loop() {
     }
     float gas_ohm = data.gas_kohm * 1000.0f;
     float values[CONFIG_PARAM_COUNT] = {data.temperature_c, data.humidity_pct, data.pressure_hpa, gas_ohm};
-    conformity_update(values);
-
     char utc[21];
-    if (!wifi_utc_iso(utc, sizeof(utc))) {
+    bool synced = wifi_utc_iso(utc, sizeof(utc));
+    conformity_update(values, synced ? utc : nullptr);
+    if (!synced) {
         return;
     }
     if (!s_time_synced) {

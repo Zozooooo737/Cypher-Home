@@ -6,7 +6,6 @@
 #include "pins.h"
 #include "components/leds.h"
 #include "components/mqtt.h"
-#include "components/wifi.h"
 
 constexpr char EVENTS_TOPIC[] = "cypherhome/events";
 constexpr uint8_t CONFORMITY_CONFIRM_MEASURES = 2;
@@ -49,10 +48,9 @@ static const char *conformity_event_type(State from, State to) {
     return from == STATE_OK ? "out_of_tolerance" : nullptr;
 }
 
-static void conformity_publish_event(int param, State from, State to, float value) {
+static void conformity_publish_event(int param, State from, State to, float value, const char *utc) {
     const char *type = conformity_event_type(from, to);
-    char utc[21];
-    if (type == nullptr || !wifi_utc_iso(utc, sizeof(utc))) {
+    if (type == nullptr || utc == nullptr) {
         return;
     }
     JsonDocument doc;
@@ -65,7 +63,7 @@ static void conformity_publish_event(int param, State from, State to, float valu
     mqtt_publish(EVENTS_TOPIC, payload);
 }
 
-void conformity_update(const float values[]) {
+void conformity_update(const float values[], const char *utc) {
     const BoardConfig *config = board_config_get();
     for (int i = 0; i < CONFIG_PARAM_COUNT; i++) {
         ParamState &state = s_states[i];
@@ -83,7 +81,7 @@ void conformity_update(const float values[]) {
             state.count = 0;
         }
         if (++state.count >= CONFORMITY_CONFIRM_MEASURES) {
-            conformity_publish_event(i, state.confirmed, raw, values[i]);
+            conformity_publish_event(i, state.confirmed, raw, values[i], utc);
             state.confirmed = raw;
             state.count = 0;
         }
