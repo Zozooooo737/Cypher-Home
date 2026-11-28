@@ -13,6 +13,7 @@
 #include "components/mqtt.h"
 #include "measure.h"
 #include "board_config.h"
+#include "conformity.h"
 
 void setup() {
     Serial.begin(SERIAL_BAUD);
@@ -39,4 +40,5 @@ void setup() {
 void loop() {
     mqtt_loop();
     measure_loop();
+    conformity_leds_loop();
 }
