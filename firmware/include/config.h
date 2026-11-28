@@ -23,6 +23,11 @@ constexpr uint32_t PRESENCE_THRESHOLD_BYTES = 200;
 // Détection : captures ignorées après l'armement, le temps que l'exposition se règle.
 constexpr uint8_t PRESENCE_SKIPPED_CAPTURES = 3;
 
+// Surveillance : bip court à chaque seconde du délai de 10 s, puis son continu pendant l'intrusion (2000 Hz : fréquence du self-test).
+constexpr unsigned int SURVEILLANCE_BEEP_HZ = 2000;
+constexpr unsigned long SURVEILLANCE_BEEP_MS = 100;
+constexpr unsigned int SURVEILLANCE_ALARM_HZ = 2000;
+
 
 // BME680 : adresse I2C (SDO relié à GND)
 constexpr uint8_t BME680_I2C_ADDRESS = 0x76;

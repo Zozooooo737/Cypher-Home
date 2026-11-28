@@ -3,14 +3,17 @@
 
 #include "surveillance.h"
 #include "presence.h"
+#include "config.h"
 #include "pins.h"
 #include "self_test.h"
+#include "components/buzzer.h"
 #include "components/leds.h"
 #include "components/mqtt.h"
 #include "components/wifi.h"
 
 constexpr char EVENTS_TOPIC[] = "cypherhome/events";
 constexpr int STATE_MAX_BYTES = 128;
+constexpr unsigned long SURVEILLANCE_BLINK_HALF_PERIOD_MS = 500;
 
 enum Phase : uint8_t { PHASE_IDLE, PHASE_DELAY, PHASE_INTRUSION, PHASE_COUNT };
 constexpr const char *PHASE_NAMES[PHASE_COUNT] = {"idle", "delay", "intrusion"};
@@ -20,6 +23,7 @@ static Phase s_phase = PHASE_IDLE;
 static bool s_armed = false;
 static bool s_waiting = false;
 static bool s_led_on = false;
+static bool s_alarm_on = false;
 
 static bool surveillance_parse(Stream &payload, bool &enabled, Phase &phase) {
     JsonDocument doc;
@@ -70,9 +74,23 @@ void surveillance_receive(Stream &payload, int size) {
 }
 
 void surveillance_loop() {
-    if (s_enabled != s_led_on) {
-        leds_set(LEDS_ORANGE_BIT, s_enabled);
-        s_led_on = s_enabled;
+    bool blink_on = (millis() / SURVEILLANCE_BLINK_HALF_PERIOD_MS) % 2 == 0;
+    bool led_on = s_enabled && (s_phase != PHASE_DELAY || blink_on);
+    if (led_on != s_led_on) {
+        leds_set(LEDS_ORANGE_BIT, led_on);
+        s_led_on = led_on;
+        if (led_on && s_phase == PHASE_DELAY) {
+            buzzer_play(SURVEILLANCE_BEEP_HZ, SURVEILLANCE_BEEP_MS);
+        }
+    }
+    bool alarm_on = s_enabled && s_phase == PHASE_INTRUSION;
+    if (alarm_on != s_alarm_on) {
+        if (alarm_on) {
+            buzzer_play(SURVEILLANCE_ALARM_HZ, 0);
+        } else {
+            buzzer_stop();
+        }
+        s_alarm_on = alarm_on;
     }
     if (!s_enabled || s_phase != PHASE_IDLE || s_waiting) {
         return;

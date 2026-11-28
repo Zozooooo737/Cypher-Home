@@ -18,6 +18,10 @@ void buzzer_play(unsigned int freq_hz, unsigned long duration_ms) {
     tone(BUZZER_SIGNAL_PIN, freq_hz, duration_ms);
 }
 
+void buzzer_stop() {
+    noTone(BUZZER_SIGNAL_PIN);
+}
+
 bool buzzer_test() {
     buzzer_play(BUZZER_TEST_LOW_HZ, BUZZER_TEST_SOUND_MS);
     self_test_print("buzzer", "son 1", BUZZER_TEST_LOW_HZ, "Hz");
