@@ -223,6 +223,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 - [ ] **P7.3 Consignes, tolérances, seuils** (IMPORTANT). Validation : modification visible sur la carte. Dépend de : P7.1, P6.6.
 - [ ] **P7.4 Historique (graphiques d'évolution, liste d'événements), notifications web** (IMPORTANT ; réglage de la durée de conservation : BONUS). Validation : graphiques et événements visibles, notification affichée. Dépend de : P7.1.
 - [ ] **P7.5 Courriel d'alerte avec image ; notifications configurables par type** (BONUS). Validation : courriel reçu après une intrusion. Dépend de : P8.1.
+- [ ] **P7.6 Photo à la demande depuis le dashboard** (BONUS) : bouton qui fait prendre une photo par la carte, envoyée en HTTP et affichée dans le dashboard ; utile pour régler l'objectif de la caméra sur le lieu de la démo. Validation : photo prise à la demande affichée dans le dashboard. Dépend de : P6.4, P7.2.
 
 ---
 
