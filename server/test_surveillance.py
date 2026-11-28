@@ -1,10 +1,13 @@
-# Surveillance (surveillance.py) : validation de cypherhome/input, armement, PIN et blocage ; ni base ni broker.
-# La base et l'écriture des événements sont remplacées par un état en mémoire, le client MQTT par un enregistreur,
-# l'horloge (time.monotonic) pour tester le blocage sans attendre.
+# Surveillance (surveillance.py) : validation de cypherhome/input, armement, PIN et blocage, délai de 10 s et intrusion ;
+# ni base ni broker. La base et l'écriture des événements sont remplacées par un état en mémoire, le client MQTT par un
+# enregistreur, l'horloge (time.monotonic) pour tester le blocage sans attendre, la minuterie par une minuterie
+# déclenchée à la main.
 import json
 import pytest
 from pydantic import ValidationError
 import auth
+import events
+import mqtt_client
 import surveillance
 
 PIN = "1234"
@@ -12,6 +15,8 @@ WRONG_PIN = "4321"
 PIN_HASH = auth.auth_hash(PIN)
 STATE_ON = ("cypherhome/state", {"surveillance_enabled": True, "phase": "idle"}, 1, True)
 STATE_OFF = ("cypherhome/state", {"surveillance_enabled": False, "phase": "idle"}, 1, True)
+STATE_DELAY = ("cypherhome/state", {"surveillance_enabled": True, "phase": "delay"}, 1, True)
+STATE_INTRUSION = ("cypherhome/state", {"surveillance_enabled": True, "phase": "intrusion"}, 1, True)
 
 
 class FakeClient:
@@ -42,7 +47,36 @@ def base(monkeypatch):
     monkeypatch.setattr(surveillance, "events_write", lambda db, event: fake.events.append((event["type"], event["source"])))
     monkeypatch.setattr(surveillance, "pin_failures", 0)
     monkeypatch.setattr(surveillance, "pin_locked_until", 0.0)
+    monkeypatch.setattr(surveillance, "phase", "idle")
+    monkeypatch.setattr(surveillance, "delay_timer", None)
     return fake
+
+
+# Minuteries créées par surveillance_on_presence() : jamais lancées, fire() appelle la fonction comme à la fin du délai.
+@pytest.fixture
+def timers(monkeypatch):
+    created = []
+
+    class FakeTimer:
+        def __init__(self, interval, function, args):
+            self.interval = interval
+            self.function = function
+            self.args = args
+            self.started = False
+            self.cancelled = False
+            created.append(self)
+
+        def start(self):
+            self.started = True
+
+        def cancel(self):
+            self.cancelled = True
+
+        def fire(self):
+            self.function(*self.args)
+
+    monkeypatch.setattr(surveillance.threading, "Timer", FakeTimer)
+    return created
 
 
 @pytest.fixture
@@ -164,3 +198,102 @@ def test_on_connect_publishes_state_from_base(base, client):
     base.enabled = True
     surveillance.surveillance_on_connect(client, None)
     assert client.published == [STATE_ON]
+
+
+def test_presence_starts_10_s_delay(base, client, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_presence(client, None)
+    assert surveillance.phase == "delay"
+    assert client.published == [STATE_ON, STATE_DELAY]
+    assert len(timers) == 1 and timers[0].interval == surveillance.DELAY_SECONDS and timers[0].started
+
+
+@pytest.mark.parametrize("active", [False, True])
+def test_presence_ignored_outside_active_idle(base, client, timers, active):
+    if active:
+        surveillance.surveillance_arm(client, None, "board")
+        surveillance.surveillance_on_presence(client, None)
+    published = list(client.published)
+    surveillance.surveillance_on_presence(client, None)
+    assert client.published == published
+    assert len(timers) == (1 if active else 0)
+
+
+def test_delay_expiry_gives_intrusion(base, client, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_presence(client, None)
+    timers[0].fire()
+    assert surveillance.phase == "intrusion"
+    assert base.events[-1] == ("intrusion", "server")
+    assert client.published[-1] == STATE_INTRUSION
+
+
+# PIN juste pendant le délai : neutralized seul, minuterie annulée ; une fin de délai tardive ne fait plus rien.
+def test_good_pin_in_delay_neutralizes(base, client, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_presence(client, None)
+    assert surveillance.surveillance_pin(client, None, PIN, "board") == "neutralized"
+    assert timers[0].cancelled
+    assert not base.enabled and surveillance.phase == "idle"
+    assert base.events == [("surveillance_on", "board"), ("neutralized", "board")]
+    assert client.published[-1] == STATE_OFF
+    timers[0].fire()
+    assert base.events[-1] == ("neutralized", "board") and client.published[-1] == STATE_OFF
+
+
+def test_good_pin_in_intrusion_disarms(base, client, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_presence(client, None)
+    timers[0].fire()
+    assert surveillance.surveillance_pin(client, None, PIN, "board") == "disarmed"
+    assert not base.enabled and surveillance.phase == "idle"
+    assert base.events == [("surveillance_on", "board"), ("intrusion", "server"), ("surveillance_off", "board")]
+    assert client.published[-1] == STATE_OFF
+
+
+def test_wrong_pin_in_delay_keeps_delay(base, client, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_presence(client, None)
+    assert surveillance.surveillance_pin(client, None, WRONG_PIN, "board") == "rejected"
+    assert surveillance.phase == "delay" and not timers[0].cancelled
+    timers[0].fire()
+    assert surveillance.phase == "intrusion"
+
+
+# Blocage pendant le délai : PIN juste refusé, le délai continue jusqu'à l'intrusion.
+def test_lock_during_delay_still_intrusion(base, client, clock, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    for _ in range(surveillance.PIN_MAX_FAILURES):
+        surveillance.surveillance_pin(client, None, WRONG_PIN, "board")
+    surveillance.surveillance_on_presence(client, None)
+    assert surveillance.surveillance_pin(client, None, PIN, "board") == "locked"
+    timers[0].fire()
+    assert surveillance.phase == "intrusion" and base.enabled
+
+
+def test_arm_during_delay_ignored(base, client, timers):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_presence(client, None)
+    assert not surveillance.surveillance_arm(client, None, "board")
+    assert surveillance.phase == "delay"
+    assert base.events == [("surveillance_on", "board")]
+
+
+class FakeMessage:
+    def __init__(self, topic, payload):
+        self.topic = topic
+        self.payload = payload
+
+
+# Aiguillage de cypherhome/events : seul un presence_detected valide démarre le délai.
+@pytest.mark.parametrize("payload, started", [
+    (b'{"at":"2026-11-28T12:00:00Z","type":"presence_detected"}', True),
+    (b'{"at":"2026-11-28T12:00:00Z","type":"critical","param":"temperature","value":36}', False),
+    (b'{"at":"2026-11-28T12:00:00","type":"presence_detected"}', False),
+])
+def test_events_route_presence_to_delay(monkeypatch, client, payload, started):
+    calls = []
+    monkeypatch.setattr(events, "db_insert_event", lambda db, event: None)
+    monkeypatch.setattr(mqtt_client, "surveillance_on_presence", lambda client, db: calls.append(True))
+    mqtt_client.mqtt_on_message(client, None, FakeMessage("cypherhome/events", payload))
+    assert calls == ([True] if started else [])

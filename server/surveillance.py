@@ -1,7 +1,10 @@
-# Surveillance (P6.3) : commandes reçues sur cypherhome/input (arm, pin), état publié retenu sur cypherhome/state.
+# Surveillance (P6.3) : commandes reçues sur cypherhome/input (arm, pin), présence détectée par la carte,
+# délai de 10 s puis intrusion, état publié retenu sur cypherhome/state.
 # surveillance_enabled est gardé en base (config, D7) ; la phase reste en mémoire (idle au démarrage du serveur).
-# PIN vérifié en Argon2id contre users.pin_hash ; 5 échecs consécutifs = blocage de 60 s (DECISIONS.md, « Serveur (P5.2) »).
+# PIN vérifié en Argon2id contre users.pin_hash ; 5 échecs consécutifs = blocage de 60 s, pendant lequel le délai
+# continue (DECISIONS.md, « Serveur (P5.2) »).
 import json
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Annotated, Literal
@@ -13,13 +16,17 @@ from db.database import db_get_account, db_get_config, db_set_surveillance
 from events import events_write
 
 STATE_TOPIC = "cypherhome/state"
+DELAY_SECONDS = 10
 PIN_MAX_FAILURES = 5
 PIN_LOCK_SECONDS = 60
 
-# Phase d'alarme : toujours idle jusqu'au délai de 10 s et à l'intrusion (sous-étape 5).
+# Phase d'alarme : idle, delay (10 s pour saisir le PIN) ou intrusion.
 phase = "idle"
+delay_timer = None
 pin_failures = 0
 pin_locked_until = 0.0
+# Un changement d'état à la fois : fil MQTT et fil de la minuterie (puis dashboard en P7.2).
+state_lock = threading.Lock()
 
 
 class ArmInput(BaseModel):
@@ -48,47 +55,85 @@ def surveillance_publish_state(client, enabled):
 
 # À chaque connexion au broker : état republié d'après la base (un broker redémarré a perdu ses messages retenus).
 def surveillance_on_connect(client, db):
-    try:
-        surveillance_publish_state(client, db_get_config(db)["surveillance_enabled"])
-    except PyMongoError as error:
-        print(f"[state] base injoignable, etat non publie : {type(error).__name__}")
+    with state_lock:
+        try:
+            surveillance_publish_state(client, db_get_config(db)["surveillance_enabled"])
+        except PyMongoError as error:
+            print(f"[state] base injoignable, etat non publie : {type(error).__name__}")
 
 
 # Active la surveillance (carte, puis dashboard en P7.2) ; déjà active = ignoré. True si elle a été activée.
 def surveillance_arm(client, db, source):
-    if not db_set_surveillance(db, True):
-        return False
-    surveillance_event(db, "surveillance_on", source)
-    surveillance_publish_state(client, True)
-    return True
+    with state_lock:
+        if not db_set_surveillance(db, True):
+            return False
+        surveillance_event(db, "surveillance_on", source)
+        surveillance_publish_state(client, True)
+        return True
+
+
+# Présence détectée par la carte (événement déjà enregistré) : en surveillance et phase idle, délai de 10 s ; sinon rien.
+def surveillance_on_presence(client, db):
+    global phase, delay_timer
+    with state_lock:
+        try:
+            enabled = db_get_config(db)["surveillance_enabled"]
+        except PyMongoError as error:
+            print(f"[presence] base injoignable, delai non demarre : {type(error).__name__}")
+            return
+        if not enabled or phase != "idle":
+            return
+        phase = "delay"
+        surveillance_publish_state(client, True)
+        delay_timer = threading.Timer(DELAY_SECONDS, surveillance_delay_expired, args=(client, db))
+        delay_timer.daemon = True
+        delay_timer.start()
+
+
+# Fin du délai sans PIN juste : intrusion (événement du serveur), état publié ; sans effet si le délai a été neutralisé.
+def surveillance_delay_expired(client, db):
+    global phase
+    with state_lock:
+        if phase != "delay":
+            return
+        phase = "intrusion"
+        surveillance_event(db, "intrusion", "server")
+        surveillance_publish_state(client, True)
 
 
 # PIN saisi sur la carte, ou dans le dashboard en P7.2 (essais comptés tous canaux confondus). Renvoie :
 # "ignored" hors surveillance (sans vérification ni comptage), "locked" pendant un blocage (sans vérification),
-# "rejected" si faux (pin_rejected ; le 5e échec consécutif bloque 60 s), "disarmed" si juste (surveillance_off, état publié).
+# "rejected" si faux (pin_rejected ; le 5e échec consécutif bloque 60 s ; le délai continue),
+# "neutralized" si juste pendant le délai (neutralized seul), "disarmed" si juste en idle ou en intrusion (surveillance_off) ;
+# PIN juste : surveillance désactivée, phase idle, état publié.
 def surveillance_pin(client, db, pin, source):
-    global pin_failures, pin_locked_until
-    if not db_get_config(db)["surveillance_enabled"]:
-        return "ignored"
-    now = time.monotonic()
-    if now < pin_locked_until:
-        print("[pin] bloque, essai refuse")
-        return "locked"
-    account = db_get_account(db)
-    try:
-        hasher.verify(DUMMY_HASH if account is None else account["pin_hash"], pin)
-    except VerificationError:
-        pin_failures += 1
-        if pin_failures >= PIN_MAX_FAILURES:
-            pin_failures = 0
-            pin_locked_until = now + PIN_LOCK_SECONDS
-        surveillance_event(db, "pin_rejected", source)
-        return "rejected"
-    pin_failures = 0
-    if db_set_surveillance(db, False):
-        surveillance_event(db, "surveillance_off", source)
+    global phase, pin_failures, pin_locked_until
+    with state_lock:
+        if not db_get_config(db)["surveillance_enabled"]:
+            return "ignored"
+        now = time.monotonic()
+        if now < pin_locked_until:
+            print("[pin] bloque, essai refuse")
+            return "locked"
+        account = db_get_account(db)
+        try:
+            hasher.verify(DUMMY_HASH if account is None else account["pin_hash"], pin)
+        except VerificationError:
+            pin_failures += 1
+            if pin_failures >= PIN_MAX_FAILURES:
+                pin_failures = 0
+                pin_locked_until = now + PIN_LOCK_SECONDS
+            surveillance_event(db, "pin_rejected", source)
+            return "rejected"
+        pin_failures = 0
+        db_set_surveillance(db, False)
+        neutralized = phase == "delay"
+        if neutralized:
+            delay_timer.cancel()
+        phase = "idle"
+        surveillance_event(db, "neutralized" if neutralized else "surveillance_off", source)
         surveillance_publish_state(client, False)
-    return "disarmed"
+        return "neutralized" if neutralized else "disarmed"
 
 
 # Message de cypherhome/input (boutons de la carte) : validé, puis arm ou pin ; un rejet = une ligne en console, sans le PIN.

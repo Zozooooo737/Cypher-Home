@@ -10,7 +10,7 @@ from pymongo.errors import PyMongoError
 from db.database import db_get_config
 from events import events_on_message, events_on_status
 from measures import measures_on_message
-from surveillance import surveillance_on_connect, surveillance_on_input
+from surveillance import surveillance_on_connect, surveillance_on_input, surveillance_on_presence
 
 MEASURES_TOPIC = "cypherhome/measures"
 EVENTS_TOPIC = "cypherhome/events"
@@ -42,11 +42,14 @@ def mqtt_on_connect(client, db, flags, reason_code, properties):
 
 
 # Carte passée online : config republiée (DECISIONS.md, « Config sur la carte (P5.1) »).
+# Présence détectée par la carte : délai de 10 s (surveillance.py).
 def mqtt_on_message(client, db, message):
     if message.topic == MEASURES_TOPIC:
         measures_on_message(message.payload)
     elif message.topic == EVENTS_TOPIC:
-        events_on_message(db, message.payload)
+        event = events_on_message(db, message.payload)
+        if event is not None and event["type"] == "presence_detected":
+            surveillance_on_presence(client, db)
     elif message.topic == INPUT_TOPIC:
         surveillance_on_input(client, db, message.payload)
     else:

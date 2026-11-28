@@ -37,15 +37,17 @@ def events_write(db, event):
         print(f"[events] base injoignable, evenement perdu ({event['type']}) : {type(error).__name__}")
 
 
-# Événement de la carte : validé, complété par le serveur, puis écrit ; un rejet = une ligne en console.
+# Événement de la carte : validé, complété par le serveur, puis écrit ; renvoyé, ou None si rejeté (une ligne en console).
 def events_on_message(db, payload):
     try:
         event = Event.model_validate_json(payload)
     except ValidationError as error:
         first = error.errors()[0]
         print(f"[events] rejete : {'.'.join(map(str, first['loc']))} {first['msg']}")
-        return
-    events_write(db, {**event.model_dump(exclude_none=True), "source": "board", "image_id": None})
+        return None
+    record = {**event.model_dump(exclude_none=True), "source": "board", "image_id": None}
+    events_write(db, record)
+    return record
 
 
 # Statut de la carte : un événement de connexion seulement si l'état change.
