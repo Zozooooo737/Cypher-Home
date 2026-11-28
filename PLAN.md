@@ -206,7 +206,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 - [x] **P6.1 Mesures BME680 (5 s), conformité calculée par la carte avec la config reçue du serveur (`cypherhome/config`, copie en EEPROM), LED d'état, publication MQTT, statut de connexion (LWT)** (ESSENTIEL ; LED : IMPORTANT). Validation : valeurs reçues par le serveur, statut visible. Dépend de : P4.1, P2.2.
   - Note : critère atteint le 2026-11-28 (mesures publiées toutes les 5 s et enregistrées toutes les 30 s, sans rejet ; statut online/offline par LWT visible, connection_lost 30 s après débranchement de l'USB ; config reçue et copiée en EEPROM ; states et LED vérifiés, critique compris ; événements de franchissement concordants avec states, en base avec source board). 7 sous-étapes testées sur la carte ; détails dans DECISIONS.md, bloc « Firmware (P6.1) ». Test « consigne à null » reporté en P8.
-- [ ] **P6.3 Surveillance, détection de présence, délai de 10 s, intrusion, réception des commandes du serveur (activation/désactivation, PIN)** (ESSENTIEL ; saisie du PIN avec les boutons : IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : scénario local complet (détection, délai de 10 s, neutralisation ou intrusion), puis commande reçue du serveur. Dépend de : P6.1, P1.1, D11.
+- [x] **P6.3 Surveillance, détection de présence, délai de 10 s, intrusion, réception des commandes du serveur (activation/désactivation, PIN)** (ESSENTIEL ; saisie du PIN avec les boutons : P6.3b). Validation : scénario local complet (détection, délai de 10 s, neutralisation ou intrusion), puis commande reçue du serveur. Dépend de : P6.1, P1.1, D11.
+  - Note : partie ESSENTIEL validée le 2026-11-28 (scénarios A à F : détection de présence, surveillance commandée par le serveur, LED orange, délai de 10 s, neutralisation ou intrusion ; neutralisation testée par `cypherhome/input`) ; saisie du PIN aux boutons déplacée en P6.3b. Détails dans DECISIONS.md, bloc « Firmware (P6.3) ».
 - [ ] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer ; buzzer en cas de critique (bips courts)** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
   - Note : faite après P6.3, si le temps le permet (ordre modifié le 2026-11-28 vu l'échéance ; P6.3 ne dépend pas de P6.2).
 - [ ] **P6.4 Envoi de l'image d'intrusion (HTTP)** (ESSENTIEL). Validation : image reçue et stockée. Dépend de : P6.3, P2.5.
@@ -234,6 +235,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Livrable : fiche de test + vidéo.
   - Validation : les deux cas suivent la section 11.2 du CC.
   - Dépend de : P6.4, P7.2.
+- [ ] **P6.3b Saisie du PIN aux boutons** (IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : neutralisation et désactivation par les 5 boutons, sans reconnexion MQTT pendant la saisie. Dépend de : P6.3.
+  - Note : étape de la phase P6, placée ici pour être faite après P8.1 (report du 2026-11-28, DECISIONS.md, bloc « Firmware (P6.3) »).
 - [ ] **P8.2 Autres scénarios** (IMPORTANT) : fumée/gaz, perte de communication, commandes contradictoires (distant prioritaire). Dépend de : P8.1.
 - [ ] **P8.3 Critères d'acceptation A1 à A19 retenus** (ESSENTIEL) : tableau avec statut et preuve pour chaque critère (A20, batterie, relève de P11). Dépend de : P8.2.
 
