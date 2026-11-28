@@ -8,9 +8,11 @@
 #include "secrets.h"
 #include "self_test.h"
 #include "board_config.h"
+#include "surveillance.h"
 
 constexpr char TEST_TOPIC[] = "cypherhome/test";
 constexpr char CONFIG_TOPIC[] = "cypherhome/config";
+constexpr char STATE_TOPIC[] = "cypherhome/state";
 constexpr char STATUS_TOPIC[] = "cypherhome/status";
 constexpr char STATUS_ONLINE[] = "online";
 constexpr char STATUS_OFFLINE[] = "offline";
@@ -30,6 +32,8 @@ static bool mqtt_send(const char *topic, const char *payload, bool retain, uint8
 static void mqtt_on_message(int size) {
     if (s_mqtt_client.messageTopic() == CONFIG_TOPIC) {
         board_config_receive(s_mqtt_client, size);
+    } else if (s_mqtt_client.messageTopic() == STATE_TOPIC) {
+        surveillance_receive(s_mqtt_client, size);
     }
 }
 
@@ -47,7 +51,7 @@ bool mqtt_setup() {
         return false;
     }
     s_connect_ms = millis() - start_ms;
-    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1) && s_mqtt_client.subscribe(CONFIG_TOPIC);
+    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1) && s_mqtt_client.subscribe(CONFIG_TOPIC) && s_mqtt_client.subscribe(STATE_TOPIC);
 }
 
 void mqtt_poll() {

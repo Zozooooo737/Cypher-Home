@@ -47,27 +47,29 @@ void presence_start() {
     s_skipped = 0;
 }
 
-void presence_loop() {
+bool presence_loop() {
     if (!presence_due()) {
-        return;
+        return false;
     }
 
     uint32_t length = 0;
     uint32_t size = 0;
     if (!camera_capture(length) || !presence_jpeg_size(size)) {
-        return;
+        return false;
     }
     uint32_t previous = s_previous_size;
     s_previous_size = size;
     if (s_skipped < PRESENCE_SKIPPED_CAPTURES) {
         s_skipped++;
-        return;
+        return false;
     }
 
     uint32_t gap = (size > previous) ? size - previous : previous - size;
-    if (gap > PRESENCE_THRESHOLD_BYTES) {
-        self_test_print("presence", "detection", static_cast<unsigned long>(gap), "octets");
+    if (gap <= PRESENCE_THRESHOLD_BYTES) {
+        return false;
     }
+    self_test_print("presence", "detection", static_cast<unsigned long>(gap), "octets");
+    return true;
 }
 
 void presence_bench_loop() {

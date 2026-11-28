@@ -17,7 +17,7 @@ constexpr uint32_t CAMERA_SPI_FREQUENCY_HZ = 4000000;
 constexpr unsigned long PRESENCE_PERIOD_MS = 1000;
 
 // Détection : écart de taille avec la capture précédente, en valeur absolue, au-dessus duquel une présence est détectée.
-// 200 octets d'après le banc du 2026-11-28 (pièce vide : ±50) ; à régler sur le lieu de la démo en cas de fausses détections.
+// 200 octets d'après le banc du 2026-11-28 (pièce vide : ±50) ; à régler sur le lieu de la démo (premier essai : 150).
 constexpr uint32_t PRESENCE_THRESHOLD_BYTES = 200;
 
 // Détection : captures ignorées après l'armement, le temps que l'exposition se règle.

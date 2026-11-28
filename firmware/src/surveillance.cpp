@@ -1,0 +1,88 @@
+#include <Arduino.h>
+#include <ArduinoJson.h>
+
+#include "surveillance.h"
+#include "presence.h"
+#include "pins.h"
+#include "self_test.h"
+#include "components/leds.h"
+#include "components/mqtt.h"
+#include "components/wifi.h"
+
+constexpr char EVENTS_TOPIC[] = "cypherhome/events";
+constexpr int STATE_MAX_BYTES = 128;
+
+enum Phase : uint8_t { PHASE_IDLE, PHASE_DELAY, PHASE_INTRUSION, PHASE_COUNT };
+constexpr const char *PHASE_NAMES[PHASE_COUNT] = {"idle", "delay", "intrusion"};
+
+static bool s_enabled = false;
+static Phase s_phase = PHASE_IDLE;
+static bool s_armed = false;
+static bool s_waiting = false;
+static bool s_led_on = false;
+
+static bool surveillance_parse(Stream &payload, bool &enabled, Phase &phase) {
+    JsonDocument doc;
+    if (deserializeJson(doc, payload) || !doc["surveillance_enabled"].is<bool>()) {
+        return false;
+    }
+    enabled = doc["surveillance_enabled"];
+    for (uint8_t i = 0; i < PHASE_COUNT; i++) {
+        if (doc["phase"] == PHASE_NAMES[i]) {
+            phase = static_cast<Phase>(i);
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool surveillance_publish_presence() {
+    char utc[21];
+    if (!wifi_utc_iso(utc, sizeof(utc))) {
+        return false;
+    }
+    JsonDocument doc;
+    doc["at"] = utc;
+    doc["type"] = "presence_detected";
+    char payload[96];
+    serializeJson(doc, payload);
+    return mqtt_publish(EVENTS_TOPIC, payload);
+}
+
+void surveillance_receive(Stream &payload, int size) {
+    bool enabled = false;
+    Phase phase = PHASE_IDLE;
+    if (size > STATE_MAX_BYTES || !surveillance_parse(payload, enabled, phase)) {
+        self_test_print("state", "recu", "rejete");
+        return;
+    }
+    s_enabled = enabled;
+    s_phase = phase;
+    if (!enabled) {
+        s_armed = false;
+    }
+    if (phase == PHASE_IDLE) {
+        s_waiting = false;
+    }
+    char line[24];
+    snprintf(line, sizeof(line), "%s, %s", enabled ? "active" : "inactive", PHASE_NAMES[phase]);
+    self_test_print("state", "recu", line);
+}
+
+void surveillance_loop() {
+    if (s_enabled != s_led_on) {
+        leds_set(LEDS_ORANGE_BIT, s_enabled);
+        s_led_on = s_enabled;
+    }
+    if (!s_enabled || s_phase != PHASE_IDLE || s_waiting) {
+        return;
+    }
+    if (!s_armed) {
+        presence_start();
+        s_armed = true;
+    }
+    if (presence_loop() && surveillance_publish_presence()) {
+        s_waiting = true;
+        s_armed = false;
+    }
+}

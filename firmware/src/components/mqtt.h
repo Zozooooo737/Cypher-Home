@@ -1,6 +1,6 @@
 #pragma once
 
-// Se connecte au broker (secrets.h, config.h) avec le testament « offline » retenu, publie « online » retenu sur cypherhome/status et s'abonne à cypherhome/config ; false si échec
+// Se connecte au broker (secrets.h, config.h) avec le testament « offline » retenu, publie « online » retenu sur cypherhome/status et s'abonne à cypherhome/config et cypherhome/state ; false si échec
 bool mqtt_setup();
 
 // Entretient la connexion ouverte (keep-alive, réception) ; à appeler au moins toutes les MQTT_KEEP_ALIVE_MS
