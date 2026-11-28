@@ -12,6 +12,7 @@
 #include "components/http.h"
 #include "components/mqtt.h"
 #include "measure.h"
+#include "board_config.h"
 
 void setup() {
     Serial.begin(SERIAL_BAUD);
@@ -30,6 +31,7 @@ void setup() {
     buttons_setup();
     buzzer_setup();
     http_setup();
+    board_config_setup();
 
     self_test_run();
 }

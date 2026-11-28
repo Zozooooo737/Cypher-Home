@@ -1,0 +1,105 @@
+#include <Arduino.h>
+#include <ArduinoJson.h>
+#include <EEPROM.h>
+
+#include "board_config.h"
+#include "self_test.h"
+
+constexpr uint8_t BOARD_CONFIG_SIGNATURE = 0xC7;
+constexpr uint8_t BOARD_CONFIG_VERSION = 1;
+constexpr int BOARD_CONFIG_EEPROM_ADDRESS = 0;
+constexpr int BOARD_CONFIG_MAX_BYTES = 1024;
+constexpr uint16_t BOARD_CONFIG_MQ2_MAX = 16383;
+constexpr const char *PARAM_NAMES[] = {"temperature", "humidity", "pressure", "gas"};
+constexpr const char *FIELD_NAMES[] = {"setpoint", "tolerance", "critical_low", "critical_high"};
+
+struct BoardConfig {
+    float params[4][4];
+    uint16_t mq2_alert;
+    uint16_t mq2_release;
+    bool surveillance_enabled;
+};
+
+struct StoredConfig {
+    uint8_t signature;
+    uint8_t version;
+    BoardConfig config;
+    uint8_t checksum;
+};
+
+static BoardConfig s_config;
+static bool s_known = false;
+
+static uint8_t board_config_checksum(const BoardConfig &config) {
+    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(&config);
+    uint8_t sum = 0;
+    for (size_t i = 0; i < sizeof(config); i++) {
+        sum += bytes[i];
+    }
+    return sum;
+}
+
+static bool board_config_parse(Stream &payload, BoardConfig &config) {
+    JsonDocument doc;
+    if (deserializeJson(doc, payload)) {
+        return false;
+    }
+    memset(&config, 0, sizeof(config));
+    JsonObjectConst params = doc["params"];
+    for (int i = 0; i < 4; i++) {
+        JsonObjectConst param = params[PARAM_NAMES[i]];
+        if (param.size() != 4) {
+            return false;
+        }
+        for (int j = 0; j < 4; j++) {
+            JsonVariantConst value = param[FIELD_NAMES[j]];
+            if (value.isNull()) {
+                config.params[i][j] = NAN;
+            } else if (value.is<float>()) {
+                config.params[i][j] = value.as<float>();
+            } else {
+                return false;
+            }
+        }
+    }
+    if (!doc["mq2_alert"].is<uint16_t>() || !doc["mq2_release"].is<uint16_t>() || !doc["surveillance_enabled"].is<bool>()) {
+        return false;
+    }
+    config.mq2_alert = doc["mq2_alert"];
+    config.mq2_release = doc["mq2_release"];
+    config.surveillance_enabled = doc["surveillance_enabled"];
+    return config.mq2_alert <= BOARD_CONFIG_MQ2_MAX && config.mq2_release <= BOARD_CONFIG_MQ2_MAX;
+}
+
+void board_config_setup() {
+    StoredConfig stored;
+    EEPROM.get(BOARD_CONFIG_EEPROM_ADDRESS, stored);
+    s_known = stored.signature == BOARD_CONFIG_SIGNATURE && stored.version == BOARD_CONFIG_VERSION &&
+              stored.checksum == board_config_checksum(stored.config);
+    if (s_known) {
+        s_config = stored.config;
+    }
+    self_test_print("config", "eeprom", s_known ? "relue" : "absente");
+}
+
+void board_config_receive(Stream &payload, int size) {
+    BoardConfig config;
+    if (size > BOARD_CONFIG_MAX_BYTES || !board_config_parse(payload, config)) {
+        self_test_print("config", "recue", "rejetee");
+        return;
+    }
+    if (s_known && memcmp(&config, &s_config, sizeof(config)) == 0) {
+        self_test_print("config", "recue", "inchangee");
+        return;
+    }
+    s_config = config;
+    s_known = true;
+    StoredConfig stored;
+    memset(&stored, 0, sizeof(stored));
+    stored.signature = BOARD_CONFIG_SIGNATURE;
+    stored.version = BOARD_CONFIG_VERSION;
+    stored.config = config;
+    stored.checksum = board_config_checksum(config);
+    EEPROM.put(BOARD_CONFIG_EEPROM_ADDRESS, stored);
+    self_test_print("config", "recue", "enregistree");
+}

@@ -7,8 +7,10 @@
 #include "config.h"
 #include "secrets.h"
 #include "self_test.h"
+#include "board_config.h"
 
 constexpr char TEST_TOPIC[] = "cypherhome/test";
+constexpr char CONFIG_TOPIC[] = "cypherhome/config";
 constexpr char STATUS_TOPIC[] = "cypherhome/status";
 constexpr char STATUS_ONLINE[] = "online";
 constexpr char STATUS_OFFLINE[] = "offline";
@@ -25,6 +27,12 @@ static bool mqtt_send(const char *topic, const char *payload, bool retain, uint8
     return s_mqtt_client.endMessage();
 }
 
+static void mqtt_on_message(int size) {
+    if (s_mqtt_client.messageTopic() == CONFIG_TOPIC) {
+        board_config_receive(s_mqtt_client, size);
+    }
+}
+
 bool mqtt_setup() {
     unsigned long start_ms = millis();
     s_mqtt_client.setId(MQTT_CLIENT_ID);
@@ -34,11 +42,12 @@ bool mqtt_setup() {
     s_mqtt_client.beginWill(STATUS_TOPIC, strlen(STATUS_OFFLINE), true, 1);
     s_mqtt_client.print(STATUS_OFFLINE);
     s_mqtt_client.endWill();
+    s_mqtt_client.onMessage(mqtt_on_message);
     if (!s_mqtt_client.connect(MQTT_BROKER_IP, MQTT_BROKER_PORT)) {
         return false;
     }
     s_connect_ms = millis() - start_ms;
-    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1);
+    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1) && s_mqtt_client.subscribe(CONFIG_TOPIC);
 }
 
 void mqtt_poll() {
