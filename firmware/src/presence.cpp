@@ -8,7 +8,17 @@
 constexpr size_t PRESENCE_READ_BLOCK_BYTES = 256;
 
 static unsigned long s_last_ms = 0;
-static uint32_t s_reference_size = 0;
+static uint32_t s_previous_size = 0;
+static uint8_t s_skipped = 0;
+static uint32_t s_bench_reference_size = 0;
+
+static bool presence_due() {
+    if (millis() - s_last_ms < PRESENCE_PERIOD_MS) {
+        return false;
+    }
+    s_last_ms = millis();
+    return true;
+}
 
 static bool presence_jpeg_size(uint32_t &size) {
     uint8_t buf[PRESENCE_READ_BLOCK_BYTES];
@@ -32,11 +42,38 @@ static bool presence_jpeg_size(uint32_t &size) {
     return found;
 }
 
-void presence_bench_loop() {
-    if (millis() - s_last_ms < PRESENCE_PERIOD_MS) {
+void presence_start() {
+    camera_use_presence_resolution();
+    s_skipped = 0;
+}
+
+void presence_loop() {
+    if (!presence_due()) {
         return;
     }
-    s_last_ms = millis();
+
+    uint32_t length = 0;
+    uint32_t size = 0;
+    if (!camera_capture(length) || !presence_jpeg_size(size)) {
+        return;
+    }
+    uint32_t previous = s_previous_size;
+    s_previous_size = size;
+    if (s_skipped < PRESENCE_SKIPPED_CAPTURES) {
+        s_skipped++;
+        return;
+    }
+
+    uint32_t gap = (size > previous) ? size - previous : previous - size;
+    if (gap > PRESENCE_THRESHOLD_BYTES) {
+        self_test_print("presence", "detection", static_cast<unsigned long>(gap), "octets");
+    }
+}
+
+void presence_bench_loop() {
+    if (!presence_due()) {
+        return;
+    }
 
     uint32_t fifo_length = 0;
     uint32_t size = 0;
@@ -45,12 +82,12 @@ void presence_bench_loop() {
         return;
     }
     unsigned long duration_ms = millis() - s_last_ms;
-    if (s_reference_size == 0) {
-        s_reference_size = size;
+    if (s_bench_reference_size == 0) {
+        s_bench_reference_size = size;
     }
 
     char line[40];
     snprintf(line, sizeof(line), "%lu/%lu/%+ld/%lu", static_cast<unsigned long>(fifo_length),
-             static_cast<unsigned long>(size), static_cast<long>(size) - static_cast<long>(s_reference_size), duration_ms);
+             static_cast<unsigned long>(size), static_cast<long>(size) - static_cast<long>(s_bench_reference_size), duration_ms);
     self_test_print("presence", "fifo/jpeg/ecart/ms", line);
 }

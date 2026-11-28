@@ -36,12 +36,12 @@ void setup() {
     board_config_setup();
 
     self_test_run();
-    camera_use_presence_resolution();
+    presence_start();
 }
 
 void loop() {
     mqtt_loop();
     measure_loop();
     conformity_leds_loop();
-    presence_bench_loop();
+    presence_loop();
 }
