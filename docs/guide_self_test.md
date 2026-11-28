@@ -58,14 +58,16 @@ firmware\scripts\.venv\Scripts\python -m pip install -r firmware\scripts\require
 
 ## 3. Les tests, dans l'ordre
 
+Avant la bannière du self-test : `[config] eeprom ... relue` (config du serveur gardée en EEPROM) ou `absente` (premier démarrage, ou EEPROM jamais remplie).
+
 | # | Test | Prérequis | Validé si |
 |---|---|---|---|
 | 1 | CAMERA | aucun (l'image n'est plus envoyée sur le port série) | `[camera] resolution 640x480`, `format JPEG`, `capture` |
 | 2 | BME680 | aucun | `temperature`, `humidite`, `pression`, `gaz` affichés, valeurs plausibles |
 | 3 | MQ2 | aucun ; état `PRET` seulement 300 s après la mise sous tension | `etat PRECHAUFFAGE` ou `PRET`, `alerte NON` en air normal |
-| 4 | WIFI | § 1, étapes 2 et 4 | `adresse ip ... 172.20.10.x` |
-| 5 | MQTT | terminaux 1 et 2 | carte : `broker <IP du PC>:1883` et `message` ; terminal 2 : `cypherhome/test bonjour de la carte, NN s` |
-| 6 | PHOTO HTTP | terminal 3 | carte : lignes `[photo]` (taille, capture, envoi, total, debit) ; terminal 3 : `photo recue : N octets -> photo_<date>_<taille>.jpg`, fichier dans `server/output/` qui s'ouvre |
+| 4 | WIFI | § 1, étapes 2 et 4 | `adresse ip ... 172.20.10.x` ; `heure utc` : une heure UTC, ou `non synchronisee` au démarrage à froid et après un téléversement (l'heure arrive environ 34 s après le branchement, la ligne `[wifi] heure synchronisee` s'affiche alors après le self-test) ; `attente heure` : 5 s au plus |
+| 5 | MQTT | terminaux 1 et 2 | carte : `broker <IP du PC>:1883` et `message`, puis `[config] recue ... enregistree` ou `inchangee` si `main.py` a déjà publié la config ; terminal 2 : `cypherhome/test bonjour de la carte, NN s` |
+| 6 | PHOTO HTTP | terminal 3 | carte : lignes `[photo]` (taille, capture, envoi, total, debit) ; terminal 3 : `"POST /upload?kind=test HTTP/1.1" 200 OK` dans la console de `main.py` (photo du self-test contrôlée, non enregistrée) |
 | 7 | DISPLAY | aucun | `resolution 160x128` ; à l'écran : « Cypher Home », « Ecran OK », puis Rouge, Vert, Bleu dans leur couleur |
 | 8 | LEDS | aucun | rouge, bleue, jaune, orange s'allument seules dans cet ordre, puis les 4 ensemble |
 | 9 | BUZZER | aucun | deux sons entendus, grave (1000 Hz) puis aigu (2000 Hz) |
