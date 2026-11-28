@@ -7,6 +7,7 @@
 #include "pins.h"
 #include "self_test.h"
 #include "components/buzzer.h"
+#include "components/camera.h"
 #include "components/leds.h"
 #include "components/mqtt.h"
 #include "components/wifi.h"
@@ -24,6 +25,9 @@ static bool s_armed = false;
 static bool s_waiting = false;
 static bool s_led_on = false;
 static bool s_alarm_on = false;
+static bool s_state_received = false;
+static bool s_arming_photo_due = false;
+static uint32_t s_photo_length = 0;
 
 static bool surveillance_parse(Stream &payload, bool &enabled, Phase &phase) {
     JsonDocument doc;
@@ -53,6 +57,31 @@ static bool surveillance_publish_presence() {
     return mqtt_publish(EVENTS_TOPIC, payload);
 }
 
+static bool surveillance_photo_take(const char *kind) {
+    camera_use_photo_resolution();
+    if (!camera_capture(s_photo_length)) {
+        self_test_print("photo", kind, "KO (camera)");
+        return false;
+    }
+    return true;
+}
+
+static void surveillance_photo_send(const char *kind) {
+    int status = 0;
+    mqtt_poll();
+    unsigned long start_ms = millis();
+    bool sent = camera_upload(kind, status);
+    unsigned long send_ms = millis() - start_ms;
+    mqtt_poll();
+    char line[32];
+    if (sent) {
+        snprintf(line, sizeof(line), "%lu octets, %lu ms", static_cast<unsigned long>(s_photo_length), send_ms);
+    } else {
+        snprintf(line, sizeof(line), "KO (%d)", status);
+    }
+    self_test_print("photo", kind, line);
+}
+
 void surveillance_receive(Stream &payload, int size) {
     bool enabled = false;
     Phase phase = PHASE_IDLE;
@@ -60,6 +89,10 @@ void surveillance_receive(Stream &payload, int size) {
         self_test_print("state", "recu", "rejete");
         return;
     }
+    if (enabled && !s_enabled && s_state_received) {
+        s_arming_photo_due = true;
+    }
+    s_state_received = true;
     s_enabled = enabled;
     s_phase = phase;
     if (!enabled) {
@@ -93,6 +126,13 @@ void surveillance_loop() {
         s_alarm_on = alarm_on;
     }
     if (!s_enabled || s_phase != PHASE_IDLE || s_waiting) {
+        return;
+    }
+    if (s_arming_photo_due) {
+        s_arming_photo_due = false;
+        if (surveillance_photo_take("arming")) {
+            surveillance_photo_send("arming");
+        }
         return;
     }
     if (!s_armed) {

@@ -18,15 +18,15 @@ void http_setup() {
     s_client.setTimeout(HTTP_RESPONSE_TIMEOUT_MS);
 }
 
-static int http_post(uint32_t length, size_t (*read_block)(uint8_t *buf, size_t max_len)) {
+static int http_post(const char *kind, uint32_t length, size_t (*read_block)(uint8_t *buf, size_t max_len)) {
     if (!wifi_ensure_connected() || !s_client.connect(HTTP_SERVER_IP, HTTP_SERVER_PORT)) {
         return HTTP_ERROR_CONNECT;
     }
 
     char header[128];
     size_t header_length = snprintf(header, sizeof(header),
-                                    "POST %s HTTP/1.1\r\nHost: %s:%u\r\nContent-Length: %lu\r\nConnection: close\r\n\r\n",
-                                    HTTP_UPLOAD_PATH, HTTP_SERVER_IP, HTTP_SERVER_PORT, static_cast<unsigned long>(length));
+                                    "POST %s%s HTTP/1.1\r\nHost: %s:%u\r\nContent-Length: %lu\r\nConnection: close\r\n\r\n",
+                                    HTTP_UPLOAD_PATH, kind, HTTP_SERVER_IP, HTTP_SERVER_PORT, static_cast<unsigned long>(length));
     if (s_client.write(reinterpret_cast<uint8_t *>(header), header_length) != header_length) {
         return HTTP_ERROR_SEND;
     }
@@ -46,8 +46,8 @@ static int http_post(uint32_t length, size_t (*read_block)(uint8_t *buf, size_t 
     return s_client.parseInt();
 }
 
-bool http_upload(uint32_t length, size_t (*read_block)(uint8_t *buf, size_t max_len), int &status) {
-    status = http_post(length, read_block);
+bool http_upload(const char *kind, uint32_t length, size_t (*read_block)(uint8_t *buf, size_t max_len), int &status) {
+    status = http_post(kind, length, read_block);
     s_client.stop();
     return status == 200;
 }

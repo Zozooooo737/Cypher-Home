@@ -114,6 +114,10 @@ void camera_use_presence_resolution() {
     camera_set_resolution(PRESENCE_RESOLUTION);
 }
 
+void camera_use_photo_resolution() {
+    camera_set_resolution(CAMERA_RESOLUTION);
+}
+
 bool camera_capture(uint32_t &jpeg_length) {
     jpeg_length = 0;
     s_captured_length = 0;
@@ -181,6 +185,14 @@ void camera_read_end() {
     s_read_remaining = 0;
 }
 
+bool camera_upload(const char *kind, int &status) {
+    uint32_t length = s_captured_length;
+    camera_read_begin();
+    bool sent = http_upload(kind, length, camera_read_block, status);
+    camera_read_end();
+    return sent;
+}
+
 bool camera_test() {
     if (!s_ready && !camera_setup()) {
         Serial.println("[camera] KO");
@@ -224,9 +236,7 @@ bool camera_http_test() {
 
     int status;
     start_ms = millis();
-    camera_read_begin();
-    bool sent = http_upload(length, camera_read_block, status);
-    camera_read_end();
+    bool sent = camera_upload("test", status);
     unsigned long send_ms = millis() - start_ms;
 
     if (!sent) {
