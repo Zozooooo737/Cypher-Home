@@ -1,5 +1,6 @@
-# Client MQTT du serveur : compte cypherhome-server (server/.env), abonnement aux mesures, événements et statut,
-# publication de la config pour la carte. paho-mqtt tourne dans son propre fil et se reconnecte seul.
+# Client MQTT du serveur : compte cypherhome-server (server/.env), abonnement aux mesures, événements, statut et
+# commandes de la carte, publication de la config et de l'état de surveillance. paho-mqtt tourne dans son propre fil
+# et se reconnecte seul.
 import json
 import os
 from pathlib import Path
@@ -9,10 +10,12 @@ from pymongo.errors import PyMongoError
 from db.database import db_get_config
 from events import events_on_message, events_on_status
 from measures import measures_on_message
+from surveillance import surveillance_on_connect, surveillance_on_input
 
 MEASURES_TOPIC = "cypherhome/measures"
 EVENTS_TOPIC = "cypherhome/events"
 STATUS_TOPIC = "cypherhome/status"
+INPUT_TOPIC = "cypherhome/input"
 CONFIG_TOPIC = "cypherhome/config"
 
 
@@ -28,13 +31,14 @@ def mqtt_publish_config(client, db):
     client.publish(CONFIG_TOPIC, json.dumps(config), qos=1, retain=True)
 
 
-# À chaque connexion : abonnements (le broker ne garde pas la session du serveur) et config republiée
-# (un broker redémarré a perdu ses messages retenus).
+# À chaque connexion : abonnements (le broker ne garde pas la session du serveur), config et état de surveillance
+# republiés (un broker redémarré a perdu ses messages retenus).
 def mqtt_on_connect(client, db, flags, reason_code, properties):
     print(f"[mqtt] connexion : {reason_code}")
     if not reason_code.is_failure:
-        client.subscribe([(MEASURES_TOPIC, 0), (EVENTS_TOPIC, 0), (STATUS_TOPIC, 0)])
+        client.subscribe([(MEASURES_TOPIC, 0), (EVENTS_TOPIC, 0), (STATUS_TOPIC, 0), (INPUT_TOPIC, 0)])
         mqtt_publish_config(client, db)
+        surveillance_on_connect(client, db)
 
 
 # Carte passée online : config republiée (DECISIONS.md, « Config sur la carte (P5.1) »).
@@ -43,6 +47,8 @@ def mqtt_on_message(client, db, message):
         measures_on_message(message.payload)
     elif message.topic == EVENTS_TOPIC:
         events_on_message(db, message.payload)
+    elif message.topic == INPUT_TOPIC:
+        surveillance_on_input(client, db, message.payload)
     else:
         events_on_status(db, message.payload)
         if message.payload == b"online":

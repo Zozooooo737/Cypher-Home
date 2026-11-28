@@ -88,6 +88,16 @@ def db_get_config(db):
     return db.config.find_one({}, {"_id": 0})
 
 
+# Met surveillance_enabled de config à enabled ; True si la valeur a changé, False si elle y était déjà.
+def db_set_surveillance(db, enabled):
+    return db.config.update_one({"surveillance_enabled": not enabled}, {"$set": {"surveillance_enabled": enabled}}).modified_count == 1
+
+
+# Compte unique (D7), ou None : son pin_hash sert à vérifier le PIN.
+def db_get_account(db):
+    return db.users.find_one({})
+
+
 # Compte du dashboard qui porte cet identifiant, ou None.
 def db_get_user(db, username):
     return db.users.find_one({"username": username})
