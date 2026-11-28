@@ -192,6 +192,15 @@ Base retenue : MongoDB (PyMongo, Docker). Dates en UTC, affichées à l'heure de
 
 ### Firmware (P6.3)
 - Détection de présence (D11, option A) : sur la carte, par comparaison de la taille de petits JPEG (320x240) capturés environ toutes les secondes en mode surveillance ; présence détectée si l'écart de taille avec l'image de référence dépasse un seuil sur 2 captures consécutives ; seuil réglé par essais (pièce vide, puis main devant la caméra). Repli : photo à la demande (réduction n° 9) si les essais ne sont pas concluants en environ une heure. Alternatives écartées : comparaison sur le serveur (envoi bloquant d'environ 3 s par photo, contraire à la répartition des rôles de P5.1), photo à la demande seule (plus de détection). Évolution possible après l'échéance : méthode de détection plus précise (BONUS).
+- Découpage en 6 sous-étapes testables : mesure des tailles de JPEG (carte seule) ; règle de détection (carte seule) ; surveillance reçue et LED orange (carte) ; commandes du serveur (serveur) ; délai de 10 s et intrusion (serveur et carte) ; PIN (serveur, puis boutons). Photos d'activation et de détection : P6.4.
+- Seuil de détection : constante de `config.h`, non modifiable depuis le dashboard.
+- Surveillance sur la carte : la carte suit seulement `cypherhome/state` (`surveillance_enabled`, `phase`) et ignore `surveillance_enabled` de `cypherhome/config` (copie en base du serveur).
+- Signaux : surveillance active = LED orange fixe ; délai = LED orange clignotante à 1 Hz et un bip court par seconde ; intrusion = son continu jusqu'au PIN.
+- Activation en P6.3 : par le serveur seulement ; activation depuis le prototype reportée au menu de l'écran (P6.5).
+- Après une détection : la carte n'arrête les captures que si la publication de `presence_detected` a réussi ; sinon elle continue (pas de file d'attente, limite de P6.1).
+- PIN juste : pendant le délai = `neutralized` seul (sans `surveillance_off`), puis surveillance désactivée (phase `idle`) ; surveillance active en phase `idle` = `surveillance_off`, phase `idle` ; pendant l'intrusion = `surveillance_off`, arrêt du buzzer, phase `idle`.
+- Hors surveillance : tout PIN ignoré sans vérification (ni comptage ni `pin_rejected`).
+- Action `arm` alors que la surveillance est déjà active : ignorée.
 
 ## À valider ou à trancher
 Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici et consignée dans « Décidé » avec son identifiant. L'étape qui dépend de chaque décision est indiquée dans `PLAN.md` (« Dépend de »).
