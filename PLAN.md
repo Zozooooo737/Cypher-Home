@@ -204,7 +204,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 ## P6 : Firmware (en parallèle de P5.2)
 
-- [ ] **P6.1 Mesures BME680 (5 s), conformité calculée par la carte avec la config reçue du serveur (`cypherhome/config`, copie en EEPROM), LED d'état, publication MQTT, statut de connexion (LWT)** (ESSENTIEL ; LED : IMPORTANT). Validation : valeurs reçues par le serveur, statut visible. Dépend de : P4.1, P2.2.
+- [x] **P6.1 Mesures BME680 (5 s), conformité calculée par la carte avec la config reçue du serveur (`cypherhome/config`, copie en EEPROM), LED d'état, publication MQTT, statut de connexion (LWT)** (ESSENTIEL ; LED : IMPORTANT). Validation : valeurs reçues par le serveur, statut visible. Dépend de : P4.1, P2.2.
+  - Note : critère atteint le 2026-11-28 (mesures publiées toutes les 5 s et enregistrées toutes les 30 s, sans rejet ; statut online/offline par LWT visible, connection_lost 30 s après débranchement de l'USB ; config reçue et copiée en EEPROM ; states et LED vérifiés, critique compris ; événements de franchissement concordants avec states, en base avec source board). 7 sous-étapes testées sur la carte ; détails dans DECISIONS.md, bloc « Firmware (P6.1) ». Test « consigne à null » reporté en P8.
 - [ ] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer ; buzzer en cas de critique (bips courts)** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
 - [ ] **P6.3 Surveillance, détection de présence, délai de 10 s, intrusion, réception des commandes du serveur (activation/désactivation, PIN)** (ESSENTIEL ; saisie du PIN avec les boutons : IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : scénario local complet (détection, délai de 10 s, neutralisation ou intrusion), puis commande reçue du serveur. Dépend de : P6.1, P1.1, D11.
 - [ ] **P6.4 Envoi de l'image d'intrusion (HTTP)** (ESSENTIEL). Validation : image reçue et stockée. Dépend de : P6.3, P2.5.
