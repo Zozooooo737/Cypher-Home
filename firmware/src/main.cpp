@@ -14,6 +14,7 @@
 #include "measure.h"
 #include "board_config.h"
 #include "conformity.h"
+#include "presence.h"
 
 void setup() {
     Serial.begin(SERIAL_BAUD);
@@ -35,10 +36,12 @@ void setup() {
     board_config_setup();
 
     self_test_run();
+    camera_use_presence_resolution();
 }
 
 void loop() {
     mqtt_loop();
     measure_loop();
     conformity_leds_loop();
+    presence_bench_loop();
 }

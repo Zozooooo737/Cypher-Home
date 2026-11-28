@@ -12,6 +12,10 @@ constexpr uint32_t SERIAL_BAUD = 460800;
 
 constexpr uint32_t CAMERA_SPI_FREQUENCY_HZ = 4000000;
 
+// Détection de présence (D11) : résolution des petits JPEG comparés (même liste que ci-dessus) et période des captures.
+#define PRESENCE_RESOLUTION OV5642_320x240
+constexpr unsigned long PRESENCE_PERIOD_MS = 1000;
+
 
 // BME680 : adresse I2C (SDO relié à GND)
 constexpr uint8_t BME680_I2C_ADDRESS = 0x76;

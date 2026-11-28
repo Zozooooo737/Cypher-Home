@@ -110,6 +110,10 @@ bool camera_setup() {
     return true;
 }
 
+void camera_use_presence_resolution() {
+    camera_set_resolution(PRESENCE_RESOLUTION);
+}
+
 bool camera_capture(uint32_t &jpeg_length) {
     jpeg_length = 0;
     s_captured_length = 0;

@@ -3,6 +3,9 @@
 // Met en place la caméra ; false si elle ne répond pas
 bool camera_setup();
 
+// Passe à la résolution de détection (PRESENCE_RESOLUTION de config.h) ; attend 1 s que l'image se stabilise
+void camera_use_presence_resolution();
+
 // Capture une image ; jpeg_length dépasse de quelques octets la fin du JPEG (FF D9)
 bool camera_capture(uint32_t &jpeg_length);
 
