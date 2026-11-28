@@ -182,6 +182,9 @@ Base retenue : MongoDB (PyMongo, Docker). Dates en UTC, affichées à l'heure de
 - Seuils du MQ-2 reçus dans la config : stockés dès P6.1, appliqués en P6.2 (seuils de `config.h` retirés à ce moment).
 - Messages série en production : une ligne pour la config reçue et pour chaque reconnexion MQTT ou Wi-Fi (`[config] …`, `[mqtt] …`, `[wifi] …`).
 - Keep-alive MQTT de 20 s (hors ligne détecté par le broker en environ 30 s) ; `poll()` appelé au moins toutes les 20 s, y compris pendant la fin du self-test et l'envoi d'une photo.
+- Perte de la carte détectée 30 s après le dernier paquet reçu (keep-alive de 20 s × 1,5), vérifiée le 2026-11-27 par débranchement de l'USB (`connection_lost` en base).
+- Redémarrage de la carte (RESET ou téléversement) : un `connection_lost` puis un `connection_restored` environ 1 à 2 s plus tard (Mosquitto ferme l'ancienne session et publie le testament quand la carte se reconnecte avec le même identifiant) ; gardé tel quel, sans code : c'est un vrai redémarrage.
+- Après un téléversement, l'heure UTC n'est pas synchronisée tout de suite [H : le module Wi-Fi redémarre aussi] ; après un RESET, elle l'est (module Wi-Fi non redémarré) ; au démarrage à froid, environ 34 s après le branchement (mesuré le 2026-11-27).
 
 ## À valider ou à trancher
 Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici et consignée dans « Décidé » avec son identifiant. L'étape qui dépend de chaque décision est indiquée dans `PLAN.md` (« Dépend de »).
