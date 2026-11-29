@@ -21,8 +21,12 @@ constexpr int UI_PIN_REPLY_MAX_BYTES = 64;
 constexpr uint8_t UI_PIN_LENGTH = 4;
 constexpr char PIN_DIGITS[BUTTON_COUNT] = {0, '2', '4', '1', '3'};
 constexpr uint8_t UI_LONG_PRESS = bit(BUTTON_COUNT);
+constexpr uint8_t UI_ARROWS = bit(BUTTON_RIGHT) | bit(BUTTON_LEFT) | bit(BUTTON_UP) | bit(BUTTON_DOWN);
+constexpr uint8_t TILE_GRID[CONFIG_PARAM_COUNT] = {CONFIG_TEMPERATURE, CONFIG_HUMIDITY, CONFIG_GAS, CONFIG_PRESSURE};
+constexpr float SETPOINT_STEPS[CONFIG_PARAM_COUNT] = {UI_STEP_TEMP, UI_STEP_HUM, UI_STEP_PRES, UI_STEP_GAS};
+constexpr const char *PARAM_NAMES[CONFIG_PARAM_COUNT] = {"temperature", "humidity", "pressure", "gas"};
 
-enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_DISARM, SCREEN_DELAY, SCREEN_INTRUSION };
+enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_EDIT, SCREEN_DISARM, SCREEN_DELAY, SCREEN_INTRUSION };
 enum PinStep : uint8_t { PIN_ENTRY, PIN_SENT, PIN_REJECTED };
 
 static Screen s_screen = SCREEN_NONE;
@@ -37,6 +41,10 @@ static bool s_long_fired = false;
 static unsigned long s_key_ms = 0;
 static bool s_arming = false;
 static unsigned long s_arming_ms = 0;
+static int8_t s_cell = -1;
+static uint8_t s_edit_param = 0;
+static float s_edit_value = 0;
+static float s_edit_fields[CONFIG_FIELD_COUNT];
 static char s_pin[UI_PIN_LENGTH + 1];
 static uint8_t s_pin_count = 0;
 static PinStep s_pin_step = PIN_ENTRY;
@@ -83,12 +91,20 @@ static uint8_t ui_buttons() {
     return events;
 }
 
+static bool ui_untouched(unsigned long duration_ms) {
+    return millis() - s_key_ms >= duration_ms && millis() - s_shown_ms >= duration_ms;
+}
+
+static void ui_format(char *buf, size_t len, uint8_t param, float value) {
+    snprintf(buf, len, param == CONFIG_TEMPERATURE ? "%.1f" : "%.0f", value);
+}
+
 static Screen ui_wanted_screen() {
     if (surveillance_alarm_active()) {
         return surveillance_phase() == PHASE_DELAY ? SCREEN_DELAY : SCREEN_INTRUSION;
     }
-    if (s_screen == SCREEN_DISARM && surveillance_enabled()) {
-        return SCREEN_DISARM;
+    if (s_screen == SCREEN_EDIT || (s_screen == SCREEN_DISARM && surveillance_enabled())) {
+        return s_screen;
     }
     return SCREEN_IDLE;
 }
@@ -103,6 +119,8 @@ static void ui_show(Screen screen) {
     s_delay_ms = millis() - detected_ms < UI_DELAY_S * 1000UL ? detected_ms : millis();
     if (screen == SCREEN_IDLE) {
         screen_idle();
+    } else if (screen == SCREEN_EDIT) {
+        screen_edit(s_edit_param);
     } else if (screen == SCREEN_DISARM) {
         screen_disarm();
     } else {
@@ -110,24 +128,48 @@ static void ui_show(Screen screen) {
     }
 }
 
-static void ui_idle_loop(uint8_t events) {
-    screen_header(s_online, surveillance_enabled(), s_minute);
+static bool ui_has_setpoint(uint8_t param) {
+    const BoardConfig *config = board_config_get();
+    return config != nullptr && !isnan(config->params[param][CONFIG_SETPOINT]);
+}
 
-    const float *values = measure_values();
-    for (uint8_t i = 0; i < CONFIG_PARAM_COUNT; i++) {
-        char text[8] = "--";
-        if (values != nullptr) {
-            snprintf(text, sizeof(text), i == CONFIG_TEMPERATURE ? "%.1f" : "%.0f", values[i]);
-        }
-        screen_tile(i, text, conformity_state(i));
-    }
-
-    if (s_arming && !surveillance_enabled() && s_online && millis() - s_arming_ms < UI_ARM_WAIT_MS) {
-        screen_footer("Activation...", COL_SURV);
+static void ui_select(uint8_t events) {
+    if (s_cell < 0) {
+        s_cell = 0;
         return;
     }
-    s_arming = false;
+    if (events & bit(BUTTON_UP)) {
+        s_cell &= ~2;
+    }
+    if (events & bit(BUTTON_DOWN)) {
+        s_cell |= 2;
+    }
+    if (events & bit(BUTTON_LEFT)) {
+        s_cell &= ~1;
+    }
+    if (events & bit(BUTTON_RIGHT)) {
+        s_cell |= 1;
+    }
+}
+
+static void ui_edit_open(uint8_t param) {
+    const float *fields = board_config_get()->params[param];
+    s_edit_param = param;
+    s_edit_value = fields[CONFIG_SETPOINT];
+    memcpy(s_edit_fields, fields, sizeof(s_edit_fields));
+    s_cell = -1;
+    ui_show(SCREEN_EDIT);
+}
+
+static void ui_idle_loop(uint8_t events) {
+    if (s_arming && (surveillance_enabled() || !s_online || millis() - s_arming_ms >= UI_ARM_WAIT_MS)) {
+        s_arming = false;
+    }
+    if (s_arming) {
+        events = 0;
+    }
     if ((events & UI_LONG_PRESS) && s_online) {
+        s_cell = -1;
         if (surveillance_enabled()) {
             ui_show(SCREEN_DISARM);
             return;
@@ -135,20 +177,94 @@ static void ui_idle_loop(uint8_t events) {
         mqtt_publish(INPUT_TOPIC, ARM_PAYLOAD);
         s_arming = true;
         s_arming_ms = millis();
+    }
+    if ((events & bit(BUTTON_CENTER)) && s_cell >= 0 && s_online && ui_has_setpoint(TILE_GRID[s_cell])) {
+        ui_edit_open(TILE_GRID[s_cell]);
         return;
     }
-    unsigned long held_ms = millis() - s_center_ms;
-    if (s_online && s_was_pressed[BUTTON_CENTER] && !s_long_fired && held_ms >= UI_HOLD_SHOW_MS) {
-        screen_hold(160 * held_ms / UI_LONG_PRESS_MS, surveillance_enabled());
-        return;
+    if (events & UI_ARROWS) {
+        ui_select(events);
+    }
+    if (s_cell >= 0 && ui_untouched(UI_SELECT_TIMEOUT_MS)) {
+        s_cell = -1;
     }
 
-    char footer[28] = "Fum\x82" "e : normal";
-    if (!mq2_ready()) {
-        snprintf(footer, sizeof(footer), "Fum\x82" "e : pr\x82" "chauffage %lu min",
-                 (MQ2_PREHEAT_S * 1000UL - millis() + 59999) / 60000);
+    screen_header(s_online, surveillance_enabled(), s_minute);
+    const float *values = measure_values();
+    for (uint8_t i = 0; i < CONFIG_PARAM_COUNT; i++) {
+        char text[8] = "--";
+        if (values != nullptr) {
+            ui_format(text, sizeof(text), i, values[i]);
+        }
+        screen_tile(i, text, conformity_state(i), s_cell >= 0 && TILE_GRID[s_cell] == i);
     }
-    screen_footer(footer, COL_MUTED);
+
+    unsigned long held_ms = millis() - s_center_ms;
+    if (s_arming) {
+        screen_footer("Activation...", COL_SURV);
+    } else if (s_online && s_was_pressed[BUTTON_CENTER] && !s_long_fired && held_ms >= UI_HOLD_SHOW_MS) {
+        screen_hold(160 * held_ms / UI_LONG_PRESS_MS, surveillance_enabled());
+    } else {
+        char footer[28] = "Fum\x82" "e : normal";
+        if (!mq2_ready()) {
+            snprintf(footer, sizeof(footer), "Fum\x82" "e : pr\x82" "chauffage %lu min",
+                     (MQ2_PREHEAT_S * 1000UL - millis() + 59999) / 60000);
+        }
+        screen_footer(footer, COL_MUTED);
+    }
+}
+
+static bool ui_setpoint_allowed(float setpoint) {
+    float tolerance = s_edit_fields[CONFIG_TOLERANCE];
+    float low = s_edit_fields[CONFIG_CRITICAL_LOW];
+    float high = s_edit_fields[CONFIG_CRITICAL_HIGH];
+    return setpoint >= UI_SETPOINT_RANGES[s_edit_param][0] && setpoint <= UI_SETPOINT_RANGES[s_edit_param][1] &&
+           (isnan(low) || low < setpoint - tolerance) && (isnan(high) || setpoint + tolerance < high);
+}
+
+static void ui_setpoint_send() {
+    char value[8];
+    ui_format(value, sizeof(value), s_edit_param, s_edit_value);
+    JsonDocument doc;
+    doc["action"] = "setpoint";
+    doc["param"] = PARAM_NAMES[s_edit_param];
+    doc["field"] = "setpoint";
+    doc["value"] = serialized(value);
+    char payload[96];
+    serializeJson(doc, payload);
+    mqtt_publish(INPUT_TOPIC, payload);
+}
+
+static void ui_edit_loop(uint8_t events) {
+    const float *fields = board_config_get()->params[s_edit_param];
+    bool config_changed = memcmp(fields, s_edit_fields, sizeof(s_edit_fields)) != 0;
+    if ((events & bit(BUTTON_LEFT)) || !s_online || config_changed || ui_untouched(UI_EDIT_TIMEOUT_MS)) {
+        ui_show(SCREEN_IDLE);
+        return;
+    }
+    if (events & bit(BUTTON_CENTER)) {
+        if (s_edit_value != fields[CONFIG_SETPOINT]) {
+            ui_setpoint_send();
+        }
+        ui_show(SCREEN_IDLE);
+        return;
+    }
+    float step = SETPOINT_STEPS[s_edit_param];
+    if ((events & bit(BUTTON_UP)) && ui_setpoint_allowed(s_edit_value + step)) {
+        s_edit_value += step;
+    }
+    if ((events & bit(BUTTON_DOWN)) && ui_setpoint_allowed(s_edit_value - step)) {
+        s_edit_value -= step;
+    }
+
+    screen_header(s_online, surveillance_enabled(), s_minute);
+    char value[8];
+    char low[8];
+    char high[8];
+    ui_format(value, sizeof(value), s_edit_param, s_edit_value);
+    ui_format(low, sizeof(low), s_edit_param, s_edit_value - s_edit_fields[CONFIG_TOLERANCE]);
+    ui_format(high, sizeof(high), s_edit_param, s_edit_value + s_edit_fields[CONFIG_TOLERANCE]);
+    screen_edit_value(s_edit_param, value, low, high);
 }
 
 static void ui_pin_clear() {
@@ -170,15 +286,15 @@ static void ui_pin_send() {
 
 static void ui_pin_loop(uint8_t events) {
     if (s_screen == SCREEN_DISARM) {
-        if (millis() - s_key_ms >= UI_EDIT_TIMEOUT_MS && millis() - s_shown_ms >= UI_EDIT_TIMEOUT_MS) {
+        if (ui_untouched(UI_EDIT_TIMEOUT_MS)) {
             ui_show(SCREEN_IDLE);
             return;
         }
         screen_header(s_online, surveillance_enabled(), s_minute);
     }
     if (s_screen == SCREEN_DELAY) {
-        long left = UI_DELAY_S - static_cast<long>((millis() - s_delay_ms) / 1000);
-        screen_countdown(max(0L, left));
+        long left = UI_DELAY_S + UI_DELAY_LAG_S - static_cast<long>((millis() - s_delay_ms) / 1000);
+        screen_countdown(min(UI_DELAY_S, max(0L, left)));
     }
     if (s_lock_s > 0) {
         long left = s_lock_s - static_cast<long>((millis() - s_lock_ms) / 1000);
@@ -226,6 +342,8 @@ void ui_loop() {
     }
     if (s_screen == SCREEN_IDLE) {
         ui_idle_loop(events);
+    } else if (s_screen == SCREEN_EDIT) {
+        ui_edit_loop(events);
     } else {
         ui_pin_loop(events);
     }
@@ -247,5 +365,6 @@ void ui_pin_receive(Stream &payload, int size) {
 }
 
 bool ui_pin_typing() {
-    return s_screen != SCREEN_NONE && s_screen != SCREEN_IDLE && millis() - s_key_ms < UI_EDIT_TIMEOUT_MS;
+    return (s_screen == SCREEN_DISARM || s_screen == SCREEN_DELAY || s_screen == SCREEN_INTRUSION) &&
+           millis() - s_key_ms < UI_EDIT_TIMEOUT_MS;
 }

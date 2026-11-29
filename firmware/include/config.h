@@ -80,6 +80,7 @@ constexpr uint8_t DISPLAY_ROTATION = 3;
 constexpr uint16_t COL_BG = 0x0882;
 constexpr uint16_t COL_CARD = 0x10C4;
 constexpr uint16_t COL_BORDER = 0x2166;
+constexpr uint16_t COL_SELECT = 0x31A7;
 constexpr uint16_t COL_TEXT = 0xE77E;
 constexpr uint16_t COL_MUTED = 0x8CB3;
 constexpr uint16_t COL_OFF = 0x6BB0;
@@ -102,10 +103,12 @@ constexpr unsigned long UI_BOOT_LOGO_MS = 1000;
 constexpr long UI_UTC_OFFSET_S = 3600;
 
 // Interface : appui long du centre (un appui plus court est un appui court), barre de maintien affichée seulement après
-// UI_HOLD_SHOW_MS ; délai sans appui au-delà duquel la désactivation (E12) est abandonnée et un écran PIN laisse reprendre
-// la reconnexion MQTT ; attente de l'état après l'envoi de arm (E7).
+// UI_HOLD_SHOW_MS ; délai sans appui au-delà duquel la sélection d'une tuile disparaît (E4) ; délai sans appui au-delà
+// duquel la désactivation (E12) et le réglage de la consigne (E5) sont abandonnés et un écran PIN laisse reprendre la
+// reconnexion MQTT ; attente de l'état après l'envoi de arm (E7).
 constexpr unsigned long UI_LONG_PRESS_MS = 2000;
 constexpr unsigned long UI_HOLD_SHOW_MS = 300;
+constexpr unsigned long UI_SELECT_TIMEOUT_MS = 10000;
 constexpr unsigned long UI_EDIT_TIMEOUT_MS = 15000;
 constexpr unsigned long UI_ARM_WAIT_MS = 5000;
 
@@ -114,6 +117,18 @@ constexpr unsigned long UI_ARM_WAIT_MS = 5000;
 constexpr unsigned long UI_PIN_REJECT_MS = 2000;
 constexpr unsigned long UI_PIN_REPLY_MS = 3000;
 constexpr long UI_DELAY_S = 10;
+
+// Interface (PIN) : retard ajouté au compte à rebours pour suivre celui du dashboard (rafraîchi chaque seconde, arrondi
+// au-dessus) ; constaté le 2026-11-30 : compté depuis la publication de presence_detected, l'écran avait 1 s d'avance.
+constexpr long UI_DELAY_LAG_S = 1;
+
+// Interface (réglage de la consigne, E5) : pas des touches haut et bas, et plages acceptées par le serveur (P5.2 ; gaz =
+// indice de qualité de l'air de 0 à 100 %), dans l'ordre de board_config.h : température, humidité, pression, gaz.
+constexpr float UI_STEP_TEMP = 0.5f;
+constexpr float UI_STEP_HUM = 1;
+constexpr float UI_STEP_GAS = 5;
+constexpr float UI_STEP_PRES = 1;
+constexpr float UI_SETPOINT_RANGES[4][2] = {{-40, 85}, {0, 100}, {300, 1100}, {0, 100}};
 
 
 // Boutons : durée pendant laquelle une lecture doit rester stable pour être prise en compte (anti-rebond).

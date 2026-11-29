@@ -14,14 +14,20 @@ void screen_idle();
 // En-tête : statut en ligne ou hors ligne, badge « ARMÉE », heure HH:MM (minute du jour, -1 = « --:-- ») ; seule la partie changée est redessinée
 void screen_header(bool online, bool armed, int16_t minute);
 
-// Tuile du paramètre param : valeur (texte) et unité, état ; tuile entière redessinée si l'état change, zone de la valeur seule si la valeur change
-void screen_tile(uint8_t param, const char *value, State state);
+// Tuile du paramètre param : valeur (texte) et unité, état, sélection (E4) ; tuile entière redessinée si l'état ou la sélection change, zone de la valeur seule si la valeur change
+void screen_tile(uint8_t param, const char *value, State state, bool selected);
 
 // Pied avec un texte de la couleur color, redessiné seulement si le texte change
 void screen_footer(const char *text, uint16_t color);
 
 // Barre de maintien du centre (E6) dans le pied, de width pixels sur 160, par pas de 8 : « Maintenir pour armer » ou « pour désarmer » si disarm
 void screen_hold(int16_t width, bool disarm);
+
+// Réglage de la consigne (E5) du paramètre param : efface l'écran, puis fond de l'en-tête, carte, titre, flèches et pied « annuler / valider »
+void screen_edit(uint8_t param);
+
+// Valeur de la consigne (avec l'unité) et « Conforme low à high » de l'écran E5, redessinées seulement si la valeur change
+void screen_edit_value(uint8_t param, const char *value, const char *low, const char *high);
 
 // Écran PIN (E10 délai ou E11 intrusion) : efface l'écran, puis bandeau, « Code PIN », 4 cases vides et aide des touches
 void screen_pin(bool intrusion);

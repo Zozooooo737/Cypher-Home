@@ -28,6 +28,9 @@ constexpr Tile TILES[CONFIG_PARAM_COUNT] = {
 constexpr StateStyle STATE_STYLES[] = {
     {"Sans cons.", COL_OFF}, {"OK", COL_OK}, {"Hors tol.", COL_OUT}, {"Critique", COL_CRIT}};
 
+constexpr const char *EDIT_TITLES[CONFIG_PARAM_COUNT] = {
+    "Temp\x82rature \xFA consigne", "Humidit\x82 \xFA consigne", "Pression \xFA consigne", "Qualit\x82 air \xFA consigne"};
+
 constexpr int16_t HOLD_STEP_PX = 8;
 
 static Adafruit_GFX &s_gfx = display_gfx();
@@ -36,6 +39,8 @@ static int8_t s_armed;
 static int16_t s_minute;
 static uint8_t s_tile_states[CONFIG_PARAM_COUNT];
 static char s_tile_values[CONFIG_PARAM_COUNT][8];
+static bool s_tile_selected[CONFIG_PARAM_COUNT];
+static char s_edit_value[8];
 static char s_footer[28];
 static int16_t s_hold_width = -1;
 static int16_t s_countdown;
@@ -124,18 +129,19 @@ void screen_header(bool online, bool armed, int16_t minute) {
     }
 }
 
-void screen_tile(uint8_t param, const char *value, State state) {
+void screen_tile(uint8_t param, const char *value, State state, bool selected) {
     const Tile &tile = TILES[param];
-    bool full = state != s_tile_states[param];
+    bool full = state != s_tile_states[param] || selected != s_tile_selected[param];
     if (!full && strcmp(value, s_tile_values[param]) == 0) {
         return;
     }
+    uint16_t background = selected ? COL_SELECT : COL_CARD;
     if (full) {
         const StateStyle &style = STATE_STYLES[state];
-        uint16_t border = state == STATE_CRITICAL ? COL_CRIT : COL_BORDER;
-        s_gfx.fillRect(tile.x, tile.y, 78, 46, COL_CARD);
+        uint16_t border = selected ? COL_TEXT : state == STATE_CRITICAL ? COL_CRIT : COL_BORDER;
+        s_gfx.fillRect(tile.x, tile.y, 78, 46, background);
         s_gfx.drawRect(tile.x, tile.y, 78, 46, border);
-        if (state == STATE_CRITICAL) {
+        if (selected || state == STATE_CRITICAL) {
             s_gfx.drawRect(tile.x + 1, tile.y + 1, 76, 44, border);
         }
         s_gfx.fillRect(tile.x, tile.y, 3, 46, tile.color);
@@ -143,11 +149,12 @@ void screen_tile(uint8_t param, const char *value, State state) {
         s_gfx.fillRect(tile.x + 7, tile.y + 37, 5, 5, style.color);
         screen_text(tile.x + 15, tile.y + 36, 1, style.color, style.text);
     } else {
-        s_gfx.fillRect(tile.x + 7, tile.y + 18, 69, 16, COL_CARD);
+        s_gfx.fillRect(tile.x + 7, tile.y + 18, 69, 16, background);
     }
     screen_text(tile.x + 7, tile.y + 18, 2, COL_TEXT, value);
     screen_text(tile.x + 9 + strlen(value) * 12, tile.y + 25, 1, COL_MUTED, tile.unit);
     s_tile_states[param] = state;
+    s_tile_selected[param] = selected;
     snprintf(s_tile_values[param], sizeof(s_tile_values[param]), "%s", value);
 }
 
@@ -175,6 +182,37 @@ void screen_hold(int16_t width, bool disarm) {
     s_hold_width = width;
     s_footer[0] = '\0';
     screen_text(4, 117, 1, width > 88 ? COL_BG : COL_TEXT, disarm ? "Maintenir pour d\x82sarmer" : "Maintenir pour armer");
+}
+
+void screen_edit(uint8_t param) {
+    const char validate[] = "\x07 valider";
+    s_gfx.fillScreen(COL_BG);
+    screen_header_frame();
+    s_gfx.fillRect(1, 16, 158, 95, COL_CARD);
+    s_gfx.drawRect(1, 16, 158, 95, COL_BORDER);
+    s_gfx.fillRect(1, 16, 3, 95, TILES[param].color);
+    screen_text(10, 21, 1, COL_MUTED, EDIT_TITLES[param]);
+    screen_text_center(35, 1, COL_MUTED, "\x1E");
+    screen_text_center(75, 1, COL_MUTED, "\x1F");
+    s_gfx.fillRect(0, 113, 160, 1, COL_BORDER);
+    s_gfx.fillRect(0, 114, 160, 14, COL_CARD);
+    screen_text(4, 117, 1, COL_MUTED, "\x1B annuler");
+    screen_text(156 - static_cast<int16_t>(strlen(validate)) * 6, 117, 1, COL_TEXT, validate);
+    s_edit_value[0] = '\0';
+}
+
+void screen_edit_value(uint8_t param, const char *value, const char *low, const char *high) {
+    if (strcmp(value, s_edit_value) == 0) {
+        return;
+    }
+    snprintf(s_edit_value, sizeof(s_edit_value), "%s", value);
+    char text[24];
+    snprintf(text, sizeof(text), "%s%s", value, TILES[param].unit);
+    s_gfx.fillRect(4, 47, 154, 24, COL_CARD);
+    screen_text_center(47, 3, COL_TEXT, text);
+    snprintf(text, sizeof(text), "Conforme %s \x85 %s", low, high);
+    s_gfx.fillRect(4, 91, 154, 8, COL_CARD);
+    screen_text_center(91, 1, COL_OK, text);
 }
 
 void screen_pin(bool intrusion) {
