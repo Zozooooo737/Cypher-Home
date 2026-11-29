@@ -59,6 +59,7 @@ def mqtt_on_message(client, db, message):
 
 
 # Connexion non bloquante : le serveur démarre même si le broker est arrêté. db est transmis aux fonctions de rappel.
+# Renvoie le client : le dashboard publie avec lui ses commandes (armement, PIN).
 def mqtt_start(db):
     load_dotenv(Path(__file__).parent / ".env")
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="cypherhome-server", userdata=db)
@@ -67,3 +68,4 @@ def mqtt_start(db):
     client.on_message = mqtt_on_message
     client.connect_async(os.environ["MQTT_HOST"], int(os.environ["MQTT_PORT"]))
     client.loop_start()
+    return client

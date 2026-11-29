@@ -23,9 +23,10 @@ PIN_LOCK_SECONDS = 60
 # Phase d'alarme : idle, delay (10 s pour saisir le PIN) ou intrusion.
 phase = "idle"
 delay_timer = None
+delay_ends_at = 0.0
 pin_failures = 0
 pin_locked_until = 0.0
-# Un changement d'état à la fois : fil MQTT et fil de la minuterie (puis dashboard en P7.2).
+# Un changement d'état à la fois : fil MQTT, fil de la minuterie et dashboard.
 state_lock = threading.Lock()
 
 
@@ -62,7 +63,7 @@ def surveillance_on_connect(client, db):
             print(f"[state] base injoignable, etat non publie : {type(error).__name__}")
 
 
-# Active la surveillance (carte, puis dashboard en P7.2) ; déjà active = ignoré. True si elle a été activée.
+# Active la surveillance (carte ou dashboard) ; déjà active = ignoré. True si elle a été activée.
 def surveillance_arm(client, db, source):
     with state_lock:
         if not db_set_surveillance(db, True):
@@ -74,7 +75,7 @@ def surveillance_arm(client, db, source):
 
 # Présence détectée par la carte (événement déjà enregistré) : en surveillance et phase idle, délai de 10 s ; sinon rien.
 def surveillance_on_presence(client, db):
-    global phase, delay_timer
+    global phase, delay_timer, delay_ends_at
     with state_lock:
         try:
             enabled = db_get_config(db)["surveillance_enabled"]
@@ -84,6 +85,7 @@ def surveillance_on_presence(client, db):
         if not enabled or phase != "idle":
             return
         phase = "delay"
+        delay_ends_at = time.monotonic() + DELAY_SECONDS
         surveillance_publish_state(client, True)
         delay_timer = threading.Timer(DELAY_SECONDS, surveillance_delay_expired, args=(client, db))
         delay_timer.daemon = True
@@ -101,7 +103,7 @@ def surveillance_delay_expired(client, db):
         surveillance_publish_state(client, True)
 
 
-# PIN saisi sur la carte, ou dans le dashboard en P7.2 (essais comptés tous canaux confondus). Renvoie :
+# PIN saisi sur la carte ou dans le dashboard (essais comptés tous canaux confondus). Renvoie :
 # "ignored" hors surveillance (sans vérification ni comptage), "locked" pendant un blocage (sans vérification),
 # "rejected" si faux (pin_rejected ; le 5e échec consécutif bloque 60 s ; le délai continue),
 # "neutralized" si juste pendant le délai (neutralized seul), "disarmed" si juste en idle ou en intrusion (surveillance_off) ;
@@ -134,6 +136,12 @@ def surveillance_pin(client, db, pin, source):
         surveillance_event(db, "neutralized" if neutralized else "surveillance_off", source)
         surveillance_publish_state(client, False)
         return "neutralized" if neutralized else "disarmed"
+
+
+# Lecture pour le dashboard (P7.2) : phase, secondes restantes du délai et du blocage du PIN (0 hors délai ou blocage).
+def surveillance_status():
+    now = time.monotonic()
+    return {"phase": phase, "delay_left": max(0.0, delay_ends_at - now), "pin_lock_left": max(0.0, pin_locked_until - now)}
 
 
 # Message de cypherhome/input (boutons de la carte) : validé, puis arm ou pin ; un rejet = une ligne en console, sans le PIN.
