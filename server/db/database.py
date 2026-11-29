@@ -89,6 +89,11 @@ def db_get_config(db):
     return db.config.find_one({}, {"_id": 0})
 
 
+# Met à jour des champs déjà validés de config (chemins pointés, ex. params.temperature.setpoint) et updated_at.
+def db_set_config(db, fields):
+    db.config.update_one({}, {"$set": {**fields, "updated_at": datetime.now(timezone.utc)}})
+
+
 # Met surveillance_enabled de config à enabled ; True si la valeur a changé, False si elle y était déjà.
 def db_set_surveillance(db, enabled):
     return db.config.update_one({"surveillance_enabled": not enabled}, {"$set": {"surveillance_enabled": enabled}}).modified_count == 1
