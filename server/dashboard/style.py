@@ -155,21 +155,20 @@ button{font-family:inherit;cursor:pointer}
 .thumb-zoom{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:6px;background:rgba(13,17,23,.75);color:#c9d1d9;display:flex;align-items:center;justify-content:center;font-size:13px}
 .thumb.empty .q-img,.thumb.empty .thumb-zoom,.thumb:not(.empty) .thumb-text{display:none}
 .pin-card{position:relative;width:358px;max-width:calc(100vw - 32px);box-sizing:border-box;background:#161b22;border:1px solid rgba(240,136,62,.7);border-radius:20px!important;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
-.pin-head{display:flex;gap:16px;align-items:center;align-self:stretch;min-height:84px}
-.ring .q-circular-progress__track{color:#262d36!important}
-.ring-num{font-size:32px;font-weight:700;color:#f0883e}
-.ring-unit{font-size:14px;color:#f0883e;margin:8px 0 0 2px}
+.pin-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;align-self:stretch}
+.pin-top .signals{position:static;justify-self:end}
+.pin-head{display:flex;gap:16px;align-items:center}
+.countdown-ring .q-circular-progress__track{color:#262d36!important}
+.count-num{font-size:32px;font-weight:700;color:#f0883e}
+.count-unit{font-size:14px;color:#f0883e;margin:8px 0 0 2px}
 .pin-sub{font-size:15px;font-weight:700;color:#f0883e}
 .pin-title{font-size:22px;font-weight:700}
 .pin-dots{display:flex;gap:14px}
 .pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #6e7681;box-sizing:border-box}
 .pin-dot.on{background:#e6edf3;border-color:#e6edf3}
 .pin-pad{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,68px);gap:10px}
-.key{border-radius:14px;border:1px solid #30363d;background:#21262d;color:#e6edf3;display:flex;align-items:center;justify-content:center;gap:3px;font-size:24px;font-weight:700;line-height:1}
-.key .q-icon{font-size:14px;color:#8b949e}
-.key-1{flex-direction:column}.key-3{flex-direction:column-reverse}.key-2{flex-direction:row-reverse}
-.key-ok{border-radius:50%;border:0;background:#1f6feb}
-.key-ok .q-icon{font-size:26px;color:#fff}
+.key{border-radius:14px;border:1px solid #30363d;background:#21262d;color:#e6edf3;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;line-height:1}
+.key-ok{border-color:#1f6feb;background:#1f6feb;color:#fff;font-size:26px}
 .pin-message{font-size:14px;font-weight:600;color:#c9d1d9}
 .alert-card{width:560px;max-width:100vw;box-sizing:border-box;background:#0d1117;border-radius:20px!important;padding-bottom:16px;display:flex;flex-direction:column}
 .alert-banner{position:relative;background:#b42d2f;color:#fff;padding:18px 16px;display:flex;gap:12px;align-items:center}

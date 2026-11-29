@@ -11,6 +11,7 @@ from dashboard.style import buzzer_create, buzzer_set, clock, led_create, led_se
 SWITCH_TYPES = ["surveillance_on", "surveillance_off", "neutralized"]
 DETECTION_TYPES = ["presence_detected", "intrusion"]
 IMAGE_WAIT_SECONDS = 20
+WAITING_TEXT = "Image en cours de réception"
 # État affiché : icône, texte, bouton (texte, icône, couleur), voyant orange et buzzer (comme sur la carte, P6.3).
 STATES = {
     "inactive": ("sym_o_shield", "Inactive", "Activer", "sym_o_shield", "btn-blue", "off", "off"),
@@ -19,8 +20,7 @@ STATES = {
     "intrusion": ("sym_o_warning", "Intrusion", "Saisir le PIN", "sym_o_lock", "btn-red", "on", "alarm"),
 }
 # Clavier en croix du prototype : haut = 1, droite = 2, bas = 3, gauche = 4, centre = valider.
-PAD = [None, ("1", "sym_o_arrow_upward", "Haut, 1"), None, ("4", "sym_o_arrow_back", "Gauche, 4"), "ok",
-       ("2", "sym_o_arrow_forward", "Droite, 2"), None, ("3", "sym_o_arrow_downward", "Bas, 3"), None]
+PAD = [None, ("1", "Haut, 1"), None, ("4", "Gauche, 4"), "ok", ("2", "Droite, 2"), None, ("3", "Bas, 3"), None]
 
 
 # Lecture en base (dans le fil de lecture du dashboard) : dernier armement ou désarmement, dernières détection et intrusion.
@@ -52,15 +52,18 @@ def thumb_create(photo_open):
 def thumb_set(thumb, image_id, title="", text=""):
     thumb["id"], thumb["title"] = image_id, title
     thumb["button"].set_visibility(image_id is not None or text != "")
-    thumb["button"].classes(replace="thumb" if image_id else "thumb empty")
     thumb["text"].set_text(text)
+    # Ajout ou retrait de « empty » seulement : replace effacerait la classe hidden posée par set_visibility().
     if image_id:
+        thumb["button"].classes(remove="empty")
         thumb["image"].set_source(f"/api/images/{image_id}")
+    else:
+        thumb["button"].classes(add="empty")
 
 
 # Crée la carte et les fenêtres ; renvoie la mise à jour de chaque seconde (état en mémoire) et celle des 5 s (base).
 def alarm_create(db, client, session_ok, refresh):
-    st = {"phase": "", "enabled": False, "switch": None, "presence": None, "intrusion": None}
+    st = {"phase": "", "enabled": False, "switch": None, "presence": None, "intrusion": None, "waiting": False}
     pin = []
 
     def state_now():
@@ -68,10 +71,14 @@ def alarm_create(db, client, session_ok, refresh):
             return st["phase"]
         return "armed" if st["enabled"] else "inactive"
 
-    # Image de détection attendue tant que l'intrusion n'est pas en base ou date de moins de 20 s (envoi après le délai).
-    def image_waiting():
-        intrusion = st["intrusion"]
-        return intrusion is None or (datetime.now(timezone.utc) - intrusion["at"]).total_seconds() < IMAGE_WAIT_SECONDS
+    # Photo d'activation ou de détection attendue pendant 20 s après son événement (ou tant qu'il n'est pas en base),
+    # relue chaque seconde ; ensuite « Image indisponible » (envoi en échec, P6.4).
+    def image_text(image_id, event):
+        if image_id:
+            return ""
+        if event is None or (datetime.now(timezone.utc) - event["at"]).total_seconds() < IMAGE_WAIT_SECONDS:
+            return WAITING_TEXT
+        return "Image indisponible"
 
     # Intrusion gardée seulement si elle suit la dernière détection (sinon : celle d'un cycle précédent).
     def detection_set(detection):
@@ -102,17 +109,18 @@ def alarm_create(db, client, session_ok, refresh):
         card_sub.set_text(sub)
         card_sub.set_visibility(state != "delay")
         countdown.set_visibility(state == "delay")
-        ring.set_visibility(state == "delay")
-        pin_sub.set_visibility(state == "delay")
+        pin_head.set_visibility(state == "delay")
+        arming_id = armed and armed.get("image_id")
         detection_id = presence and presence.get("image_id")
         detection_title = f"Image de détection · {clock(presence['at'])}" if presence else ""
-        detection_text = "" if detection_id else "Image en cours de réception" if image_waiting() else "Image indisponible"
+        detection_text = image_text(detection_id, intrusion)
         if state == "armed":
-            thumb_set(card_thumb, armed and armed.get("image_id"), f"Photo d'activation · {clock(armed['at'])}" if armed else "")
+            thumb_set(card_thumb, arming_id, f"Photo d'activation · {clock(armed['at'])}" if armed else "", image_text(arming_id, armed))
         elif state == "intrusion":
             thumb_set(card_thumb, detection_id, detection_title, detection_text)
         else:
             thumb_set(card_thumb, None)
+        st["waiting"] = card_thumb["text"].text == WAITING_TEXT
         thumb_set(alert_thumb, detection_id, detection_title, detection_text)
         alert_time.set_text(clock(intrusion["at"]) if intrusion else "")
         presence_time.set_text(clock(presence["at"]) if presence else "")
@@ -144,9 +152,8 @@ def alarm_create(db, client, session_ok, refresh):
             countdown_text.set_text(f"{math.ceil(left)} s")
             ring.set_value(left)
             ring_num.set_text(str(math.ceil(left)))
-        elif st["phase"] == "intrusion" and not (st["presence"] or {}).get("image_id") and image_waiting():
-            detection_set(await run.io_bound(db_events, db, DETECTION_TYPES, 2))
-            render()
+        elif st["waiting"]:
+            alarm_update(st["enabled"], await run.io_bound(alarm_read, db))
 
     async def on_action():
         if state_now() != "inactive":
@@ -217,15 +224,16 @@ def alarm_create(db, client, session_ok, refresh):
                 action_text = ui.label()
 
     with ui.dialog().on_value_change(pin_clear) as pin_dialog, ui.element("div").classes("pin-card"):
-        pin_signals = signals_create()
-        with ui.element("div").classes("pin-head"):
+        with ui.element("div").classes("pin-top"):
+            ui.element("span")
+            ui.label("Code PIN").classes("pin-title")
+            pin_signals = signals_create()
+        with ui.element("div").classes("pin-head") as pin_head:
             with ui.circular_progress(min=0, max=DELAY_SECONDS, size="84px", show_value=False,
-                                      color="#f0883e").props("thickness=0.17").classes("ring") as ring:
-                ring_num = ui.label().classes("ring-num")
-                ui.label("s").classes("ring-unit")
-            with ui.element("div"):
-                pin_sub = ui.label("Présence détectée").classes("pin-sub")
-                ui.label("Code PIN").classes("pin-title")
+                                      color="#f0883e").props("thickness=0.17").classes("countdown-ring") as ring:
+                ring_num = ui.label().classes("count-num")
+                ui.label("s").classes("count-unit")
+            ui.label("Présence détectée").classes("pin-sub")
         with ui.element("div").classes("pin-dots").props('aria-label="Chiffres saisis"'):
             dots = [ui.element("span").classes("pin-dot") for _ in range(4)]
         with ui.element("div").classes("pin-pad"):
@@ -236,10 +244,8 @@ def alarm_create(db, client, session_ok, refresh):
                     with ui.element("button").classes("key key-ok").props('aria-label="Valider"').on("click", pin_send):
                         ui.icon("sym_o_check")
                 else:
-                    digit, arrow, label = key
-                    with ui.element("button").classes(f"key key-{digit}").props(f'aria-label="{label}"').on(
-                            "click", lambda d=digit: pin_add(d)):
-                        ui.icon(arrow)
+                    digit, label = key
+                    with ui.element("button").classes("key").props(f'aria-label="{label}"').on("click", lambda d=digit: pin_add(d)):
                         ui.label(digit)
         with ui.element("button").classes("btn btn-ghost").on("click", pin_clear):
             ui.label("Effacer")

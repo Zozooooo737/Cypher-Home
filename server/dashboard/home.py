@@ -61,8 +61,8 @@ def home_page(request, db, client):
             for event in sorted(recent, key=lambda e: e["_id"]):
                 if event["_id"] > data["last_id"] and event["type"] in NOTIFY_TYPES:
                     sticky = event["type"] in STICKY_TYPES
-                    ui.notify(event_title(event), type=NOTIFY_TYPES[event["type"]], timeout=0 if sticky else 5000,
-                              close_button="Fermer" if sticky else False)
+                    ui.notify(event_title(event), type=NOTIFY_TYPES[event["type"]], position="top",
+                              timeout=0 if sticky else 5000, close_button="Fermer" if sticky else False)
         data["last_id"] = max([data["last_id"] or ""] + [event["_id"] for event in recent])
 
     async def refresh():
