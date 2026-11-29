@@ -16,7 +16,7 @@
 | P4    | Code de vérification au démarrage  | ESSENTIEL         | [x]  |
 | P5    | Modèle de données et serveur       | ESSENTIEL         | [x]  |
 | P6    | Firmware                           | ESSENTIEL         | [ ]  |
-| P7    | Dashboard                          | ESSENTIEL         | [ ]  |
+| P7    | Dashboard                          | ESSENTIEL         | [x]  |
 | P8    | Intégration et tests               | ESSENTIEL         | [ ]  |
 | P9    | Boîtier 3D et fixation (parallèle) | IMPORTANT         | [ ]  |
 | P10   | Sécurité (au fil de l'eau)         | ESSENTIEL / BONUS | [ ]  |
@@ -219,11 +219,13 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 ## P7 : Dashboard
 
 - [x] **P7.1 Mesures, états de conformité, état du système (connexion, fraîcheur des données)** (ESSENTIEL). Validation : lisible sur PC ; sur iPhone (IMPORTANT). Dépend de : D5, P5.2.
-  - Note : critère atteint le 2026-11-29 (procédure du lot 1 conforme sur PC et sur iPhone : connexion par /login, blocage après 5 échecs, corps de plus de 1 ko refusé (413), tuiles et états reçus de la carte, mesures et statut publiés à la main, données anciennes au-delà de 15 s, bandeau hors ligne, session revérifiée sur deux onglets ; 122 tests pytest ; self-test PHOTO HTTP OK avec le dashboard lancé). Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
+  - Note : critère atteint le 2026-11-29 (procédure du lot 1 conforme sur PC et sur iPhone : connexion par /login, blocage après 5 échecs, corps de plus de 1 ko refusé (413), tuiles et états reçus de la carte, mesures et statut publiés à la main, données anciennes au-delà de 15 s, bandeau hors ligne (remplacé depuis par la pastille de statut), session revérifiée sur deux onglets ; 122 tests pytest ; self-test PHOTO HTTP OK avec le dashboard lancé). Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
 - [x] **P7.2 Commande de surveillance, fenêtre PIN, alertes, image d'intrusion** (ESSENTIEL). Validation : activation/désactivation à distance. Dépend de : P7.1, P6.3.
   - Note : critère atteint le 2026-11-29 (procédure du lot 2 conforme sur PC et sur iPhone : activation depuis le dashboard (`surveillance_on`, `source` = `dashboard`, photo d'activation), désactivation et neutralisation par le PIN, intrusion avec l'alerte et l'image de détection, « Image indisponible » quand l'envoi échoue, PIN faux et blocage de 60 s, notifications, délai et intrusion simulés sans la carte ; aucun PIN dans la console). Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
-- [ ] **P7.3 Consignes, tolérances, seuils** (IMPORTANT). Validation : modification visible sur la carte. Dépend de : P7.1, P6.1.
-- [ ] **P7.4 Historique (graphiques d'évolution, liste d'événements), notifications web** (IMPORTANT ; réglage de la durée de conservation : BONUS). Validation : graphiques et événements visibles, notification affichée. Dépend de : P7.1.
+- [x] **P7.3 Consignes, tolérances, seuils** (IMPORTANT). Validation : modification visible sur la carte. Dépend de : P7.1, P6.1.
+  - Note : critère atteint le 2026-11-29 (lot 4 : modification d'un réglage depuis le dashboard visible sur la carte ; validation par le serveur, un `config_changed` par champ, config republiée). Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
+- [x] **P7.4 Historique (graphiques d'évolution, liste d'événements), notifications web** (IMPORTANT ; réglage de la durée de conservation : BONUS). Validation : graphiques et événements visibles, notification affichée. Dépend de : P7.1.
+  - Note : critère atteint le 2026-11-29 (lot 5 : graphique d'évolution, journal et fenêtre « Voir tout » testés sur PC et iPhone ; notifications depuis le lot 2) ; réglage de la durée de conservation (BONUS) non fait. Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
 - [ ] **P7.5 Courriel d'alerte avec image ; notifications configurables par type** (BONUS). Validation : courriel reçu après une intrusion. Dépend de : P8.1.
 - [ ] **P7.6 Photo à la demande depuis le dashboard** (BONUS) : bouton qui fait prendre une photo par la carte, envoyée en HTTP et affichée dans le dashboard ; utile pour régler l'objectif de la caméra sur le lieu de la démo. Validation : photo prise à la demande affichée dans le dashboard. Dépend de : P6.4, P7.2.
 
