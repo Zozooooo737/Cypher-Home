@@ -32,6 +32,10 @@ constexpr unsigned int SURVEILLANCE_ALARM_HZ = 2000;
 // BME680 : adresse I2C (SDO relié à GND)
 constexpr uint8_t BME680_I2C_ADDRESS = 0x76;
 
+// Qualité de l'air (P6.8) : résistance du gaz en air propre, qui vaut 100 % ; indice = 100 × gas_ohm / GAS_REF_OHM,
+// plafonné à 100. Médiane d'une minute de gas_ohm mesurée le 2026-11-29 (procédure de P6.8).
+constexpr float GAS_REF_OHM = 462823.0f;
+
 
 // MQ-2 : seuils sur l'échelle de mq2_read() (0 à 16383), tirés du démarrage à froid du 2026-11-08 (P1.3).
 // Préchauffage : aucune alerte avant MQ2_PREHEAT_S depuis la mise sous tension.

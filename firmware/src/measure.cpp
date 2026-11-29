@@ -29,7 +29,8 @@ void measure_loop() {
         return;
     }
     float gas_ohm = data.gas_kohm * 1000.0f;
-    float values[CONFIG_PARAM_COUNT] = {data.temperature_c, data.humidity_pct, data.pressure_hpa, gas_ohm};
+    long air_quality_pct = min(100L, lroundf(100.0f * gas_ohm / GAS_REF_OHM));
+    float values[CONFIG_PARAM_COUNT] = {data.temperature_c, data.humidity_pct, data.pressure_hpa, (float)air_quality_pct};
     char utc[21];
     bool synced = wifi_utc_iso(utc, sizeof(utc));
     conformity_update(values, synced ? utc : nullptr);
@@ -47,11 +48,12 @@ void measure_loop() {
     doc["humidity_pct"] = serialized(String(data.humidity_pct, 2));
     doc["pressure_hpa"] = serialized(String(data.pressure_hpa, 2));
     doc["gas_ohm"] = serialized(String(gas_ohm, 0));
+    doc["air_quality_pct"] = air_quality_pct;
     if (mq2_ready()) {
         doc["mq2_raw"] = mq2_raw;
     }
     conformity_add_states(doc);
-    char payload[256];
+    char payload[320];
     serializeJson(doc, payload);
     mqtt_publish(MEASURES_TOPIC, payload);
 }

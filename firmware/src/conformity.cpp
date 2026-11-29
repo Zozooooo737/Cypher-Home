@@ -48,7 +48,7 @@ static const char *conformity_event_type(State from, State to) {
     return from == STATE_OK ? "out_of_tolerance" : nullptr;
 }
 
-static void conformity_publish_event(int param, State from, State to, float value, const char *utc) {
+static void conformity_publish_event(int param, State from, State to, float value, float setpoint, const char *utc) {
     const char *type = conformity_event_type(from, to);
     if (type == nullptr || utc == nullptr) {
         return;
@@ -58,6 +58,9 @@ static void conformity_publish_event(int param, State from, State to, float valu
     doc["type"] = type;
     doc["param"] = PARAM_NAMES[param];
     doc["value"] = serialized(String(value, 2));
+    if (to != STATE_OK) {
+        doc["details"] = value > setpoint ? "high" : "low";
+    }
     char payload[128];
     serializeJson(doc, payload);
     mqtt_publish(EVENTS_TOPIC, payload);
@@ -81,7 +84,7 @@ void conformity_update(const float values[], const char *utc) {
             state.count = 0;
         }
         if (++state.count >= CONFORMITY_CONFIRM_MEASURES) {
-            conformity_publish_event(i, state.confirmed, raw, values[i], utc);
+            conformity_publish_event(i, state.confirmed, raw, values[i], config->params[i][CONFIG_SETPOINT], utc);
             state.confirmed = raw;
             state.count = 0;
         }
