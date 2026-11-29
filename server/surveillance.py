@@ -2,8 +2,9 @@
 # délai de 10 s puis intrusion, état publié retenu sur cypherhome/state.
 # surveillance_enabled est gardé en base (config, D7) ; la phase reste en mémoire (idle au démarrage du serveur).
 # PIN vérifié en Argon2id contre users.pin_hash ; 5 échecs consécutifs = blocage de 60 s, pendant lequel le délai
-# continue (DECISIONS.md, « Serveur (P5.2) »).
+# continue (DECISIONS.md, « Serveur (P5.2) »). PIN de la carte refusé : réponse sur cypherhome/pin (D12, P6.3b).
 import json
+import math
 import threading
 import time
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from db.database import db_get_account, db_get_config, db_set_surveillance
 from events import events_write
 
 STATE_TOPIC = "cypherhome/state"
+PIN_TOPIC = "cypherhome/pin"
 DELAY_SECONDS = 10
 PIN_MAX_FAILURES = 5
 PIN_LOCK_SECONDS = 60
@@ -138,6 +140,14 @@ def surveillance_pin(client, db, pin, source):
         return "neutralized" if neutralized else "disarmed"
 
 
+# Réponse à un PIN de la carte refusé (D12), QoS 0, non retenue : locked avec les secondes restantes si un blocage
+# est actif (5e échec compris), sinon rejected.
+def surveillance_publish_pin(client):
+    wait = math.ceil(pin_locked_until - time.monotonic())
+    reply = {"result": "locked", "wait": wait} if wait > 0 else {"result": "rejected"}
+    client.publish(PIN_TOPIC, json.dumps(reply), qos=0, retain=False)
+
+
 # Lecture pour le dashboard (P7.2) : phase, secondes restantes du délai et du blocage du PIN (0 hors délai ou blocage).
 def surveillance_status():
     now = time.monotonic()
@@ -145,6 +155,7 @@ def surveillance_status():
 
 
 # Message de cypherhome/input (boutons de la carte) : validé, puis arm ou pin ; un rejet = une ligne en console, sans le PIN.
+# PIN refusé ou bloqué : réponse sur cypherhome/pin ; rien pour un PIN juste (l'état change) ou ignoré.
 def surveillance_on_input(client, db, payload):
     try:
         command = Input.validate_json(payload)
@@ -155,7 +166,7 @@ def surveillance_on_input(client, db, payload):
     try:
         if command.action == "arm":
             surveillance_arm(client, db, "board")
-        else:
-            surveillance_pin(client, db, command.pin, "board")
+        elif surveillance_pin(client, db, command.pin, "board") in ("rejected", "locked"):
+            surveillance_publish_pin(client)
     except PyMongoError as error:
         print(f"[input] base injoignable : {type(error).__name__}")

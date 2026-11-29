@@ -17,6 +17,7 @@ STATE_ON = ("cypherhome/state", {"surveillance_enabled": True, "phase": "idle"},
 STATE_OFF = ("cypherhome/state", {"surveillance_enabled": False, "phase": "idle"}, 1, True)
 STATE_DELAY = ("cypherhome/state", {"surveillance_enabled": True, "phase": "delay"}, 1, True)
 STATE_INTRUSION = ("cypherhome/state", {"surveillance_enabled": True, "phase": "intrusion"}, 1, True)
+PIN_REJECTED = ("cypherhome/pin", {"result": "rejected"}, 0, False)
 
 
 class FakeClient:
@@ -183,6 +184,37 @@ def test_input_routes_arm_and_pin(base, client):
     assert base.enabled
     surveillance.surveillance_on_input(client, None, b'{"action":"pin","pin":"1234"}')
     assert not base.enabled
+
+
+def pin_input(pin):
+    return json.dumps({"action": "pin", "pin": pin}).encode()
+
+
+# Réponses sur cypherhome/pin (D12) : PIN faux de la carte = rejected.
+def test_board_wrong_pin_replies_rejected(base, client, clock):
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_on_input(client, None, pin_input(WRONG_PIN))
+    assert client.published == [STATE_ON, PIN_REJECTED]
+
+
+# 5e échec : locked avec 60 s tout de suite ; pendant le blocage, locked avec les secondes restantes.
+def test_board_lock_replies_locked_with_wait(base, client, clock):
+    surveillance.surveillance_arm(client, None, "board")
+    for _ in range(surveillance.PIN_MAX_FAILURES):
+        surveillance.surveillance_on_input(client, None, pin_input(WRONG_PIN))
+    assert client.published[-2:] == [PIN_REJECTED, ("cypherhome/pin", {"result": "locked", "wait": 60}, 0, False)]
+    clock[0] += 20.5
+    surveillance.surveillance_on_input(client, None, pin_input(PIN))
+    assert client.published[-1] == ("cypherhome/pin", {"result": "locked", "wait": 40}, 0, False)
+
+
+# Aucune réponse : PIN juste (l'état change), PIN ignoré hors surveillance, PIN faux saisi dans le dashboard.
+def test_no_pin_reply_when_good_ignored_or_dashboard(base, client, clock):
+    surveillance.surveillance_on_input(client, None, pin_input(WRONG_PIN))
+    surveillance.surveillance_arm(client, None, "board")
+    surveillance.surveillance_pin(client, None, WRONG_PIN, "dashboard")
+    surveillance.surveillance_on_input(client, None, pin_input(PIN))
+    assert client.published == [STATE_ON, STATE_OFF]
 
 
 # Rejet : une ligne en console, sans la valeur du PIN, et rien de fait.
