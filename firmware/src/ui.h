@@ -1,4 +1,11 @@
 #pragma once
+#include <Arduino.h>
 
-// Écran de repos (E3, hors ligne E9) : en-tête (connexion et heure lues chaque seconde, badge de surveillance), tuiles (dernière mesure, état confirmé) et pied (fumée), redessinés seulement quand ils changent ; à appeler dans loop()
+// Écran d'après le dernier état reçu : repos (E3, hors ligne E9) ou PIN (délai E10 avec compte à rebours, intrusion E11, refus E13, blocage E14) ; PIN aux boutons (haut 1, droite 2, bas 3, gauche 4, centre court = envoi des 4 chiffres sur cypherhome/input) ; à appeler dans loop()
 void ui_loop();
+
+// Lit et valide la réponse du serveur à un PIN (cypherhome/pin, size octets dans payload) et l'affiche : refuse, bloque N s, ou rejete
+void ui_pin_receive(Stream &payload, int size);
+
+// true si un écran PIN est ouvert et qu'un bouton a été appuyé il y a moins de UI_EDIT_TIMEOUT_MS (reconnexion MQTT suspendue)
+bool ui_pin_typing();

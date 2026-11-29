@@ -9,11 +9,13 @@
 #include "self_test.h"
 #include "board_config.h"
 #include "surveillance.h"
+#include "ui.h"
 
 constexpr char TEST_TOPIC[] = "cypherhome/test";
 constexpr char CONFIG_TOPIC[] = "cypherhome/config";
 constexpr char STATE_TOPIC[] = "cypherhome/state";
 constexpr char STATUS_TOPIC[] = "cypherhome/status";
+constexpr char PIN_TOPIC[] = "cypherhome/pin";
 constexpr char STATUS_ONLINE[] = "online";
 constexpr char STATUS_OFFLINE[] = "offline";
 
@@ -34,6 +36,8 @@ static void mqtt_on_message(int size) {
         board_config_receive(s_mqtt_client, size);
     } else if (s_mqtt_client.messageTopic() == STATE_TOPIC) {
         surveillance_receive(s_mqtt_client, size);
+    } else if (s_mqtt_client.messageTopic() == PIN_TOPIC) {
+        ui_pin_receive(s_mqtt_client, size);
     }
 }
 
@@ -51,16 +55,17 @@ bool mqtt_setup() {
         return false;
     }
     s_connect_ms = millis() - start_ms;
-    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1) && s_mqtt_client.subscribe(CONFIG_TOPIC) && s_mqtt_client.subscribe(STATE_TOPIC);
+    return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1) && s_mqtt_client.subscribe(CONFIG_TOPIC) && s_mqtt_client.subscribe(STATE_TOPIC) &&
+           s_mqtt_client.subscribe(PIN_TOPIC);
 }
 
 void mqtt_poll() {
     s_mqtt_client.poll();
 }
 
-void mqtt_loop() {
+void mqtt_loop(bool reconnect) {
     mqtt_poll();
-    if (s_mqtt_client.connected() || millis() - s_last_attempt_ms < MQTT_RECONNECT_INTERVAL_MS) {
+    if (!reconnect || s_mqtt_client.connected() || millis() - s_last_attempt_ms < MQTT_RECONNECT_INTERVAL_MS) {
         return;
     }
     s_last_attempt_ms = millis();

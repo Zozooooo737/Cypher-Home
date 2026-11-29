@@ -93,12 +93,24 @@ constexpr uint16_t COL_SURV = 0xF447;
 constexpr uint16_t COL_OK = 0x562A;
 constexpr uint16_t COL_OUT = 0xFD82;
 constexpr uint16_t COL_CRIT = 0xFB4D;
+constexpr uint16_t COL_CRIT_FILL = 0xB165;
 
 // Interface : durée du logo seul (E1) avant la barre du self-test (E2).
 constexpr unsigned long UI_BOOT_LOGO_MS = 1000;
 
 // Interface : heure affichée = UTC + 1 h fixe (pas d'heure d'été).
 constexpr long UI_UTC_OFFSET_S = 3600;
+
+// Interface : appui long du centre (un appui plus court est un appui court) ; délai sans appui au-delà duquel un écran PIN
+// laisse reprendre la reconnexion MQTT.
+constexpr unsigned long UI_LONG_PRESS_MS = 2000;
+constexpr unsigned long UI_EDIT_TIMEOUT_MS = 15000;
+
+// Interface (PIN) : affichage de « Code refusé », attente d'une réponse au PIN envoyé, et durée du délai affichée par le
+// compte à rebours (celle du serveur : DELAY_SECONDS de server/surveillance.py).
+constexpr unsigned long UI_PIN_REJECT_MS = 2000;
+constexpr unsigned long UI_PIN_REPLY_MS = 3000;
+constexpr long UI_DELAY_S = 10;
 
 
 // Boutons : durée pendant laquelle une lecture doit rester stable pour être prise en compte (anti-rebond).

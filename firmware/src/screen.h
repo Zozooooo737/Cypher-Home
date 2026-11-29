@@ -19,3 +19,21 @@ void screen_tile(uint8_t param, const char *value, State state);
 
 // Texte du pied, redessiné seulement s'il change
 void screen_footer(const char *text);
+
+// Écran PIN (E10 délai ou E11 intrusion) : efface l'écran, puis bandeau, « Code PIN », 4 cases vides et aide des touches
+void screen_pin(bool intrusion);
+
+// Saisie du PIN : efface les cadres E13 et E14, puis « Code PIN » et 4 cases vides
+void screen_pin_entry();
+
+// Point du chiffre saisi dans la case index (0 à 3) ; jamais le chiffre
+void screen_pin_digit(uint8_t index);
+
+// Compte à rebours du délai (E10), redessiné seulement s'il change
+void screen_countdown(uint8_t seconds);
+
+// Cadre « Code refusé » (E13) sur la saisie
+void screen_pin_rejected();
+
+// Cadre « Trop d'essais » et « Réessaie dans N s » (E14) sur la saisie ; ligne du décompte redessinée seulement si elle change
+void screen_pin_locked(uint8_t seconds);

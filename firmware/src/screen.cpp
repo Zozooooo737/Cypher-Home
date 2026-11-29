@@ -35,6 +35,8 @@ static int16_t s_minute;
 static uint8_t s_tile_states[CONFIG_PARAM_COUNT];
 static char s_tile_values[CONFIG_PARAM_COUNT][8];
 static char s_footer[28];
+static int16_t s_countdown;
+static int16_t s_lock_seconds;
 
 static void screen_text(int16_t x, int16_t y, uint8_t size, uint16_t color, const char *text) {
     s_gfx.setCursor(x, y);
@@ -151,4 +153,68 @@ void screen_footer(const char *text) {
     snprintf(s_footer, sizeof(s_footer), "%s", text);
     s_gfx.fillRect(0, 114, 160, 14, COL_CARD);
     screen_text(4, 117, 1, COL_MUTED, text);
+}
+
+void screen_pin(bool intrusion) {
+    s_gfx.fillScreen(COL_BG);
+    s_gfx.fillRect(0, 0, 160, 16, intrusion ? COL_CRIT_FILL : COL_SURV);
+    if (intrusion) {
+        screen_text_center(4, 1, COL_TEXT, "INTRUSION");
+        screen_text_center(28, 3, COL_CRIT, "ALARME");
+    } else {
+        screen_text_center(4, 1, COL_BG, "PR\x90SENCE D\x90TECT\x90" "E");
+    }
+    screen_pin_entry();
+    screen_text_center(104, 1, COL_MUTED, "\x18" "1 \x1A" "2 \x19" "3 \x1B" "4  \x07 OK");
+    s_countdown = -1;
+}
+
+void screen_pin_entry() {
+    s_gfx.fillRect(10, 62, 140, 40, COL_BG);
+    screen_text_center(62, 1, COL_MUTED, "Code PIN");
+    for (uint8_t i = 0; i < 4; i++) {
+        s_gfx.fillRect(28 + 28 * i, 74, 20, 20, COL_CARD);
+        s_gfx.drawRect(28 + 28 * i, 74, 20, 20, COL_BORDER);
+    }
+    s_lock_seconds = -1;
+}
+
+void screen_pin_digit(uint8_t index) {
+    s_gfx.fillRect(35 + 28 * index, 81, 6, 6, COL_TEXT);
+}
+
+void screen_countdown(uint8_t seconds) {
+    if (seconds == s_countdown) {
+        return;
+    }
+    s_countdown = seconds;
+    char text[4];
+    snprintf(text, sizeof(text), "%u", seconds);
+    int16_t width = strlen(text) * 24;
+    int16_t x = 80 - (width + 8) / 2;
+    s_gfx.fillRect(30, 26, 100, 32, COL_BG);
+    screen_text(x, 26, 4, COL_SURV, text);
+    screen_text(x + width + 2, 43, 1, COL_SURV, "s");
+}
+
+void screen_pin_rejected() {
+    s_gfx.fillRect(10, 70, 140, 28, COL_CARD);
+    s_gfx.drawRect(10, 70, 140, 28, COL_CRIT);
+    screen_text_center(76, 2, COL_CRIT, "Code refus\x82");
+}
+
+void screen_pin_locked(uint8_t seconds) {
+    if (seconds == s_lock_seconds) {
+        return;
+    }
+    if (s_lock_seconds < 0) {
+        s_gfx.fillRect(10, 66, 140, 36, COL_CARD);
+        s_gfx.drawRect(10, 66, 140, 36, COL_CRIT);
+        screen_text_center(72, 1, COL_CRIT, "Trop d'essais");
+    }
+    s_lock_seconds = seconds;
+    char text[24];
+    snprintf(text, sizeof(text), "R\x82" "essaie dans %u s", seconds);
+    s_gfx.fillRect(11, 86, 138, 8, COL_CARD);
+    screen_text_center(86, 1, COL_TEXT, text);
 }

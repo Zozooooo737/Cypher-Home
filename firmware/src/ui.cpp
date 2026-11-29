@@ -1,22 +1,43 @@
 #include <Arduino.h>
+#include <ArduinoJson.h>
 
 #include "ui.h"
 #include "config.h"
 #include "screen.h"
+#include "self_test.h"
 #include "measure.h"
 #include "conformity.h"
 #include "surveillance.h"
 #include "board_config.h"
+#include "components/buttons.h"
 #include "components/mq2.h"
 #include "components/mqtt.h"
 #include "components/wifi.h"
 
+constexpr char INPUT_TOPIC[] = "cypherhome/input";
 constexpr unsigned long UI_STATUS_READ_MS = 1000;
+constexpr int UI_PIN_REPLY_MAX_BYTES = 64;
+constexpr uint8_t UI_PIN_LENGTH = 4;
+constexpr char PIN_DIGITS[BUTTON_COUNT] = {0, '2', '4', '1', '3'};
 
-static bool s_shown = false;
+enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_DELAY, SCREEN_INTRUSION };
+enum PinStep : uint8_t { PIN_ENTRY, PIN_SENT, PIN_REJECTED };
+
+static Screen s_screen = SCREEN_NONE;
+static unsigned long s_shown_ms = 0;
 static unsigned long s_status_ms = 0;
 static bool s_online = false;
 static int16_t s_minute = -1;
+static bool s_was_pressed[BUTTON_COUNT];
+static unsigned long s_center_ms = 0;
+static unsigned long s_key_ms = 0;
+static char s_pin[UI_PIN_LENGTH + 1];
+static uint8_t s_pin_count = 0;
+static PinStep s_pin_step = PIN_ENTRY;
+static unsigned long s_pin_step_ms = 0;
+static bool s_pin_rejected = false;
+static uint8_t s_lock_s = 0;
+static unsigned long s_lock_ms = 0;
 
 static void ui_read_status() {
     if (millis() - s_status_ms < UI_STATUS_READ_MS) {
@@ -28,12 +49,50 @@ static void ui_read_status() {
     s_minute = wifi_utc(now) ? (now + UI_UTC_OFFSET_S) / 60 % 1440 : -1;
 }
 
-void ui_loop() {
-    ui_read_status();
-    if (!s_shown) {
-        screen_idle();
-        s_shown = true;
+static uint8_t ui_buttons() {
+    buttons_update();
+    uint8_t events = 0;
+    for (uint8_t i = 0; i < BUTTON_COUNT; i++) {
+        bool pressed = buttons_is_pressed(static_cast<Button>(i));
+        if (pressed == s_was_pressed[i]) {
+            continue;
+        }
+        s_was_pressed[i] = pressed;
+        if (pressed) {
+            s_key_ms = millis();
+            if (i == BUTTON_CENTER) {
+                s_center_ms = millis();
+            } else {
+                events |= bit(i);
+            }
+        } else if (i == BUTTON_CENTER && millis() - s_center_ms < UI_LONG_PRESS_MS) {
+            events |= bit(i);
+        }
     }
+    return events;
+}
+
+static Screen ui_wanted_screen() {
+    if (!surveillance_alarm_active()) {
+        return SCREEN_IDLE;
+    }
+    return surveillance_phase() == PHASE_DELAY ? SCREEN_DELAY : SCREEN_INTRUSION;
+}
+
+static void ui_show(Screen screen) {
+    s_screen = screen;
+    s_shown_ms = millis();
+    s_pin_count = 0;
+    s_pin_step = PIN_ENTRY;
+    s_pin_rejected = false;
+    if (screen == SCREEN_IDLE) {
+        screen_idle();
+    } else {
+        screen_pin(screen == SCREEN_INTRUSION);
+    }
+}
+
+static void ui_idle_loop() {
     screen_header(s_online, surveillance_enabled(), s_minute);
 
     const float *values = measure_values();
@@ -51,4 +110,94 @@ void ui_loop() {
                  (MQ2_PREHEAT_S * 1000UL - millis() + 59999) / 60000);
     }
     screen_footer(footer);
+}
+
+static void ui_pin_clear() {
+    screen_pin_entry();
+    s_pin_count = 0;
+    s_pin_step = PIN_ENTRY;
+}
+
+static void ui_pin_send() {
+    JsonDocument doc;
+    doc["action"] = "pin";
+    doc["pin"] = s_pin;
+    char payload[40];
+    serializeJson(doc, payload);
+    mqtt_publish(INPUT_TOPIC, payload);
+    s_pin_step = PIN_SENT;
+    s_pin_step_ms = millis();
+}
+
+static void ui_pin_loop(uint8_t events) {
+    if (s_screen == SCREEN_DELAY) {
+        long left = UI_DELAY_S - static_cast<long>((millis() - s_shown_ms) / 1000);
+        screen_countdown(max(0L, left));
+    }
+    if (s_lock_s > 0) {
+        long left = s_lock_s - static_cast<long>((millis() - s_lock_ms) / 1000);
+        if (left > 0) {
+            screen_pin_locked(left);
+            return;
+        }
+        s_lock_s = 0;
+        ui_pin_clear();
+        return;
+    }
+    if (s_pin_rejected) {
+        s_pin_rejected = false;
+        screen_pin_rejected();
+        s_pin_step = PIN_REJECTED;
+        s_pin_step_ms = millis();
+    }
+    unsigned long step_ms = millis() - s_pin_step_ms;
+    if ((s_pin_step == PIN_REJECTED && step_ms >= UI_PIN_REJECT_MS) || (s_pin_step == PIN_SENT && step_ms >= UI_PIN_REPLY_MS)) {
+        ui_pin_clear();
+        return;
+    }
+    if (s_pin_step != PIN_ENTRY) {
+        return;
+    }
+    for (uint8_t i = 0; i < BUTTON_COUNT; i++) {
+        if ((events & bit(i)) && PIN_DIGITS[i] != 0 && s_pin_count < UI_PIN_LENGTH) {
+            screen_pin_digit(s_pin_count);
+            s_pin[s_pin_count++] = PIN_DIGITS[i];
+        }
+    }
+    if ((events & bit(BUTTON_CENTER)) && s_pin_count == UI_PIN_LENGTH) {
+        ui_pin_send();
+    }
+}
+
+void ui_loop() {
+    ui_read_status();
+    uint8_t events = ui_buttons();
+    Screen wanted = ui_wanted_screen();
+    if (wanted != s_screen) {
+        ui_show(wanted);
+    }
+    if (s_screen == SCREEN_IDLE) {
+        ui_idle_loop();
+    } else {
+        ui_pin_loop(events);
+    }
+}
+
+void ui_pin_receive(Stream &payload, int size) {
+    JsonDocument doc;
+    bool valid = size <= UI_PIN_REPLY_MAX_BYTES && !deserializeJson(doc, payload);
+    char line[16] = "rejete";
+    if (valid && doc["result"] == "rejected") {
+        s_pin_rejected = true;
+        strcpy(line, "refuse");
+    } else if (valid && doc["result"] == "locked" && doc["wait"].is<uint8_t>()) {
+        s_lock_s = doc["wait"];
+        s_lock_ms = millis();
+        snprintf(line, sizeof(line), "bloque %u s", s_lock_s);
+    }
+    self_test_print("pin", "recu", line);
+}
+
+bool ui_pin_typing() {
+    return (s_screen == SCREEN_DELAY || s_screen == SCREEN_INTRUSION) && millis() - s_key_ms < UI_EDIT_TIMEOUT_MS;
 }

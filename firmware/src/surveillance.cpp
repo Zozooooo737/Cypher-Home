@@ -16,7 +16,6 @@ constexpr char EVENTS_TOPIC[] = "cypherhome/events";
 constexpr int STATE_MAX_BYTES = 128;
 constexpr unsigned long SURVEILLANCE_BLINK_HALF_PERIOD_MS = 500;
 
-enum Phase : uint8_t { PHASE_IDLE, PHASE_DELAY, PHASE_INTRUSION, PHASE_COUNT };
 constexpr const char *PHASE_NAMES[PHASE_COUNT] = {"idle", "delay", "intrusion"};
 
 static bool s_enabled = false;
@@ -122,6 +121,10 @@ bool surveillance_alarm_active() {
 
 bool surveillance_enabled() {
     return s_enabled;
+}
+
+Phase surveillance_phase() {
+    return s_phase;
 }
 
 void surveillance_loop() {

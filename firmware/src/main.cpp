@@ -43,7 +43,7 @@ void setup() {
 }
 
 void loop() {
-    mqtt_loop();
+    mqtt_loop(!ui_pin_typing());
     measure_loop();
     conformity_leds_loop();
     surveillance_loop();
