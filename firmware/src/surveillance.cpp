@@ -27,6 +27,8 @@ static bool s_led_on = false;
 static bool s_alarm_on = false;
 static bool s_state_received = false;
 static bool s_arming_photo_due = false;
+static bool s_detection_photo_pending = false;
+static bool s_detection_photo_due = false;
 static uint32_t s_photo_length = 0;
 
 static bool surveillance_parse(Stream &payload, bool &enabled, Phase &phase) {
@@ -92,6 +94,10 @@ void surveillance_receive(Stream &payload, int size) {
     if (enabled && !s_enabled && s_state_received) {
         s_arming_photo_due = true;
     }
+    if (s_detection_photo_pending && phase != PHASE_DELAY) {
+        s_detection_photo_pending = false;
+        s_detection_photo_due = phase == PHASE_INTRUSION;
+    }
     s_state_received = true;
     s_enabled = enabled;
     s_phase = phase;
@@ -125,6 +131,11 @@ void surveillance_loop() {
         }
         s_alarm_on = alarm_on;
     }
+    if (s_detection_photo_due) {
+        s_detection_photo_due = false;
+        surveillance_photo_send("detection");
+        return;
+    }
     if (!s_enabled || s_phase != PHASE_IDLE || s_waiting) {
         return;
     }
@@ -142,5 +153,6 @@ void surveillance_loop() {
     if (presence_loop() && surveillance_publish_presence()) {
         s_waiting = true;
         s_armed = false;
+        s_detection_photo_pending = surveillance_photo_take("detection");
     }
 }
