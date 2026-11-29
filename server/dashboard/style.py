@@ -186,7 +186,29 @@ button{font-family:inherit;cursor:pointer}
 .photo-card{width:848px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px}
 .photo-head{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700}
 .photo-image{width:100%;aspect-ratio:4/3;border-radius:12px}
+.set-card{width:460px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:18px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.set-head{display:flex;align-items:center;justify-content:space-between}
+.set-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.set-title .tile-icon{width:36px;height:36px;font-size:20px}
+.zones{display:flex;height:12px;border-radius:6px;overflow:hidden}
+.zones span{display:block;height:100%}
+.set-range{margin-top:-8px;font-size:15px;font-weight:700;color:#53c556;text-align:center}
+.set-raw{margin-top:-8px;font-size:14px;color:#c9d1d9;text-align:center}
+.set-rows{display:flex;flex-direction:column;gap:8px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1117;border:1px solid #30363d;border-radius:14px;padding:6px 6px 6px 12px}
+.set-label{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.set-label .q-icon{font-size:18px}
+.set-ctrl{display:inline-flex;align-items:center;gap:6px}
+.step-btn{width:44px;height:44px;border-radius:10px;border:1px solid #30363d;background:#21262d;color:#e6edf3;font-size:20px;line-height:1}
+.set-value{min-width:72px;text-align:center;font-size:17px;font-weight:700}
+.set-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.set-remove{min-height:44px;padding:0 6px;border:0;background:transparent;color:#ff7b72;font-size:14px;font-weight:600}
+.set-buttons{display:inline-flex;gap:10px;margin-left:auto}
+.set-buttons .btn{min-height:46px;padding:0 18px}
 @media (max-width:600px){
+.set-foot{flex-direction:column-reverse;align-items:stretch}
+.set-buttons{display:grid;grid-template-columns:1fr 1fr;margin-left:0}
+.set-remove{align-self:center}
 .surv{height:174px;padding:16px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
 .surv .signals{top:12px;right:12px;gap:8px}
 .surv-main{gap:12px}.surv-icon{width:44px;height:44px;border-radius:12px;font-size:22px}

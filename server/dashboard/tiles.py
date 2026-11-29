@@ -11,7 +11,8 @@ MQ2_STATES = {"ok": ("sym_o_check", "Normal"), "bad": ("sym_o_warning", "Alerte"
               "muted": ("sym_o_hourglass_top", "Préchauffage")}
 
 
-def tile_create(param):
+# on_setpoint(param) : ouvre la fenêtre de réglage (pastille de consigne).
+def tile_create(param, on_setpoint):
     p = PARAMS[param]
     tile = {}
     with ui.element("div").classes("tile tile-none").style(f"--accent:{p['accent']};--tint:{p['tint']}") as tile["box"]:
@@ -25,7 +26,8 @@ def tile_create(param):
             with ui.element("div").classes("tile-value"):
                 tile["value"] = ui.label("—")
                 ui.label(p["unit"]).classes("tile-unit")
-            with ui.element("button").classes("setpoint") as tile["setpoint"]:
+            with ui.element("button").classes("setpoint").props(f'aria-label="Régler : {p["name"]}"').on(
+                    "click", lambda: on_setpoint(param)) as tile["setpoint"]:
                 tile["target"] = ui.icon("sym_o_adjust").classes("target")
                 tile["setpoint_text"] = ui.label()
                 ui.icon("sym_o_edit").classes("edit")
@@ -55,8 +57,8 @@ def tile_update(tile, param, measure, config):
     tile["setpoint_text"].set_text("Consigne" if empty else f"{fmt(setpoint['setpoint'])} {p['unit']} ± {fmt(setpoint['tolerance'])}")
 
 
-# Jauge de 0 au double du seuil d'alerte (seuil au milieu, trait rouge).
-def mq2_create():
+# Jauge de 0 au double du seuil d'alerte (seuil au milieu, trait rouge) ; la pastille du seuil ouvre le réglage.
+def mq2_create(on_setpoint):
     mq2 = {}
     with ui.element("div").classes("card mq2") as mq2["box"]:
         with ui.element("span").classes("mq2-title"):
@@ -68,7 +70,8 @@ def mq2_create():
                 mq2["fill"] = ui.element("span").classes("gauge-fill")
                 ui.element("span").classes("gauge-mark")
             mq2["raw"] = ui.label().classes("mq2-raw")
-            with ui.element("button").classes("setpoint"):
+            with ui.element("button").classes("setpoint").props('aria-label="Régler les seuils du MQ-2"').on(
+                    "click", lambda: on_setpoint("mq2")):
                 ui.element("span").classes("mark")
                 mq2["threshold"] = ui.label()
                 ui.icon("sym_o_edit").classes("edit")

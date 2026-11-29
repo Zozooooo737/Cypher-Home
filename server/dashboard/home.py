@@ -14,6 +14,7 @@ from measures import measures_latest
 from surveillance import surveillance_status
 from dashboard.alarm import alarm_create, alarm_read
 from dashboard.login import login_page
+from dashboard.setpoint import setpoint_create
 from dashboard.style import CSS, LOGO_SVG, PARAMS, clock, event_title, logo
 from dashboard.tiles import mq2_create, mq2_update, tile_create, tile_update
 
@@ -34,7 +35,7 @@ def home_page(request, db, client):
     token = request.cookies.get(COOKIE_NAME)
     if not auth_session_valid(token):
         return RedirectResponse("/login")
-    data = {"measure": None, "status": "", "last_id": None}
+    data = {"measure": None, "config": None, "status": "", "last_id": None}
     # Un rafraîchissement à la fois (minuterie et changement de phase) : pas de bulle en double.
     refresh_lock = asyncio.Lock()
 
@@ -74,7 +75,7 @@ def home_page(request, db, client):
             except PyMongoError as error:
                 print(f"[dashboard] base injoignable : {type(error).__name__}")
                 return
-            data["measure"] = measure
+            data["measure"], data["config"] = measure, config
             smoke_alert = bool(smoke) and smoke[0]["type"] == "smoke_gas"
             for param, tile in tiles.items():
                 tile_update(tile, param, measure, config)
@@ -133,6 +134,12 @@ def home_page(request, db, client):
                 ui.label("Les commandes partiront à la reconnexion.").classes("banner-sub")
         with ui.element("div").classes("left"):
             alarm_tick, alarm_update = alarm_create(db, client, session_ok, refresh)
+            setpoint_open = setpoint_create(db, client, session_ok, refresh)
+
+            # Réglage ouvert avec la dernière config et la dernière mesure lues (rien avant la 1re lecture).
+            def on_setpoint(target):
+                if data["config"] is not None:
+                    setpoint_open(target, data["config"], data["measure"])
             with ui.element("div").classes("section-head"):
                 ui.label("Mesures").classes("h2")
                 with ui.element("span").classes("fresh") as fresh:
@@ -140,8 +147,8 @@ def home_page(request, db, client):
                     fresh_text = ui.label()
                     ui.element("span").classes("dot")
             with ui.element("div").classes("tiles") as tiles_box:
-                tiles = {param: tile_create(param) for param in PARAMS}
-            mq2 = mq2_create()
+                tiles = {param: tile_create(param, on_setpoint) for param in PARAMS}
+            mq2 = mq2_create(on_setpoint)
 
     ui.timer(1, tick)
     ui.timer(5, refresh)
