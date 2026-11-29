@@ -218,7 +218,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 ## P7 : Dashboard
 
-- [ ] **P7.1 Mesures, états de conformité, état du système (connexion, fraîcheur des données)** (ESSENTIEL). Validation : lisible sur PC ; sur iPhone (IMPORTANT). Dépend de : D5, P5.2.
+- [x] **P7.1 Mesures, états de conformité, état du système (connexion, fraîcheur des données)** (ESSENTIEL). Validation : lisible sur PC ; sur iPhone (IMPORTANT). Dépend de : D5, P5.2.
+  - Note : critère atteint le 2026-11-29 (procédure du lot 1 conforme sur PC et sur iPhone : connexion par /login, blocage après 5 échecs, corps de plus de 1 ko refusé (413), tuiles et états reçus de la carte, mesures et statut publiés à la main, données anciennes au-delà de 15 s, bandeau hors ligne, session revérifiée sur deux onglets ; 122 tests pytest ; self-test PHOTO HTTP OK avec le dashboard lancé). Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
 - [ ] **P7.2 Commande de surveillance, fenêtre PIN, alertes, image d'intrusion** (ESSENTIEL). Validation : activation/désactivation à distance. Dépend de : P7.1, P6.3.
 - [ ] **P7.3 Consignes, tolérances, seuils** (IMPORTANT). Validation : modification visible sur la carte. Dépend de : P7.1, P6.6.
 - [ ] **P7.4 Historique (graphiques d'évolution, liste d'événements), notifications web** (IMPORTANT ; réglage de la durée de conservation : BONUS). Validation : graphiques et événements visibles, notification affichée. Dépend de : P7.1.
