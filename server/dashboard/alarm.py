@@ -61,7 +61,8 @@ def thumb_set(thumb, image_id, title="", text=""):
         thumb["button"].classes(add="empty")
 
 
-# Crée la carte et les fenêtres ; renvoie la mise à jour de chaque seconde (état en mémoire) et celle des 5 s (base).
+# Crée la carte et les fenêtres ; renvoie la mise à jour de chaque seconde (état en mémoire), celle des 5 s (base)
+# et l'ouverture de la photo agrandie (aussi utilisée par le journal).
 def alarm_create(db, client, session_ok, refresh):
     st = {"phase": "", "enabled": False, "switch": None, "presence": None, "intrusion": None, "waiting": False}
     pin = []
@@ -273,4 +274,4 @@ def alarm_create(db, client, session_ok, refresh):
                 ui.label("Fermer")
 
     render()
-    return alarm_tick, alarm_update
+    return alarm_tick, alarm_update, photo_open

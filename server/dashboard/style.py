@@ -28,6 +28,7 @@ EVENT_TITLES = {
     "pin_rejected": "Code PIN refusé", "connection_lost": "Connexion perdue",
     "connection_restored": "Connexion rétablie", "config_changed": "Consigne modifiée",
 }
+SENSES = {"high": "trop élevée", "low": "trop basse"}
 
 LOGO_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
             'stroke="#388bfd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -205,7 +206,45 @@ button{font-family:inherit;cursor:pointer}
 .set-remove{min-height:44px;padding:0 6px;border:0;background:transparent;color:#ff7b72;font-size:14px;font-weight:600}
 .set-buttons{display:inline-flex;gap:10px;margin-left:auto}
 .set-buttons .btn{min-height:46px;padding:0 18px}
+.chart-card{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.chart-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.segments{display:flex;flex-wrap:wrap;gap:8px}
+.segment{display:inline-flex;flex-wrap:wrap;background:#0d1117;border:1px solid #262d36;border-radius:10px;padding:3px}
+.seg{min-height:36px;border:0;border-radius:7px;padding:0 12px;font-size:13px;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg.on{background:#30363d;color:#e6edf3;font-weight:600}
+.chart{width:100%;height:260px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#8b949e}
+.legend>span{display:inline-flex;align-items:center;gap:8px}
+.swatch{width:18px;height:10px;background:rgba(83,197,86,.22);border-radius:2px}
+.dash{width:18px;border-top:1px dashed #53c556}
+.aside{flex:1 1 300px;min-width:0;position:relative}
+.journal{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #30363d;background:transparent;color:#8b949e;font-size:12px}
+.chip.on{background:#30363d;color:#e6edf3;font-weight:600}
+.ev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.ev{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #21262d}
+.ev-icon{width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ev-red{color:#ff7b72;background:rgba(248,81,73,.15)}
+.ev-yellow{color:#fbb315;background:rgba(251,179,21,.14)}
+.ev-green{color:#53c556;background:rgba(83,197,86,.14)}
+.ev-orange{color:#f0883e;background:rgba(240,136,62,.15)}
+.ev-blue{color:#58a6ff;background:rgba(68,147,248,.15)}
+.ev-grey{color:#8b949e;background:rgba(139,148,158,.15)}
+.ev-text{flex:1;min-width:0}
+.ev-title{font-size:14px;font-weight:600}
+.ev-sub{font-size:12px;color:#8b949e}
+.ev .thumb{width:56px;height:42px;border-radius:6px}
+.ev-time{width:64px;flex:none;font-size:13px;color:#c9d1d9;font-variant-numeric:tabular-nums}
+.all-card{width:760px;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 48px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.all-list{overflow-y:auto}
+.day{padding:14px 0 4px;font-size:13px;font-weight:700;color:#c9d1d9}
+@media (max-width:931px){.aside,.journal{position:static}.journal .ev:nth-child(n+9){display:none}}
 @media (max-width:600px){
+.seg-params{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.seg-periods{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.chart-card{padding:16px}.chart{height:300px}
+.all-card{padding:12px 16px 16px}
 .set-foot{flex-direction:column-reverse;align-items:stretch}
 .set-buttons{display:grid;grid-template-columns:1fr 1fr;margin-left:0}
 .set-remove{align-self:center}
@@ -272,9 +311,17 @@ def buzzer_set(buzzer, mode):
     indicator_set(buzzer, f"buzzer buzzer-{mode}", f"Buzzer : {BUZZER_MODES[mode]}")
 
 
-# Titre d'un événement ; le type et le paramètre ont été validés par le serveur (listes de D7).
+# Titre d'un événement ; le type et le paramètre ont été validés par le serveur (listes de D7) ; sens de l'écart
+# (details high ou low, P6.8) pour out_of_tolerance et critical.
 def event_title(event):
-    return EVENT_TITLES[event["type"]].format(param=PARAMS.get(event.get("param"), {}).get("name", ""))
+    param = PARAMS.get(event.get("param"), {}).get("name", "")
+    details = event.get("details")
+    sense = SENSES.get(details) if isinstance(details, str) else None
+    if sense and event["type"] == "out_of_tolerance":
+        return f"{param} {sense}"
+    if sense and event["type"] == "critical":
+        return f"{param} critique · {sense}"
+    return EVENT_TITLES[event["type"]].format(param=param)
 
 
 # Nombre à la française (1 012,8) ; sans digits : entier, ou une décimale s'il en a une.

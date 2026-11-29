@@ -1,5 +1,5 @@
-# Page principale du dashboard (P7.1, P7.2) : en-tête, bandeau hors ligne, surveillance, tuiles de mesure, fumée / gaz,
-# notifications. Session vérifiée à l'ouverture, à chaque rafraîchissement et à chaque action ; minuterie de 1 s pour
+# Page principale du dashboard (P7.1 à P7.4) : en-tête, bandeau hors ligne, surveillance, tuiles de mesure, fumée / gaz,
+# réglages, évolution, journal, notifications. Session vérifiée à l'ouverture, à chaque rafraîchissement et à chaque action ; minuterie de 1 s pour
 # l'état en mémoire, de 5 s pour la base (lectures dans un fil : une base lente ne bloque pas le serveur).
 import asyncio
 from datetime import datetime, timezone
@@ -13,6 +13,7 @@ from events import events_board_status
 from measures import measures_latest
 from surveillance import surveillance_status
 from dashboard.alarm import alarm_create, alarm_read
+from dashboard.history import chart_create, journal_create
 from dashboard.login import login_page
 from dashboard.setpoint import setpoint_create
 from dashboard.style import CSS, LOGO_SVG, PARAMS, clock, event_title, logo
@@ -72,6 +73,7 @@ def home_page(request, db, client):
         async with refresh_lock:
             try:
                 measure, config, smoke, alarm, recent = await run.io_bound(read)
+                await journal_refresh()
             except PyMongoError as error:
                 print(f"[dashboard] base injoignable : {type(error).__name__}")
                 return
@@ -133,7 +135,7 @@ def home_page(request, db, client):
                 banner_text = ui.label().classes("banner-title")
                 ui.label("Les commandes partiront à la reconnexion.").classes("banner-sub")
         with ui.element("div").classes("left"):
-            alarm_tick, alarm_update = alarm_create(db, client, session_ok, refresh)
+            alarm_tick, alarm_update, photo_open = alarm_create(db, client, session_ok, refresh)
             setpoint_open = setpoint_create(db, client, session_ok, refresh)
 
             # Réglage ouvert avec la dernière config et la dernière mesure lues (rien avant la 1re lecture).
@@ -149,6 +151,8 @@ def home_page(request, db, client):
             with ui.element("div").classes("tiles") as tiles_box:
                 tiles = {param: tile_create(param, on_setpoint) for param in PARAMS}
             mq2 = mq2_create(on_setpoint)
+            chart_create(db)
+        journal_refresh = journal_create(db, photo_open)
 
     ui.timer(1, tick)
     ui.timer(5, refresh)
