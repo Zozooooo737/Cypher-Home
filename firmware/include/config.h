@@ -28,6 +28,18 @@ constexpr unsigned int SURVEILLANCE_BEEP_HZ = 2000;
 constexpr unsigned long SURVEILLANCE_BEEP_MS = 100;
 constexpr unsigned int SURVEILLANCE_ALARM_HZ = 2000;
 
+// Sons joués une fois : changement d'état confirmé d'un paramètre, activation et désactivation de la surveillance.
+// Suites de notes {fréquence en Hz, durée en ms} terminées par {0, 0} ; une fréquence de 0 est un silence.
+// Retour à conforme : arpège montant do, mi, sol ; critique -> hors tolérance : deux notes montantes ;
+// conforme -> hors tolérance : deux notes descendantes ; -> critique : trois bips aigus ; activation : sol puis do aigu ;
+// désactivation (PIN juste, neutralisation comprise) : do aigu puis sol.
+constexpr uint16_t SOUND_BACK_OK[][2] = {{1047, 90}, {1319, 90}, {1568, 180}, {0, 0}};
+constexpr uint16_t SOUND_LESS_CRITICAL[][2] = {{988, 150}, {1319, 200}, {0, 0}};
+constexpr uint16_t SOUND_OUT[][2] = {{1319, 150}, {988, 300}, {0, 0}};
+constexpr uint16_t SOUND_CRITICAL[][2] = {{2637, 70}, {0, 50}, {2637, 70}, {0, 50}, {2637, 70}, {0, 0}};
+constexpr uint16_t SOUND_ARMED[][2] = {{1568, 100}, {2093, 250}, {0, 0}};
+constexpr uint16_t SOUND_DISARMED[][2] = {{2093, 100}, {1568, 250}, {0, 0}};
+
 
 // BME680 : adresse I2C (SDO relié à GND)
 constexpr uint8_t BME680_I2C_ADDRESS = 0x76;

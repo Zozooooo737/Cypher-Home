@@ -1,7 +1,7 @@
 #pragma once
 #include <ArduinoJson.h>
 
-// Calcule l'état de chaque paramètre (values dans l'ordre de board_config.h, gaz = indice de qualité de l'air en %), confirmé après 2 mesures ; publie l'événement de franchissement daté utc (measured_at), avec details high ou low hors tolérance et en critique, rien si utc vaut nullptr
+// Calcule l'état de chaque paramètre (values dans l'ordre de board_config.h, gaz = indice de qualité de l'air en %), confirmé après 2 mesures ; publie l'événement de franchissement daté utc (measured_at), avec details high ou low hors tolérance et en critique, rien si utc vaut nullptr ; joue une fois le son du changement le plus grave de la mesure, sauf en phase delay ou intrusion
 void conformity_update(const float values[], const char *utc);
 
 // Ajoute à doc un objet « states » avec l'état confirmé de chaque paramètre qui a une consigne (aucun sans config)

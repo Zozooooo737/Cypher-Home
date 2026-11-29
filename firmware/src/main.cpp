@@ -43,4 +43,5 @@ void loop() {
     measure_loop();
     conformity_leds_loop();
     surveillance_loop();
+    buzzer_loop();
 }

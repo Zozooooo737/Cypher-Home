@@ -3,7 +3,10 @@
 
 #include "conformity.h"
 #include "board_config.h"
+#include "config.h"
 #include "pins.h"
+#include "surveillance.h"
+#include "components/buzzer.h"
 #include "components/leds.h"
 #include "components/mqtt.h"
 
@@ -15,6 +18,10 @@ constexpr int8_t PARAM_LEDS[CONFIG_PARAM_COUNT] = {LEDS_RED_BIT, LEDS_BLUE_BIT, 
 
 enum State : uint8_t { STATE_NONE, STATE_OK, STATE_OUT, STATE_CRITICAL };
 constexpr const char *STATE_NAMES[] = {"", "ok", "out", "critical"};
+
+enum Change : uint8_t { CHANGE_BACK_OK, CHANGE_LESS_CRITICAL, CHANGE_OUT, CHANGE_CRITICAL };
+constexpr const char *CHANGE_EVENTS[] = {"back_in_tolerance", nullptr, "out_of_tolerance", "critical"};
+constexpr const uint16_t (*CHANGE_SOUNDS[])[2] = {SOUND_BACK_OK, SOUND_LESS_CRITICAL, SOUND_OUT, SOUND_CRITICAL};
 
 struct ParamState {
     State confirmed;
@@ -38,18 +45,18 @@ static State conformity_raw_state(const float field[], float value) {
     return STATE_OK;
 }
 
-static const char *conformity_event_type(State from, State to) {
+static Change conformity_change(State from, State to) {
     if (to == STATE_CRITICAL) {
-        return "critical";
+        return CHANGE_CRITICAL;
     }
     if (to == STATE_OK) {
-        return "back_in_tolerance";
+        return CHANGE_BACK_OK;
     }
-    return from == STATE_OK ? "out_of_tolerance" : nullptr;
+    return from == STATE_OK ? CHANGE_OUT : CHANGE_LESS_CRITICAL;
 }
 
-static void conformity_publish_event(int param, State from, State to, float value, float setpoint, const char *utc) {
-    const char *type = conformity_event_type(from, to);
+static void conformity_publish_event(int param, Change change, float value, float setpoint, const char *utc) {
+    const char *type = CHANGE_EVENTS[change];
     if (type == nullptr || utc == nullptr) {
         return;
     }
@@ -58,7 +65,7 @@ static void conformity_publish_event(int param, State from, State to, float valu
     doc["type"] = type;
     doc["param"] = PARAM_NAMES[param];
     doc["value"] = serialized(String(value, 2));
-    if (to != STATE_OK) {
+    if (change != CHANGE_BACK_OK) {
         doc["details"] = value > setpoint ? "high" : "low";
     }
     char payload[128];
@@ -68,6 +75,7 @@ static void conformity_publish_event(int param, State from, State to, float valu
 
 void conformity_update(const float values[], const char *utc) {
     const BoardConfig *config = board_config_get();
+    int8_t strongest = -1;
     for (int i = 0; i < CONFIG_PARAM_COUNT; i++) {
         ParamState &state = s_states[i];
         State raw = config == nullptr ? STATE_NONE : conformity_raw_state(config->params[i], values[i]);
@@ -84,10 +92,15 @@ void conformity_update(const float values[], const char *utc) {
             state.count = 0;
         }
         if (++state.count >= CONFORMITY_CONFIRM_MEASURES) {
-            conformity_publish_event(i, state.confirmed, raw, values[i], config->params[i][CONFIG_SETPOINT], utc);
+            Change change = conformity_change(state.confirmed, raw);
+            conformity_publish_event(i, change, values[i], config->params[i][CONFIG_SETPOINT], utc);
+            strongest = max(strongest, static_cast<int8_t>(change));
             state.confirmed = raw;
             state.count = 0;
         }
+    }
+    if (strongest >= 0 && !surveillance_alarm_active()) {
+        buzzer_melody(CHANGE_SOUNDS[strongest]);
     }
 }
 

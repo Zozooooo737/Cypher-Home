@@ -93,6 +93,10 @@ void surveillance_receive(Stream &payload, int size) {
     }
     if (enabled && !s_enabled && s_state_received) {
         s_arming_photo_due = true;
+        buzzer_melody(SOUND_ARMED);
+    }
+    if (!enabled && s_enabled) {
+        buzzer_melody(SOUND_DISARMED);
     }
     if (s_detection_photo_pending && phase != PHASE_DELAY) {
         s_detection_photo_pending = false;
@@ -112,6 +116,10 @@ void surveillance_receive(Stream &payload, int size) {
     self_test_print("state", "recu", line);
 }
 
+bool surveillance_alarm_active() {
+    return s_enabled && s_phase != PHASE_IDLE;
+}
+
 void surveillance_loop() {
     bool blink_on = (millis() / SURVEILLANCE_BLINK_HALF_PERIOD_MS) % 2 == 0;
     bool led_on = s_enabled && (s_phase != PHASE_DELAY || blink_on);
@@ -126,7 +134,7 @@ void surveillance_loop() {
     if (alarm_on != s_alarm_on) {
         if (alarm_on) {
             buzzer_play(SURVEILLANCE_ALARM_HZ, 0);
-        } else {
+        } else if (!buzzer_busy()) {
             buzzer_stop();
         }
         s_alarm_on = alarm_on;
@@ -140,6 +148,9 @@ void surveillance_loop() {
         return;
     }
     if (s_arming_photo_due) {
+        if (buzzer_busy()) {
+            return;
+        }
         s_arming_photo_due = false;
         if (surveillance_photo_take("arming")) {
             surveillance_photo_send("arming");
