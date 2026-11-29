@@ -238,6 +238,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Dépend de : P6.4, P7.2.
 - [ ] **P6.3b Saisie du PIN aux boutons** (IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : neutralisation et désactivation par les 5 boutons, sans reconnexion MQTT pendant la saisie. Dépend de : P6.3.
   - Note : étape de la phase P6, placée ici pour être faite après P8.1 (report du 2026-11-28, DECISIONS.md, bloc « Firmware (P6.3) »).
+- [x] **P6.8 Qualité de l'air (indice relatif) et sens des écarts** (IMPORTANT). Validation : LED jaune et événement `critical` avec `details` = `low` après le gel hydroalcoolique. Dépend de : P6.1.
+  - Note : étape de la phase P6, placée ici comme P6.3b ; faite avant P8.1, avec le dashboard (lot 3). Critère atteint le 2026-11-29 (procédure du lot 3 conforme : `air_quality_pct` publié et enregistré, LED jaune et `critical` avec `details` = `low` après le gel hydroalcoolique, `back_in_tolerance` ensuite ; 124 tests pytest). Détails dans DECISIONS.md, bloc « Firmware (P6.8) ».
 - [ ] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer ; buzzer en cas de critique (bips courts)** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
   - Note : étape de la phase P6, placée ici pour être faite après P8.1 (ordre modifié le 2026-11-28 vu l'échéance ; P6.3 ne dépend pas de P6.2).
 - [ ] **P8.2 Autres scénarios** (IMPORTANT) : fumée/gaz, perte de communication, commandes contradictoires (distant prioritaire). Dépend de : P8.1.
