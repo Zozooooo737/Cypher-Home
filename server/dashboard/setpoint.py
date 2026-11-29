@@ -82,7 +82,7 @@ def setpoint_create(db, client, session_ok, refresh):
     async def save(values):
         if not session_ok():
             return
-        if await run.io_bound(config_save, client, db, st["target"], values):
+        if await run.io_bound(config_save, client, db, st["target"], values, "dashboard"):
             dialog.close()
             ui.notify("Réglage enregistré", type="positive", position="top")
             await refresh()

@@ -3,6 +3,7 @@
 # surveillance_enabled est gardé en base (config, D7) ; la phase reste en mémoire (idle au démarrage du serveur).
 # PIN vérifié en Argon2id contre users.pin_hash ; 5 échecs consécutifs = blocage de 60 s, pendant lequel le délai
 # continue (DECISIONS.md, « Serveur (P5.2) »). PIN de la carte refusé : réponse sur cypherhome/pin (D12, P6.3b).
+# Consigne réglée aux boutons (setpoint, P6.6) : enregistrée par config_save(), comme depuis le dashboard.
 import json
 import math
 import threading
@@ -44,8 +45,17 @@ class PinInput(BaseModel):
     pin: str = Field(pattern="^[1-4]{4}$")
 
 
-# Message de cypherhome/input : arm ou pin (setpoint en P6.6) ; action inconnue ou champ inconnu = rejeté.
-Input = TypeAdapter(Annotated[ArmInput | PinInput, Field(discriminator="action")])
+# Consigne d'un paramètre réglée aux boutons (P6.6) : consigne seule, nombre ; les règles sont celles de config.py.
+class SetpointInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    action: Literal["setpoint"]
+    param: Literal["temperature", "humidity", "pressure", "gas"]
+    field: Literal["setpoint"]
+    value: int | float
+
+
+# Message de cypherhome/input : arm, pin ou setpoint ; action inconnue ou champ inconnu = rejeté.
+Input = TypeAdapter(Annotated[ArmInput | PinInput | SetpointInput, Field(discriminator="action")])
 
 
 def surveillance_event(db, event_type, source):
@@ -148,13 +158,24 @@ def surveillance_publish_pin(client):
     client.publish(PIN_TOPIC, json.dumps(reply), qos=0, retain=False)
 
 
+# Consigne reçue de la carte : tolérance et seuils repris de la base, puis config_save() valide, enregistre
+# (config_changed, source board) et republie la config ; refus = une ligne en console.
+# Import dans la fonction : config.py importe mqtt_client, qui importe ce module.
+def surveillance_setpoint(client, db, command):
+    from config import config_save
+    values = dict(db_get_config(db)["params"][command.param], setpoint=command.value)
+    if not config_save(client, db, command.param, values, "board"):
+        print(f"[input] consigne refusee : {command.param} = {command.value}")
+
+
 # Lecture pour le dashboard (P7.2) : phase, secondes restantes du délai et du blocage du PIN (0 hors délai ou blocage).
 def surveillance_status():
     now = time.monotonic()
     return {"phase": phase, "delay_left": max(0.0, delay_ends_at - now), "pin_lock_left": max(0.0, pin_locked_until - now)}
 
 
-# Message de cypherhome/input (boutons de la carte) : validé, puis arm ou pin ; un rejet = une ligne en console, sans le PIN.
+# Message de cypherhome/input (boutons de la carte) : validé, puis arm, pin ou setpoint ; un rejet = une ligne en console,
+# sans le PIN.
 # PIN refusé ou bloqué : réponse sur cypherhome/pin ; rien pour un PIN juste (l'état change) ou ignoré.
 def surveillance_on_input(client, db, payload):
     try:
@@ -166,6 +187,8 @@ def surveillance_on_input(client, db, payload):
     try:
         if command.action == "arm":
             surveillance_arm(client, db, "board")
+        elif command.action == "setpoint":
+            surveillance_setpoint(client, db, command)
         elif surveillance_pin(client, db, command.pin, "board") in ("rejected", "locked"):
             surveillance_publish_pin(client)
     except PyMongoError as error:

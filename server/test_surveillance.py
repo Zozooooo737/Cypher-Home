@@ -92,7 +92,13 @@ def client():
     return FakeClient()
 
 
-@pytest.mark.parametrize("message", [{"action": "arm"}, {"action": "pin", "pin": "1234"}, {"action": "pin", "pin": "4444"}])
+@pytest.mark.parametrize("message", [
+    {"action": "arm"},
+    {"action": "pin", "pin": "1234"},
+    {"action": "pin", "pin": "4444"},
+    {"action": "setpoint", "param": "temperature", "field": "setpoint", "value": 21.5},
+    {"action": "setpoint", "param": "humidity", "field": "setpoint", "value": 50},
+])
 def test_valid_input(message):
     surveillance.Input.validate_json(json.dumps(message))
 
@@ -105,7 +111,11 @@ def test_valid_input(message):
     {"action": "pin", "pin": "123"},
     {"action": "pin", "pin": "12345"},
     {"action": "pin", "pin": 1234},
-    {"action": "setpoint", "param": "temperature", "field": "setpoint", "value": 21},
+    {"action": "setpoint", "param": "temperature", "field": "tolerance", "value": 2},
+    {"action": "setpoint", "param": "mq2", "field": "setpoint", "value": 3000},
+    {"action": "setpoint", "param": "temperature", "field": "setpoint", "value": "21"},
+    {"action": "setpoint", "param": "temperature", "field": "setpoint", "value": True},
+    {"action": "setpoint", "param": "temperature", "field": "setpoint"},
 ])
 def test_invalid_input_rejected(message):
     with pytest.raises(ValidationError):

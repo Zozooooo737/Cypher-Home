@@ -1,4 +1,5 @@
-# Réglages du dashboard (P7.3) : validation, écriture du document config, un config_changed par champ modifié,
+# Réglages du dashboard (P7.3) et des boutons de la carte (P6.6) : validation, écriture du document config, un
+# config_changed par champ modifié (source = origine du réglage),
 # puis config republiée retenue sur cypherhome/config (la carte l'applique, P6.1).
 import math
 from datetime import datetime, timezone
@@ -37,8 +38,9 @@ def config_mq2_valid(values):
             and values["mq2_release"] < values["mq2_alert"])
 
 
-# target = un paramètre ou "mq2" ; values = tous ses champs. False si refusé, True si enregistré ou inchangé.
-def config_save(client, db, target, values):
+# target = un paramètre ou "mq2" ; values = tous ses champs ; source = "dashboard" ou "board".
+# False si refusé, True si enregistré ou inchangé.
+def config_save(client, db, target, values, source):
     if not (config_mq2_valid(values) if target == "mq2" else target in RANGES and config_param_valid(target, values)):
         return False
     config = db_get_config(db)
@@ -49,7 +51,7 @@ def config_save(client, db, target, values):
         db_set_config(db, {prefix + field: value for field, value in changed.items()})
         now = datetime.now(timezone.utc)
         for field, value in changed.items():
-            events_write(db, {"at": now, "type": "config_changed", "source": "dashboard", "param": target,
+            events_write(db, {"at": now, "type": "config_changed", "source": source, "param": target,
                               "image_id": None, "details": {"field": field, "old": old[field], "new": value}})
         mqtt_publish_config(client, db)
     return True

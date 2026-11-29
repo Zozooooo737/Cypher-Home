@@ -1,5 +1,10 @@
 # Validation des réglages du dashboard (config.py, ni base ni broker) : cas valides, puis un cas refusé par règle.
+# Consigne reçue de la carte (P6.6) : base, événements et republication remplacés par un état en mémoire.
+import copy
+import json
 import pytest
+import config
+import surveillance
 from config import config_mq2_valid, config_param_valid
 from db.database import DEFAULT_CONFIG
 
@@ -41,3 +46,40 @@ def test_mq2_valid():
 ])
 def test_mq2_rejected(values):
     assert not config_mq2_valid(values)
+
+@pytest.fixture
+def base(monkeypatch):
+    state = {"config": copy.deepcopy(DEFAULT_CONFIG), "writes": [], "events": [], "published": []}
+    monkeypatch.setattr(config, "db_get_config", lambda db: state["config"])
+    monkeypatch.setattr(surveillance, "db_get_config", lambda db: state["config"])
+    monkeypatch.setattr(config, "db_set_config", lambda db, fields: state["writes"].append(fields))
+    monkeypatch.setattr(config, "events_write", lambda db, event: state["events"].append(event))
+    monkeypatch.setattr(config, "mqtt_publish_config", lambda client, db: state["published"].append(True))
+    return state
+
+
+def setpoint_input(param, value):
+    return json.dumps({"action": "setpoint", "param": param, "field": "setpoint", "value": value}).encode()
+
+
+# Consigne seule modifiée, config_changed avec source board, config republiée.
+def test_board_setpoint_saved(base):
+    surveillance.surveillance_on_input(None, None, setpoint_input("temperature", 21.5))
+    assert base["writes"] == [{"params.temperature.setpoint": 21.5}]
+    assert [(e["type"], e["source"], e["param"], e["details"]) for e in base["events"]] == [
+        ("config_changed", "board", "temperature", {"field": "setpoint", "old": 20, "new": 21.5})]
+    assert base["published"] == [True]
+
+
+# Refus (consigne + tolérance au-delà du critique haut, paramètre sans consigne) : une ligne en console, rien d'écrit.
+@pytest.mark.parametrize("param, value", [("temperature", 34.5), ("pressure", 1013)])
+def test_board_setpoint_refused(base, capsys, param, value):
+    surveillance.surveillance_on_input(None, None, setpoint_input(param, value))
+    assert capsys.readouterr().out.startswith("[input] consigne refusee")
+    assert base["writes"] == [] and base["events"] == [] and base["published"] == []
+
+
+# Consigne inchangée : rien d'écrit ni de republié.
+def test_board_setpoint_unchanged(base):
+    surveillance.surveillance_on_input(None, None, setpoint_input("humidity", 50))
+    assert base["writes"] == [] and base["events"] == [] and base["published"] == []
