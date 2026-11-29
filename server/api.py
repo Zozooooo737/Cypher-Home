@@ -55,7 +55,7 @@ def get_measures(request: Request, query: Annotated[MeasuresQuery, Query()]):
 
 @router.get("/events")
 def get_events(request: Request, query: Annotated[EventsQuery, Query()]):
-    return db_events(request.app.state.db, query.type, query.limit)
+    return db_events(request.app.state.db, None if query.type is None else [query.type], query.limit)
 
 
 # Dernière mesure reçue : en mémoire, sinon la dernière en base (serveur redémarré).

@@ -118,10 +118,10 @@ def db_last_measure(db):
     return db.measures.find_one({}, {"_id": 0}, sort=[("received_at", -1)])
 
 
-# Derniers événements, du plus récent au plus ancien, d'un seul type si event_type est donné.
+# Derniers événements, du plus récent au plus ancien, des types donnés (tous si types vaut None).
 # Identifiants convertis en texte pour le JSON.
-def db_events(db, event_type, limit):
-    query = {} if event_type is None else {"type": event_type}
+def db_events(db, types, limit):
+    query = {} if types is None else {"type": {"$in": types}}
     events = []
     for event in db.events.find(query).sort("at", -1).limit(limit):
         event["_id"] = str(event["_id"])
