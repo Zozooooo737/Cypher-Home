@@ -23,5 +23,5 @@ def login_page(error: str = "", wait: int = 0):
                 with ui.element("div").classes("alert").props("role=alert"):
                     ui.icon("sym_o_error")
                     ui.label("Identifiant ou mot de passe incorrect" if error == "bad" else f"Trop d'essais : réessaie dans {wait} s")
-            with ui.element("button").props("type=submit").classes("btn-primary"):
+            with ui.element("button").props("type=submit").classes("btn btn-blue login-btn"):
                 ui.label("Se connecter")

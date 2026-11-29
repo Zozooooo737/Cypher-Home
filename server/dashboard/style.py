@@ -15,12 +15,27 @@ PARAMS = {
     "pressure": {"name": "Pression", "key": "pressure_hpa", "unit": "hPa", "digits": 1, "icon": "sym_o_speed",
                  "accent": "#bc8cff", "tint": "rgba(163,113,247,.16)", "led": None},
 }
-LED_NAMES = {"red": "rouge", "blue": "bleue", "yellow": "jaune"}
+LED_NAMES = {"red": "rouge", "blue": "bleue", "yellow": "jaune", "orange": "orange"}
 LED_MODES = {"off": ("", "éteinte"), "on": ("on", "allumée"), "blink": ("on blink", "clignotante")}
+BUZZER_MODES = {"off": "silencieux", "beep": "bips", "alarm": "alarme continue"}
+
+# Titres des événements (notifications, puis journal) ; {param} = nom du paramètre.
+EVENT_TITLES = {
+    "out_of_tolerance": "{param} hors tolérance", "back_in_tolerance": "{param} redevenue conforme",
+    "critical": "{param} critique", "smoke_gas": "Alerte fumée / gaz", "smoke_gas_end": "Fin de l'alerte fumée / gaz",
+    "surveillance_on": "Surveillance activée", "surveillance_off": "Surveillance désactivée",
+    "neutralized": "Neutralisée par PIN", "presence_detected": "Présence détectée", "intrusion": "Intrusion",
+    "pin_rejected": "Code PIN refusé", "connection_lost": "Connexion perdue",
+    "connection_restored": "Connexion rétablie", "config_changed": "Consigne modifiée",
+}
 
 LOGO_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
             'stroke="#388bfd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
             '<path d="M4 11l8-7 8 7v9H4z"/><circle cx="12" cy="13" r="2"/><path d="M12 15v2.5"/></svg>')
+# Haut-parleur et ondes (classe waves : masquées, clignotantes ou fixes selon l'état du buzzer).
+BUZZER_SVG = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/>'
+              '<path class="waves" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>')
 
 CSS = """
 :root{--q-dark-page:#0d1117;--q-primary:#1f6feb}
@@ -41,9 +56,25 @@ button{font-family:inherit;cursor:pointer}
 .led-blue.on{background:#4aa3ff;box-shadow:0 0 8px 2px rgba(74,163,255,.65)}
 .led-yellow{background:#3a3015;box-shadow:inset 0 0 0 1.5px rgba(227,179,65,.55)}
 .led-yellow.on{background:#ffd33d;box-shadow:0 0 8px 2px rgba(255,211,61,.65)}
+.led-orange{background:#3a2614;box-shadow:inset 0 0 0 1.5px rgba(240,136,62,.55)}
+.led-orange.on{background:#ff9a3c;box-shadow:0 0 8px 2px rgba(255,154,60,.65)}
+.buzzer{display:inline-flex;color:#6e7681}
+.buzzer svg{display:block}
+.buzzer-off .waves{display:none}
+.buzzer-beep{color:#f0883e}
+.buzzer-alarm{color:#ff6b6b}
 @keyframes led{50%{opacity:.15}}
-.blink{animation:led 1s steps(1,end) infinite}
-@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+.blink,.buzzer-beep .waves{animation:led 1s steps(1,end) infinite}
+@media (prefers-reduced-motion:reduce){.blink,.buzzer-beep .waves{animation:none}}
+.signals{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:10px}
+.q-dialog__backdrop{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(1,4,9,.35)!important}
+.btn{min-height:48px;padding:0 22px;border-radius:12px;border:0;font-size:15px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn .q-icon{font-size:18px}
+.btn-blue{background:#1f6feb;color:#fff}
+.btn-grey{border:1px solid #3d444d;background:#21262d;color:#e6edf3}
+.btn-red{background:#b42d2f;color:#fff}
+.btn-ghost{border:1px solid #30363d;background:transparent;color:#e6edf3;font-weight:600}
+.close-btn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
 .header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid #21262d}
 .brand{display:flex;gap:10px;align-items:center;margin-right:auto;font-size:18px;font-weight:700}
 .header-pills{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
@@ -104,8 +135,68 @@ button{font-family:inherit;cursor:pointer}
 .field .q-field__native{font-size:16px;color:#e6edf3}
 .field .q-icon{color:#8b949e;font-size:18px}
 .alert{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(248,81,73,.12);color:#ff7b72;font-size:14px;font-weight:600}
-.btn-primary{height:50px;border-radius:12px;border:0;background:#1f6feb;color:#fff;font-size:16px;font-weight:700}
+.login-btn{height:50px;font-size:16px}
+.surv{position:relative;height:150px;box-sizing:border-box;padding:0 24px;display:flex;gap:20px;align-items:center;justify-content:space-between;--c:#c9d1d9;--ib:rgba(139,148,158,.15);--ic:#8b949e}
+.surv-armed{border-color:rgba(240,136,62,.45);--c:#f0883e;--ib:rgba(240,136,62,.15);--ic:#f0883e}
+.surv-delay{border-color:rgba(240,136,62,.9);background:linear-gradient(90deg,rgba(240,136,62,.10),#161b22 70%);--c:#f0883e;--ib:rgba(240,136,62,.22);--ic:#f0883e}
+.surv-intrusion{border-color:#f85149;background:linear-gradient(90deg,rgba(248,81,73,.16),#161b22 75%);--c:#ff7b72;--ib:rgba(248,81,73,.22);--ic:#ff7b72}
+.surv-main{display:flex;gap:16px;align-items:center;min-width:0}
+.surv-icon{width:60px;height:60px;flex:none;border-radius:16px;background:var(--ib);color:var(--ic);display:flex;align-items:center;justify-content:center;font-size:30px}
+.surv-title{font-size:15px;font-weight:600}
+.surv-line{display:flex;flex-direction:column;gap:2px}
+.surv-state{font-size:30px;font-weight:700;line-height:1.15;color:var(--c)}
+.surv-sub{font-size:14px;color:#c9d1d9}
+.countdown{display:flex;align-items:center;gap:10px;margin-top:4px;color:#f0883e;font-size:18px;font-weight:700}
+.bar{width:180px;height:8px;border-radius:4px;background:#21262d;overflow:hidden}
+.bar-fill{display:block;height:100%;background:#f0883e}
+.surv-actions{display:flex;gap:14px;align-items:center;flex:none;margin-top:12px}
+.thumb{position:relative;width:120px;height:90px;flex:none;border-radius:10px;border:0;padding:0;overflow:hidden;background:linear-gradient(135deg,#21262d,#2d333b);color:#8b949e;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
+.thumb .q-img{width:100%;height:100%}
+.thumb-zoom{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:6px;background:rgba(13,17,23,.75);color:#c9d1d9;display:flex;align-items:center;justify-content:center;font-size:13px}
+.thumb.empty .q-img,.thumb.empty .thumb-zoom,.thumb:not(.empty) .thumb-text{display:none}
+.pin-card{position:relative;width:358px;max-width:calc(100vw - 32px);box-sizing:border-box;background:#161b22;border:1px solid rgba(240,136,62,.7);border-radius:20px!important;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.pin-head{display:flex;gap:16px;align-items:center;align-self:stretch;min-height:84px}
+.ring .q-circular-progress__track{color:#262d36!important}
+.ring-num{font-size:32px;font-weight:700;color:#f0883e}
+.ring-unit{font-size:14px;color:#f0883e;margin:8px 0 0 2px}
+.pin-sub{font-size:15px;font-weight:700;color:#f0883e}
+.pin-title{font-size:22px;font-weight:700}
+.pin-dots{display:flex;gap:14px}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #6e7681;box-sizing:border-box}
+.pin-dot.on{background:#e6edf3;border-color:#e6edf3}
+.pin-pad{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,68px);gap:10px}
+.key{border-radius:14px;border:1px solid #30363d;background:#21262d;color:#e6edf3;display:flex;align-items:center;justify-content:center;gap:3px;font-size:24px;font-weight:700;line-height:1}
+.key .q-icon{font-size:14px;color:#8b949e}
+.key-1{flex-direction:column}.key-3{flex-direction:column-reverse}.key-2{flex-direction:row-reverse}
+.key-ok{border-radius:50%;border:0;background:#1f6feb}
+.key-ok .q-icon{font-size:26px;color:#fff}
+.pin-message{font-size:14px;font-weight:600;color:#c9d1d9}
+.alert-card{width:560px;max-width:100vw;box-sizing:border-box;background:#0d1117;border-radius:20px!important;padding-bottom:16px;display:flex;flex-direction:column}
+.alert-banner{position:relative;background:#b42d2f;color:#fff;padding:18px 16px;display:flex;gap:12px;align-items:center}
+.alert-banner .signals{top:12px;padding:5px 8px;border-radius:999px;background:rgba(13,17,23,.35)}
+.alert-banner .buzzer{color:#fff}
+.alert-icon{font-size:30px}
+.alert-title{font-size:24px;font-weight:800;letter-spacing:.02em}
+.alert-time{font-size:15px;font-weight:600}
+.alert-body{margin:16px;background:#161b22;border:1px solid #262d36;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.alert-body .thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;font-size:14px}
+.alert-presence{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#c9d1d9}
+.alert-presence .presence{display:inline-flex;align-items:center;gap:8px;color:#fbb315}
+.alert-actions{margin:0 16px;display:flex;flex-direction:column;gap:10px}
+.alert-actions .btn-red{min-height:56px;border-radius:14px;font-size:17px}
+.photo-card{width:848px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.photo-head{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700}
+.photo-image{width:100%;aspect-ratio:4/3;border-radius:12px}
 @media (max-width:600px){
+.surv{height:174px;padding:16px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
+.surv .signals{top:12px;right:12px;gap:8px}
+.surv-main{gap:12px}.surv-icon{width:44px;height:44px;border-radius:12px;font-size:22px}
+.surv-title{font-size:14px}.surv-line{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.surv-state{font-size:22px}.surv-sub{font-size:13px}.bar{width:100px}
+.surv-actions{margin-top:0;height:66px}.surv-actions .btn{flex:1}.surv .thumb{width:88px;height:66px}
+.intrusion{padding:0!important}
+.intrusion>.alert-card{width:100vw;height:100dvh;max-height:100dvh!important;border-radius:0!important}
+.photo-card{padding:12px 16px 16px}
 .header{padding:12px 16px}.brand{font-size:17px}.ago{display:none}
 .logout{order:1}.header-pills{order:2;flex-basis:100%}
 .main{padding:16px;gap:16px}
@@ -124,21 +215,45 @@ def logo(size):
     ui.html(LOGO_SVG.format(size=size)).classes("logo")
 
 
-# Voyant : pastille ronde avec info-bulle ; renvoyé sous forme (pastille, info-bulle).
-def led_create(color):
-    with ui.element("span").classes(f"led led-{color}").props("role=img") as dot:
+# Voyant ou buzzer : élément avec info-bulle, renvoyé sous forme (élément, info-bulle) ; svg fixe, aucune donnée.
+def indicator_create(css, svg=None):
+    with ui.element("span").classes(css).props("role=img") as element:
+        if svg:
+            ui.html(svg)
         tip = ui.tooltip()
-    return dot, tip
+    return element, tip
 
 
-# mode : off, on (fixe) ou blink (clignotant) ; info-bulle et aria-label disent l'état en texte.
-def led_set(led, color, mode):
-    dot, tip = led
-    css, word = LED_MODES[mode]
-    label = f"LED {LED_NAMES[color]} : {word}"
-    dot.classes(replace=f"led led-{color} {css}")
-    dot.props(f'aria-label="{label}"')
+# L'info-bulle et l'aria-label disent l'état en texte (jamais par la couleur seule).
+def indicator_set(indicator, css, label):
+    element, tip = indicator
+    element.classes(replace=css)
+    element.props(f'aria-label="{label}"')
     tip.set_text(label)
+
+
+def led_create(color):
+    return indicator_create(f"led led-{color}")
+
+
+# mode : off, on (fixe) ou blink (clignotant).
+def led_set(led, color, mode):
+    css, word = LED_MODES[mode]
+    indicator_set(led, f"led led-{color} {css}", f"LED {LED_NAMES[color]} : {word}")
+
+
+def buzzer_create():
+    return indicator_create("buzzer", BUZZER_SVG)
+
+
+# mode : off (silencieux), beep (bips du délai) ou alarm (son continu).
+def buzzer_set(buzzer, mode):
+    indicator_set(buzzer, f"buzzer buzzer-{mode}", f"Buzzer : {BUZZER_MODES[mode]}")
+
+
+# Titre d'un événement ; le type et le paramètre ont été validés par le serveur (listes de D7).
+def event_title(event):
+    return EVENT_TITLES[event["type"]].format(param=PARAMS.get(event.get("param"), {}).get("name", ""))
 
 
 # Nombre à la française (1 012,8) ; sans digits : entier, ou une décimale s'il en a une.
