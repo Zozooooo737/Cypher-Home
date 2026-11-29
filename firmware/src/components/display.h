@@ -1,12 +1,12 @@
 #pragma once
 #include <Arduino.h>
-#include "bme680.h"
+#include <Adafruit_GFX.h>
 
-// Met en place l'écran sur le bus SPI ; toujours true : sans MISO, l'absence de l'écran n'est pas détectable
+// Met en place l'écran sur le bus SPI, police CP437 (accents) ; toujours true : sans MISO, l'absence de l'écran n'est pas détectable
 bool display_setup();
 
-// Efface l'écran et affiche les mesures du BME680 et la valeur brute du MQ-2
-void display_show_measures(const Bme680Data &data, uint16_t mq2_raw);
+// Écran à dessiner avec les fonctions d'Adafruit GFX
+Adafruit_GFX &display_gfx();
 
-// Test : fond noir, texte, puis « Rouge », « Vert », « Bleu » dans leur couleur ; résultat à vérifier à l'oeil
+// Test : fond noir, texte, puis « Rouge », « Vert », « Bleu » dans leur couleur ; résultat à vérifier à l'oeil (plus appelé par self_test_run() depuis P6.5)
 bool display_test();

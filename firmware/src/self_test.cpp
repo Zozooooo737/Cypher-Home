@@ -1,9 +1,9 @@
 #include <Arduino.h>
 #include "self_test.h"
+#include "screen.h"
 #include "components/camera.h"
 #include "components/bme680.h"
 #include "components/mq2.h"
-#include "components/display.h"
 #include "components/leds.h"
 #include "components/buttons.h"
 #include "components/buzzer.h"
@@ -11,9 +11,11 @@
 #include "components/mqtt.h"
 
 constexpr int SELF_TEST_VALUE_COLUMN = 33;
+constexpr uint8_t SELF_TEST_STEPS = 10;
 
 static unsigned int s_ok_count = 0;
 static unsigned int s_ko_count = 0;
+static uint8_t s_done = 0;
 
 static void self_test_banner(const char *name) {
     Serial.print("----- TEST ");
@@ -50,7 +52,8 @@ void self_test_print(const char *tag, const char *label, float value, const char
     Serial.println(unit);
 }
 
-static bool self_test_step(const char *name, bool (*test)()) {
+static bool self_test_step(const char *name, const char *label, bool (*test)()) {
+    screen_boot_progress(s_done++, SELF_TEST_STEPS, label);
     self_test_banner(name);
     bool ok = test();
     mqtt_poll();
@@ -58,11 +61,17 @@ static bool self_test_step(const char *name, bool (*test)()) {
     return ok;
 }
 
-static bool self_test_skip(const char *name, const char *line) {
+static bool self_test_skip(const char *name, const char *label, const char *line) {
+    screen_boot_progress(s_done++, SELF_TEST_STEPS, label);
     self_test_banner(name);
     Serial.println(line);
     Serial.println();
     return false;
+}
+
+static bool self_test_display() {
+    self_test_print("display", "affichage", "OK");
+    return true;
 }
 
 static void self_test_recap(const char *name, bool ok) {
@@ -77,18 +86,19 @@ static void self_test_recap(const char *name, bool ok) {
 void self_test_run() {
     Serial.println("\n=== Self-test au demarrage ===\n");
 
-    bool camera_ok = self_test_step("CAMERA", camera_test);
-    bool bme680_ok = self_test_step("BME680", bme680_test);
-    bool mq2_ok = self_test_step("MQ2", mq2_test);
-    bool wifi_ok = self_test_step("WIFI", wifi_test);
-    bool mqtt_ok = wifi_ok ? self_test_step("MQTT", mqtt_test) : self_test_skip("MQTT", "[mqtt] KO (wifi)");
-    bool photo_ok = !wifi_ok     ? self_test_skip("PHOTO HTTP", "[http] KO (wifi)")
-                    : !camera_ok ? self_test_skip("PHOTO HTTP", "[http] KO (camera)")
-                                 : self_test_step("PHOTO HTTP", camera_http_test);
-    bool display_ok = self_test_step("DISPLAY", display_test);
-    bool leds_ok = self_test_step("LEDS", leds_test);
-    bool buzzer_ok = self_test_step("BUZZER", buzzer_test);
-    bool buttons_ok = self_test_step("BUTTONS", buttons_test);
+    bool camera_ok = self_test_step("CAMERA", "Cam\x82ra", camera_test);
+    bool bme680_ok = self_test_step("BME680", "BME680", bme680_test);
+    bool mq2_ok = self_test_step("MQ2", "MQ-2", mq2_test);
+    bool wifi_ok = self_test_step("WIFI", "Wi-Fi", wifi_test);
+    bool mqtt_ok = wifi_ok ? self_test_step("MQTT", "MQTT", mqtt_test) : self_test_skip("MQTT", "MQTT", "[mqtt] KO (wifi)");
+    bool photo_ok = !wifi_ok     ? self_test_skip("PHOTO HTTP", "Photo HTTP", "[http] KO (wifi)")
+                    : !camera_ok ? self_test_skip("PHOTO HTTP", "Photo HTTP", "[http] KO (camera)")
+                                 : self_test_step("PHOTO HTTP", "Photo HTTP", camera_http_test);
+    bool display_ok = self_test_step("DISPLAY", "\x90" "cran", self_test_display);
+    bool leds_ok = self_test_step("LEDS", "LED", leds_test);
+    bool buzzer_ok = self_test_step("BUZZER", "Buzzer", buzzer_test);
+    bool buttons_ok = self_test_step("BUTTONS", "Boutons", buttons_test);
+    screen_boot_progress(s_done, SELF_TEST_STEPS, nullptr);
 
     self_test_banner("RECAPITULATIF");
     self_test_recap("camera", camera_ok);

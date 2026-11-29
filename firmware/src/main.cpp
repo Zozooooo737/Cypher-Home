@@ -15,6 +15,8 @@
 #include "board_config.h"
 #include "conformity.h"
 #include "surveillance.h"
+#include "screen.h"
+#include "ui.h"
 
 void setup() {
     Serial.begin(SERIAL_BAUD);
@@ -25,10 +27,12 @@ void setup() {
     pinMode(DISPLAY_CS_PIN, OUTPUT);
     digitalWrite(DISPLAY_CS_PIN, HIGH);
 
+    display_setup();
+    screen_boot_logo();
+    delay(UI_BOOT_LOGO_MS);
     camera_setup();
     bme680_setup();
     mq2_setup();
-    display_setup();
     leds_setup();
     buttons_setup();
     buzzer_setup();
@@ -44,4 +48,5 @@ void loop() {
     conformity_leds_loop();
     surveillance_loop();
     buzzer_loop();
+    ui_loop();
 }

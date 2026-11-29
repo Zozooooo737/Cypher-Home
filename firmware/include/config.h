@@ -76,6 +76,22 @@ constexpr int8_t DISPLAY_ROW_OFFSET = 1;
 // Orientation : 0 ou 2 = portrait 128x160 ; 1 ou 3 = paysage 160x128 (changer 1 <-> 3 si l'image est à l'envers).
 constexpr uint8_t DISPLAY_ROTATION = 3;
 
+// Interface de l'écran (docs/interface/ecran.md) : couleurs RGB565, utilisées telles quelles (variante INITR_BLACKTAB).
+constexpr uint16_t COL_BG = 0x0882;
+constexpr uint16_t COL_CARD = 0x10C4;
+constexpr uint16_t COL_BORDER = 0x2166;
+constexpr uint16_t COL_TEXT = 0xE77E;
+constexpr uint16_t COL_MUTED = 0x8CB3;
+constexpr uint16_t COL_BLUE = 0x1B7D;
+constexpr uint16_t COL_LOGO = 0x3C5F;
+constexpr uint16_t COL_TEMP = 0xFBCE;
+constexpr uint16_t COL_HUM = 0x5D3F;
+constexpr uint16_t COL_AIR = 0xE588;
+constexpr uint16_t COL_PRES = 0xBC7F;
+
+// Interface : durée du logo seul (E1) avant la barre du self-test (E2).
+constexpr unsigned long UI_BOOT_LOGO_MS = 1000;
+
 
 // Boutons : durée pendant laquelle une lecture doit rester stable pour être prise en compte (anti-rebond).
 constexpr unsigned long BUTTONS_DEBOUNCE_MS = 20;

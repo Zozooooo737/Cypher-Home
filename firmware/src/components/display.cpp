@@ -21,24 +21,12 @@ bool display_setup() {
     s_tft.setSPISpeed(DISPLAY_SPI_FREQUENCY_HZ);
     s_tft.setColRowStart(DISPLAY_COL_OFFSET, DISPLAY_ROW_OFFSET);
     s_tft.setRotation(DISPLAY_ROTATION);
+    s_tft.cp437(true);
     return true;
 }
 
-void display_show_measures(const Bme680Data &data, uint16_t mq2_raw) {
-    s_tft.fillScreen(ST77XX_BLACK);
-    s_tft.setCursor(0, 0);
-    s_tft.setTextSize(DISPLAY_TEXT_SIZE);
-    s_tft.setTextColor(ST77XX_WHITE);
-    s_tft.print(data.temperature_c, 1);
-    s_tft.println(" C");
-    s_tft.print(data.humidity_pct, 1);
-    s_tft.println(" %");
-    s_tft.print(data.pressure_hpa, 1);
-    s_tft.println(" hPa");
-    s_tft.print(data.gas_kohm, 1);
-    s_tft.println(" kOhm");
-    s_tft.print("MQ2 ");
-    s_tft.println(mq2_raw);
+Adafruit_GFX &display_gfx() {
+    return s_tft;
 }
 
 bool display_test() {
