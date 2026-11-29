@@ -239,8 +239,9 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Livrable : fiche de test + vidéo.
   - Validation : les deux cas suivent la section 11.2 du CC.
   - Dépend de : P6.4, P7.2.
-- [ ] **P6.3b Saisie du PIN aux boutons** (IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : neutralisation et désactivation par les 5 boutons, sans reconnexion MQTT pendant la saisie. Dépend de : P6.3.
+- [x] **P6.3b Saisie du PIN aux boutons** (IMPORTANT). PIN : haut=1, droite=2, bas=3, gauche=4, centre=valide. Validation : neutralisation et désactivation par les 5 boutons, sans reconnexion MQTT pendant la saisie. Dépend de : P6.3.
   - Note : étape de la phase P6, placée ici pour être faite après P8.1 (report du 2026-11-28, DECISIONS.md, bloc « Firmware (P6.3) »).
+  - Note : faite avant P8.1, comme lot 3 de l'interface. Critère atteint le 2026-11-30 (procédure du lot 3 conforme : neutralisation pendant le délai et désactivation pendant l'intrusion par les 5 boutons, code refusé, blocage décompté après 5 PIN faux, aucune reconnexion MQTT pendant la saisie, broker arrêté ; 139 tests pytest). Détails dans DECISIONS.md, blocs « Firmware (P6.3) » et « Firmware (P6.5) ».
 - [x] **P6.8 Qualité de l'air (indice relatif) et sens des écarts** (IMPORTANT). Validation : LED jaune et événement `critical` avec `details` = `low` après le gel hydroalcoolique. Dépend de : P6.1.
   - Note : étape de la phase P6, placée ici comme P6.3b ; faite avant P8.1, avec le dashboard (lot 3). Critère atteint le 2026-11-29 (procédure du lot 3 conforme : `air_quality_pct` publié et enregistré, LED jaune et `critical` avec `details` = `low` après le gel hydroalcoolique, `back_in_tolerance` ensuite ; 124 tests pytest). Détails dans DECISIONS.md, bloc « Firmware (P6.8) ».
 - [x] **P6.9 Sons des changements d'état et de la surveillance** (IMPORTANT). Validation : un son unique à chaque changement d'état confirmé d'un paramètre, à l'activation et à la désactivation de la surveillance ; aucun son de conformité pendant le délai ou l'intrusion. Dépend de : P6.1, P6.3.
