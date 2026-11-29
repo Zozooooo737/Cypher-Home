@@ -111,7 +111,7 @@ def home_page(request, db, client):
         if status == data["status"]:
             return
         data["status"] = status
-        # Hors ligne : pastille « Hors ligne · depuis » à la place des pastilles de statut et d'alertes.
+        # Hors ligne : pastille « Hors ligne · depuis » à la place de la pastille « En ligne » ; alertes toujours visibles.
         header.classes(replace="header" if status == "online" else "header offline")
         offline_since.set_text("")
         if status != "online":
