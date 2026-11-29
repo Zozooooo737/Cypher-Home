@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bson import ObjectId
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
@@ -125,11 +126,16 @@ def db_last_measure(db):
 
 
 # Derniers événements, du plus récent au plus ancien, des types donnés (tous si types vaut None).
+# before = (at, _id) du dernier événement déjà lu : seulement les suivants (« Plus anciens » du dashboard) ;
+# _id départage les événements de même heure (plusieurs config_changed d'un même enregistrement).
 # Identifiants convertis en texte pour le JSON.
-def db_events(db, types, limit):
+def db_events(db, types, limit, before=None):
     query = {} if types is None else {"type": {"$in": types}}
+    if before is not None:
+        at, event_id = before
+        query["$or"] = [{"at": {"$lt": at}}, {"at": at, "_id": {"$lt": ObjectId(event_id)}}]
     events = []
-    for event in db.events.find(query).sort("at", -1).limit(limit):
+    for event in db.events.find(query).sort([("at", -1), ("_id", -1)]).limit(limit):
         event["_id"] = str(event["_id"])
         if event.get("image_id") is not None:
             event["image_id"] = str(event["image_id"])
