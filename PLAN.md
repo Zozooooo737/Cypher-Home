@@ -208,7 +208,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Note : critère atteint le 2026-11-28 (mesures publiées toutes les 5 s et enregistrées toutes les 30 s, sans rejet ; statut online/offline par LWT visible, connection_lost 30 s après débranchement de l'USB ; config reçue et copiée en EEPROM ; states et LED vérifiés, critique compris ; événements de franchissement concordants avec states, en base avec source board). 7 sous-étapes testées sur la carte ; détails dans DECISIONS.md, bloc « Firmware (P6.1) ». Test « consigne à null » reporté en P8.
 - [x] **P6.3 Surveillance, détection de présence, délai de 10 s, intrusion, réception des commandes du serveur (activation/désactivation, PIN)** (ESSENTIEL ; saisie du PIN avec les boutons : P6.3b). Validation : scénario local complet (détection, délai de 10 s, neutralisation ou intrusion), puis commande reçue du serveur. Dépend de : P6.1, P1.1, D11.
   - Note : partie ESSENTIEL validée le 2026-11-28 (scénarios A à F : détection de présence, surveillance commandée par le serveur, LED orange, délai de 10 s, neutralisation ou intrusion ; neutralisation testée par `cypherhome/input`) ; saisie du PIN aux boutons déplacée en P6.3b. Détails dans DECISIONS.md, bloc « Firmware (P6.3) ».
-- [ ] **P6.4 Envoi de l'image d'intrusion (HTTP)** (ESSENTIEL). Validation : image reçue et stockée. Dépend de : P6.3, P2.5.
+- [x] **P6.4 Envoi de l'image d'intrusion (HTTP)** (ESSENTIEL). Validation : image reçue et stockée. Dépend de : P6.3, P2.5.
+  - Note : critère atteint le 2026-11-29 (photo d'activation rattachée à chaque `surveillance_on` ; photo de détection prise à la détection, gardée environ 11 s dans la FIFO et rattachée au `presence_detected` en cas d'intrusion, 640x480 ; aucune photo après une neutralisation ; envoi en échec (pare-feu fermé) : `KO (-1)`, la carte continue). 3 sous-étapes testées sur la carte ; détails dans DECISIONS.md, bloc « Firmware (P6.4) ».
 - [ ] **P6.5 Écran et menus** (IMPORTANT). Validation : navigation fonctionnelle. Dépend de : P6.1.
 - [ ] **P6.6 Réglages reçus du serveur (consignes : IMPORTANT ; veille écran et mode « respect de l'environnement » : BONUS)**. Validation : réglage appliqué sur la carte. Dépend de : P6.5, P5.2.
 - [ ] **P6.7 Estimation du nombre de personnes** (BONUS). Validation : estimation publiée à partir des images. Dépend de : P6.4.
@@ -252,7 +253,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 ## P10 : Sécurité
 
-- [ ] **P10.1 Revue de sécurité simple** (ESSENTIEL) : secrets hors Git, auth MQTT, validation des entrées, mots de passe hachés, accès aux images réservé. Validation : aucun secret dans l'historique Git. Dépend de : P5.3.
+- [ ] **P10.1 Revue de sécurité simple** (ESSENTIEL) : secrets hors Git, auth MQTT, validation des entrées, mots de passe hachés, accès aux images réservé, règles du pare-feu Windows (règles `python.exe` trop larges). Validation : aucun secret dans l'historique Git. Dépend de : P5.3.
 - [ ] **P10.2 TLS (MQTT et HTTPS) et durcissement** (BONUS). Dépend de : P8.3.
 
 ---
