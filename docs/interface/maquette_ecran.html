@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cypher Home - maquette de l'écran ST7735S (validée le 2026-11-29)</title>
+<style>
+body{background:#f3f3f3;font-family:system-ui,sans-serif;margin:20px}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.c{background:#fff;border-radius:10px;padding:10px}
+canvas{width:320px;height:256px;display:block;image-rendering:pixelated}
+p{font-size:13px;color:#555;margin:6px 0 0}
+</style>
+</head>
+<body>
+<h1 style="font-size:18px;font-weight:500">Cypher Home : écran ST7735S 160 × 128, agrandi 2×</h1>
+<p>Rendu approximatif des glyphes (police à chasse fixe du navigateur à la place de la police classique d'Adafruit GFX) ; positions, tailles et couleurs exactes. Référence : docs/interface/ecran.md.</p>
+<div id="g" style="margin-top:12px"></div>
+<script>
+const S=2,C={bg:'#0d1117',panel:'#161b22',bd:'#262d36',sel:'#30363d',txt:'#e6edf3',txt2:'#c9d1d9',dim:'#8b949e',off:'#6e7681',blue:'#1f6feb',logo:'#388bfd',T:'#ff7b72',H:'#58a6ff',A:'#e3b341',P:'#bc8cff',O:'#f0883e',ok:'#53c556',out:'#fbb315',crit:'#ff6b6b',critF:'#b42d2f'};
+function scr(name,draw){const w=document.createElement('div');w.className='c';const c=document.createElement('canvas');c.width=160*S;c.height=128*S;const p=document.createElement('p');p.textContent=name;w.append(c,p);document.getElementById('g').append(w);const x=c.getContext('2d');x.fillStyle=C.bg;x.fillRect(0,0,c.width,c.height);draw(x)}
+function R(x,a,b,w,h,c){x.fillStyle=c;x.fillRect(a*S,b*S,w*S,h*S)}
+function B(x,a,b,w,h,c,t){t=t||1;R(x,a,b,w,t,c);R(x,a,b+h-t,w,t,c);R(x,a,b,t,h,c);R(x,a+w-t,b,t,h,c)}
+function T(x,a,b,s,str,c){x.fillStyle=c;x.font=(8*s*S)+'px monospace';x.textBaseline='top';[...str].forEach((ch,i)=>x.fillText(ch,(a+i*6*s)*S,b*S))}
+function W(s,k){return s.length*6*k}
+function TC(x,b,s,str,c){T(x,80-W(str,s)/2,b,s,str,c)}
+function logo(x,cx,cy){x.strokeStyle=C.logo;x.lineWidth=5*S;x.lineJoin='round';x.lineCap='round';x.beginPath();x.moveTo((cx-19)*S,(cy+20)*S);x.lineTo((cx-19)*S,(cy-4)*S);x.lineTo(cx*S,(cy-22)*S);x.lineTo((cx+19)*S,(cy-4)*S);x.lineTo((cx+19)*S,(cy+20)*S);x.closePath();x.stroke();x.lineWidth=3.5*S;x.beginPath();x.arc(cx*S,(cy-1)*S,5*S,0,7);x.stroke();x.lineWidth=4*S;x.beginPath();x.moveTo(cx*S,(cy+5)*S);x.lineTo(cx*S,(cy+11)*S);x.stroke()}
+function boot(x,f){logo(x,80,34);TC(x,68,2,'Cypher Home',C.txt);if(f!=null){R(x,20,96,120,5,C.panel);R(x,20,96,120*f,5,C.blue);TC(x,108,1,'Wi-Fi...',C.dim)}}
+function head(x,o){R(x,0,0,160,13,C.panel);R(x,0,13,160,1,C.bd);R(x,3,4,5,5,o.on?C.ok:C.off);T(x,11,3,1,o.on?'En ligne':'Hors ligne',o.on?C.txt:C.crit);if(o.arm){R(x,82,2,40,9,C.O);T(x,85,3,1,'ARMÉE',C.bg)}T(x,128,3,1,'21:18',C.dim)}
+function tile(x,a,b,col,lab,val,unit,st,sel){R(x,a,b,78,46,sel?C.sel:C.panel);B(x,a,b,78,46,sel?C.txt:st=='CRIT'?C.crit:C.bd,sel||st=='CRIT'?2:1);R(x,a,b,3,46,col);T(x,a+7,b+4,1,lab,C.dim);T(x,a+7,b+18,2,val,C.txt);T(x,a+9+W(val,2),b+25,1,unit,C.dim);const sc=st=='OK'?C.ok:st=='HORS'?C.out:st=='CRIT'?C.crit:C.off;R(x,a+7,b+37,5,5,sc);T(x,a+15,b+36,1,st=='OK'?'OK':st=='HORS'?'Hors tol.':st=='CRIT'?'Critique':'Sans cons.',sc)}
+function grid(x,o){o=o||{};tile(x,1,16,C.T,'Temp.','21.4','°C',o.crit?'CRIT':'OK',o.sel==0);tile(x,81,16,C.H,'Humidité','48','%','HORS',o.sel==1);tile(x,1,64,C.A,'Air','87','%','OK',o.sel==2);tile(x,81,64,C.P,'Pression','1013','hPa','',o.sel==3)}
+function foot(x,t,c){R(x,0,113,160,15,C.panel);R(x,0,113,160,1,C.bd);T(x,4,117,1,t,c||C.dim)}
+function foot2(x,l,r){R(x,0,113,160,15,C.panel);R(x,0,113,160,1,C.bd);T(x,4,117,1,l,C.dim);T(x,156-W(r,1),117,1,r,C.txt)}
+function hold(x,f,t){R(x,0,113,160,15,C.panel);R(x,0,113,160*f,15,C.O);T(x,4,117,1,t,f>.55?C.bg:C.txt)}
+function delayTop(x,s){R(x,0,0,160,16,C.O);TC(x,4,1,'PRÉSENCE DÉTECTÉE',C.bg);const v=String(s);const x0=80-(W(v,4)+8)/2;T(x,x0,26,4,v,C.O);T(x,x0+W(v,4)+2,43,1,'s',C.O)}
+function intrTop(x){R(x,0,0,160,16,C.critF);TC(x,4,1,'INTRUSION',C.txt);TC(x,28,3,'ALARME',C.crit)}
+function pin(x,n){TC(x,62,1,'Code PIN',C.dim);for(let i=0;i<4;i++){R(x,28+i*28,74,20,20,C.panel);B(x,28+i*28,74,20,20,C.bd);if(i<n)R(x,35+i*28,81,6,6,C.txt)}}
+function refused(x){R(x,10,70,140,28,C.panel);B(x,10,70,140,28,C.crit);TC(x,76,2,'Code refusé',C.crit)}
+function lock(x,n){R(x,10,66,140,36,C.panel);B(x,10,66,140,36,C.crit);TC(x,72,1,"Trop d'essais",C.crit);TC(x,86,1,'Réessaie dans '+n+' s',C.txt)}
+const keys='↑1 →2 ↓3 ←4  • OK';
+scr('E1 · Démarrage : logo (0 à 1 s)',x=>boot(x,null));
+scr('E2 · Démarrage : self-test (4/10)',x=>boot(x,.4));
+scr('E3 · Repos',x=>{head(x,{on:1});grid(x);foot(x,'Fumée : normal')});
+scr('E4 · Repos, tuile sélectionnée',x=>{head(x,{on:1});grid(x,{sel:0});foot(x,'Fumée : normal')});
+scr('E5 · Réglage de la consigne',x=>{head(x,{on:1});R(x,1,16,158,95,C.panel);B(x,1,16,158,95,C.bd);R(x,1,16,3,95,C.T);T(x,10,21,1,'Température · consigne',C.dim);TC(x,35,1,'▲',C.dim);TC(x,47,3,'21.5°C',C.txt);TC(x,75,1,'▼',C.dim);TC(x,91,1,'Conforme 20.5 à 22.5',C.ok);foot2(x,'← annuler','• valider')});
+scr('E6a · Maintien du centre, inactive',x=>{head(x,{on:1});grid(x);hold(x,.6,'Maintenir pour armer')});
+scr('E6b · Maintien du centre, armée',x=>{head(x,{on:1,arm:1});grid(x);hold(x,.6,'Maintenir pour désarmer')});
+scr('E7 · Activation en attente',x=>{head(x,{on:1});grid(x);foot(x,'Activation...',C.O)});
+scr('E8 · Armée, température critique',x=>{head(x,{on:1,arm:1});grid(x,{crit:1});foot(x,'Fumée : normal')});
+scr('E9 · Hors ligne',x=>{head(x,{on:0});grid(x);foot(x,'Fumée : normal')});
+scr('E10 · Délai (PIN)',x=>{delayTop(x,7);pin(x,2);TC(x,104,1,keys,C.dim)});
+scr('E11 · Intrusion (PIN)',x=>{intrTop(x);pin(x,0);TC(x,104,1,keys,C.dim)});
+scr('E12 · Désactivation (PIN)',x=>{head(x,{on:1,arm:1});TC(x,26,2,'Désactiver',C.O);pin(x,3);TC(x,104,1,'• vide : retour',C.dim)});
+scr('E13 · Code refusé (2 s), délai continu',x=>{delayTop(x,4);refused(x)});
+scr('E14a · Blocage pendant le délai',x=>{delayTop(x,3);lock(x,58)});
+scr('E14b · Blocage pendant l’intrusion',x=>{intrTop(x);lock(x,41)});
+scr('E14c · Blocage en désactivation',x=>{head(x,{on:1,arm:1});TC(x,26,2,'Désactiver',C.O);lock(x,12)});
+scr('E15 · Fumée / gaz (si P6.2)',x=>{R(x,0,0,160,128,C.critF);TC(x,24,3,'FUMÉE',C.txt);TC(x,54,2,'ou gaz',C.txt2);TC(x,84,1,'MQ-2 : 4120',C.txt2);TC(x,110,1,'• masquer',C.txt2)});
+</script>
+</body>
+</html>
