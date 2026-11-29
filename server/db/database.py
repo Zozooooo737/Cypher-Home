@@ -12,13 +12,14 @@ DB_NAME = "cypherhome"
 RETENTION_SECONDS = 30 * 24 * 3600
 
 # Document config créé au premier démarrage (valeurs initiales de D7).
-# Pression : sans consigne (affichée seulement) ; gaz : sans valeur.
+# Pression : sans consigne (affichée seulement) ; gaz : indice de qualité de l'air en % (P6.8), sans critique haut
+# (indice plafonné à 100).
 DEFAULT_CONFIG = {
     "params": {
         "temperature": {"setpoint": 20, "tolerance": 1, "critical_low": 5, "critical_high": 35},
         "humidity": {"setpoint": 50, "tolerance": 5, "critical_low": 20, "critical_high": 80},
         "pressure": {"setpoint": None, "tolerance": None, "critical_low": None, "critical_high": None},
-        "gas": {"setpoint": None, "tolerance": None, "critical_low": None, "critical_high": None},
+        "gas": {"setpoint": 100, "tolerance": 25, "critical_low": 50, "critical_high": None},
     },
     "mq2_alert": 3000,
     "mq2_release": 2500,
