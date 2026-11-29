@@ -3,9 +3,10 @@
 # l'état en mémoire, de 5 s pour la base (lectures dans un fil : une base lente ne bloque pas le serveur).
 import asyncio
 from datetime import datetime, timezone
+from pathlib import Path
 from fastapi import Request
 from fastapi.responses import RedirectResponse
-from nicegui import run, ui
+from nicegui import app as nicegui_app, run, ui
 from pymongo.errors import PyMongoError
 from auth import COOKIE_NAME, auth_logout, auth_session_valid
 from db.database import db_events, db_get_config, db_last_connection_event, db_last_measure
@@ -30,6 +31,12 @@ NOTIFY_TYPES = {
     "presence_detected": "warning", "intrusion": "negative", "pin_rejected": "warning",
 }
 STICKY_TYPES = ("critical", "smoke_gas", "intrusion")
+# Ajouté à l'écran d'accueil de l'iPhone ou de l'iPad : ouvert comme une app (sans la barre de Safari), logo en icône
+# (PNG 180 x 180 : iOS n'accepte pas le SVG pour cette icône).
+APP_HEAD = ('<meta name="apple-mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="black">'
+            '<meta name="apple-mobile-web-app-title" content="Cypher Home">'
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
 
 
 def home_page(request, db, client):
@@ -98,42 +105,42 @@ def home_page(request, db, client):
         age = None if measure is None else int((datetime.now(timezone.utc) - measure["received_at"]).total_seconds())
         stale = age is not None and age > STALE_SECONDS
         tiles_box.classes(replace="tiles stale" if stale else "tiles")
-        fresh.classes(replace="fresh stale" if stale else "fresh")
-        fresh_text.set_text("" if measure is None else f"il y a {age} s" if stale else f"Relevées à {clock(measure['measured_at'])}")
+        measure_text.set_text("" if measure is None else f"Mesuré à {clock(measure['measured_at'])}")
+        online_ago.set_text("" if age is None else f"il y a {age} s")
         status = events_board_status()
-        online_ago.set_text(f"· il y a {age} s" if status == "online" and age is not None else "")
         if status == data["status"]:
             return
         data["status"] = status
-        online.classes(replace="pill pill-ok" if status == "online" else "pill pill-bad")
-        online_text.set_text("En ligne" if status == "online" else "Hors ligne")
-        banner.set_visibility(status != "online")
-        banner_text.set_text("Hors ligne")
+        # Hors ligne : pastille « Hors ligne · depuis » à la place des pastilles de statut et d'alertes.
+        header.classes(replace="header" if status == "online" else "header offline")
+        offline_since.set_text("")
         if status != "online":
             lost = await run.io_bound(db_last_connection_event, db)
             if lost is not None and lost["type"] == "connection_lost":
-                banner_text.set_text(f"Hors ligne depuis {clock(lost['at'])}")
+                offline_since.set_text(f"depuis {clock(lost['at'])}")
 
-    with ui.element("header").classes("header"):
+    with ui.element("header").classes("header") as header:
         with ui.element("div").classes("brand"):
             logo(34)
             ui.label("Cypher Home")
-        with ui.element("div").classes("header-pills"):
-            with ui.element("span").classes("pill pill-bad") as alerts:
-                ui.icon("sym_o_warning")
-                alerts_text = ui.label()
-            with ui.element("span").classes("pill") as online:
-                ui.element("span").classes("dot")
-                online_text = ui.label()
-                online_ago = ui.label().classes("ago")
+        with ui.element("span").classes("pill pill-bad alerts") as alerts:
+            ui.icon("sym_o_warning")
+            alerts_text = ui.label()
+        with ui.element("div").classes("status").props("role=status"):
+            with ui.element("span").classes("pill pill-ok online"):
+                with ui.element("span").classes("lead part"):
+                    ui.icon("sym_o_wifi")
+                    ui.label("En ligne")
+                measure_text = ui.label().classes("part")
+                online_ago = ui.label().classes("part")
+            with ui.element("span").classes("pill pill-bad offline-pill"):
+                with ui.element("span").classes("lead part"):
+                    ui.icon("sym_o_wifi_off")
+                    ui.label("Hors ligne")
+                offline_since = ui.label().classes("part")
         with ui.element("button").classes("icon-btn logout").props('aria-label="Se déconnecter"').on("click", logout):
             ui.icon("sym_o_logout")
     with ui.element("main").classes("main"):
-        with ui.element("div").classes("banner").props("role=status") as banner:
-            ui.icon("sym_o_wifi_off")
-            with ui.element("div"):
-                banner_text = ui.label().classes("banner-title")
-                ui.label("Les commandes partiront à la reconnexion.").classes("banner-sub")
         with ui.element("div").classes("left"):
             alarm_tick, alarm_update, photo_open = alarm_create(db, client, session_ok, refresh)
             setpoint_open = setpoint_create(db, client, session_ok, refresh)
@@ -142,12 +149,6 @@ def home_page(request, db, client):
             def on_setpoint(target):
                 if data["config"] is not None:
                     setpoint_open(target, data["config"], data["measure"])
-            with ui.element("div").classes("section-head"):
-                ui.label("Mesures").classes("h2")
-                with ui.element("span").classes("fresh") as fresh:
-                    ui.icon("sym_o_schedule")
-                    fresh_text = ui.label()
-                    ui.element("span").classes("dot")
             with ui.element("div").classes("tiles") as tiles_box:
                 tiles = {param: tile_create(param, on_setpoint) for param in PARAMS}
             mq2 = mq2_create(on_setpoint)
@@ -161,6 +162,8 @@ def home_page(request, db, client):
 # Branche le dashboard sur l'application FastAPI du serveur (même processus, port 8000), après ses routes.
 def dashboard_start(app, db, client):
     ui.add_css(CSS, shared=True)
+    ui.add_head_html(APP_HEAD, shared=True)
+    nicegui_app.add_static_file(local_file=Path(__file__).parent / "apple-touch-icon.png", url_path="/apple-touch-icon.png")
     ui.page("/login")(login_page)
 
     @ui.page("/")

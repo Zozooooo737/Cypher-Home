@@ -140,6 +140,13 @@ def chart_create(db):
     with ui.element("section").classes("card chart-card"):
         with ui.element("div").classes("chart-head"):
             ui.label("Évolution").classes("h2")
+            with ui.element("div").classes("legend") as legend:
+                with ui.element("span"):
+                    ui.element("span").classes("swatch")
+                    ui.label("Plage conforme")
+                with ui.element("span"):
+                    ui.element("span").classes("dash")
+                    ui.label("Consigne")
             with ui.element("div").classes("segments"):
                 with ui.element("div").classes("segment seg-params"):
                     param_buttons = choices_create(names, "seg", lambda n: select("param", names[n]),
@@ -156,13 +163,6 @@ def chart_create(db):
                         "markArea": {"silent": True, "itemStyle": {"color": "rgba(83,197,86,.10)"}, "data": []},
                         "markLine": {"silent": True, "symbol": "none", "label": {"show": False}, "data": []}}],
         }).classes("chart")
-        with ui.element("div").classes("legend") as legend:
-            with ui.element("span"):
-                ui.element("span").classes("swatch")
-                ui.label("Plage conforme")
-            with ui.element("span"):
-                ui.element("span").classes("dash")
-                ui.label("Consigne")
     choices_set(param_buttons, "seg", PARAMS[st["param"]]["name"])
     choices_set(period_buttons, "seg", st["period"])
     ui.timer(CHART_SECONDS, chart_refresh)

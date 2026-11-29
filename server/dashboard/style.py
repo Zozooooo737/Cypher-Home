@@ -78,19 +78,15 @@ button{font-family:inherit;cursor:pointer}
 .close-btn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
 .header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid #21262d}
 .brand{display:flex;gap:10px;align-items:center;margin-right:auto;font-size:18px;font-weight:700}
-.header-pills{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
 .icon-btn{width:44px;height:44px;border-radius:10px;border:1px solid #30363d;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
 .main{width:100%;max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;box-sizing:border-box}
 .left{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
-.banner{flex:1 1 100%;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,107,107,.10);border:1px solid rgba(255,107,107,.4);color:#ff6b6b;font-size:22px}
-.banner-title{font-size:15px;font-weight:700;color:#e6edf3}
-.banner-sub{font-size:13px;color:#c9d1d9}
-.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.status{display:flex}
+.status .q-icon{font-size:16px}
+.lead{display:inline-flex;align-items:center;gap:6px}
+.part+.part::before{content:"·";margin-right:6px}
+.part:empty,.header.offline .alerts,.header.offline .online,.header:not(.offline) .offline-pill{display:none}
 .h2{font-size:16px;font-weight:600}
-.fresh{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#c9d1d9}
-.fresh .dot{background:#53c556}
-.fresh.stale{color:#8b949e;font-weight:600}
-.fresh.stale .dot,.fresh:not(.stale) .q-icon{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .tiles.stale{opacity:.5}
 .tile{background:#161b22;border:1px solid #262d36;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
@@ -150,7 +146,8 @@ button{font-family:inherit;cursor:pointer}
 .countdown{display:flex;align-items:center;gap:10px;margin-top:4px;color:#f0883e;font-size:18px;font-weight:700}
 .bar{width:180px;height:8px;border-radius:4px;background:#21262d;overflow:hidden}
 .bar-fill{display:block;height:100%;background:#f0883e}
-.surv-actions{display:flex;gap:14px;align-items:center;flex:none;margin-top:12px}
+.surv-actions{display:flex;gap:14px;align-items:center;align-self:stretch;flex:none}
+.surv-actions .btn{margin-top:32px}
 .thumb{position:relative;width:120px;height:90px;flex:none;border-radius:10px;border:0;padding:0;overflow:hidden;background:linear-gradient(135deg,#21262d,#2d333b);color:#8b949e;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
 .thumb .q-img{width:100%;height:100%}
 .thumb-zoom{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:6px;background:rgba(13,17,23,.75);color:#c9d1d9;display:flex;align-items:center;justify-content:center;font-size:13px}
@@ -207,13 +204,13 @@ button{font-family:inherit;cursor:pointer}
 .set-buttons{display:inline-flex;gap:10px;margin-left:auto}
 .set-buttons .btn{min-height:46px;padding:0 18px}
 .chart-card{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
-.chart-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.chart-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
 .segments{display:flex;flex-wrap:wrap;gap:8px}
 .segment{display:inline-flex;flex-wrap:wrap;background:#0d1117;border:1px solid #262d36;border-radius:10px;padding:3px}
 .seg{min-height:36px;border:0;border-radius:7px;padding:0 12px;font-size:13px;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .seg.on{background:#30363d;color:#e6edf3;font-weight:600}
 .chart{width:100%;height:260px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#8b949e}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 auto;font-size:13px;color:#8b949e}
 .legend>span{display:inline-flex;align-items:center;gap:8px}
 .swatch{width:18px;height:10px;background:rgba(83,197,86,.22);border-radius:2px}
 .dash{width:18px;border-top:1px dashed #53c556}
@@ -240,6 +237,12 @@ button{font-family:inherit;cursor:pointer}
 .all-list{overflow-y:auto}
 .day{padding:14px 0 4px;font-size:13px;font-weight:700;color:#c9d1d9}
 @media (max-width:931px){.aside,.journal{position:static}.journal .ev:nth-child(n+9){display:none}}
+@media (min-width:932px){
+.nicegui-content{min-height:100dvh}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:1fr;gap:24px}
+.surv{height:120px}
+.chart-card{flex:1}.chart{flex:1;height:auto;min-height:220px}
+.ev-list{overflow-y:auto}}
 @media (max-width:600px){
 .seg-params{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .seg-periods{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
@@ -253,12 +256,13 @@ button{font-family:inherit;cursor:pointer}
 .surv-main{gap:12px}.surv-icon{width:44px;height:44px;border-radius:12px;font-size:22px}
 .surv-title{font-size:14px}.surv-line{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .surv-state{font-size:22px}.surv-sub{font-size:13px}.bar{width:100px}
-.surv-actions{margin-top:0;height:66px}.surv-actions .btn{flex:1}.surv .thumb{width:88px;height:66px}
+.surv-actions{height:66px}.surv-actions .btn{flex:1;margin-top:0}.surv .thumb{width:88px;height:66px}
 .intrusion{padding:0!important}
 .intrusion>.alert-card{width:100vw;height:100dvh;max-height:100dvh!important;border-radius:0!important}
 .photo-card{padding:12px 16px 16px}
-.header{padding:12px 16px}.brand{font-size:17px}.ago{display:none}
-.logout{order:1}.header-pills{order:2;flex-basis:100%}
+.header{padding:12px 16px}.brand{font-size:17px}
+.alerts{order:1}.logout{order:2}.status{order:3;flex-basis:100%}
+.status .pill{flex:1;justify-content:space-between}.part+.part::before{content:none}
 .main{padding:16px;gap:16px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile-body{padding:12px 10px;gap:10px}
