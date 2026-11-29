@@ -44,9 +44,9 @@ button{font-family:inherit;cursor:pointer}
 @keyframes led{50%{opacity:.15}}
 .blink{animation:led 1s steps(1,end) infinite}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}}
-.header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 24px;border-bottom:1px solid #21262d}
-.brand{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:700}
-.header-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid #21262d}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto;font-size:18px;font-weight:700}
+.header-pills{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
 .icon-btn{width:44px;height:44px;border-radius:10px;border:1px solid #30363d;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
 .main{width:100%;max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;box-sizing:border-box}
 .left{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
@@ -86,7 +86,9 @@ button{font-family:inherit;cursor:pointer}
 .mq2{padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;border-radius:14px}
 .mq2-title{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
 .mq2-icon{width:30px;height:30px;border-radius:8px;background:rgba(139,148,158,.15);color:#c9d1d9;display:flex;align-items:center;justify-content:center;font-size:17px}
+.mq2-measure{flex:1 1 300px;display:flex;align-items:center;gap:18px}
 .mq2-gauge{flex:1 1 160px;position:relative;height:10px;border-radius:5px;background:#21262d}
+.mq2-raw{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#53c556}
 .mq2-bad .gauge-fill{background:#ff7b72}
 .gauge-mark{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:#ff7b72}
@@ -105,6 +107,7 @@ button{font-family:inherit;cursor:pointer}
 .btn-primary{height:50px;border-radius:12px;border:0;background:#1f6feb;color:#fff;font-size:16px;font-weight:700}
 @media (max-width:600px){
 .header{padding:12px 16px}.brand{font-size:17px}.ago{display:none}
+.logout{order:1}.header-pills{order:2;flex-basis:100%}
 .main{padding:16px;gap:16px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile-body{padding:12px 10px;gap:10px}
@@ -112,7 +115,7 @@ button{font-family:inherit;cursor:pointer}
 .tile-icon{width:26px;height:26px;border-radius:8px;font-size:15px}
 .tile-name{font-size:13px}.tile-value{font-size:30px}.tile-unit{font-size:13px}
 .band{min-height:34px;font-size:12px}.led{width:10px;height:10px}
-.mq2-title{flex-grow:1}.mq2-status{order:1}.mq2-gauge,.mq2-pill{order:2}}
+.mq2-title{flex-grow:1}.mq2-status{order:1}.mq2-measure{order:2;flex-basis:100%;gap:12px}}
 """
 
 

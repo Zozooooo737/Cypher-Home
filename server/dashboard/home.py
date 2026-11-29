@@ -38,7 +38,7 @@ def home_page(request, db):
         with ui.element("div").classes("brand"):
             logo(34)
             ui.label("Cypher Home")
-        with ui.element("div").classes("header-right"):
+        with ui.element("div").classes("header-pills"):
             with ui.element("span").classes("pill pill-bad") as alerts:
                 ui.icon("sym_o_warning")
                 alerts_text = ui.label()
@@ -46,8 +46,8 @@ def home_page(request, db):
                 ui.element("span").classes("dot")
                 online_text = ui.label()
                 online_ago = ui.label().classes("ago")
-            with ui.element("button").classes("icon-btn").props('aria-label="Se déconnecter"').on("click", logout):
-                ui.icon("sym_o_logout")
+        with ui.element("button").classes("icon-btn logout").props('aria-label="Se déconnecter"').on("click", logout):
+            ui.icon("sym_o_logout")
     with ui.element("main").classes("main"):
         with ui.element("div").classes("banner").props("role=status") as banner:
             ui.icon("sym_o_wifi_off")

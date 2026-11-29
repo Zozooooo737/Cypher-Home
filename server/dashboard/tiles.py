@@ -63,13 +63,15 @@ def mq2_create():
             with ui.element("span").classes("mq2-icon"):
                 ui.icon("sym_o_local_fire_department")
             ui.label("Fumée / gaz")
-        with ui.element("div").classes("mq2-gauge").props("role=img") as mq2["gauge"]:
-            mq2["fill"] = ui.element("span").classes("gauge-fill")
-            ui.element("span").classes("gauge-mark")
-        with ui.element("button").classes("setpoint mq2-pill"):
-            ui.element("span").classes("mark")
-            mq2["threshold"] = ui.label()
-            ui.icon("sym_o_edit").classes("edit")
+        with ui.element("div").classes("mq2-measure"):
+            with ui.element("div").classes("mq2-gauge").props("role=img") as mq2["gauge"]:
+                mq2["fill"] = ui.element("span").classes("gauge-fill")
+                ui.element("span").classes("gauge-mark")
+            mq2["raw"] = ui.label().classes("mq2-raw")
+            with ui.element("button").classes("setpoint"):
+                ui.element("span").classes("mark")
+                mq2["threshold"] = ui.label()
+                ui.icon("sym_o_edit").classes("edit")
         with ui.element("span").classes("pill mq2-status") as mq2["status"]:
             mq2["status_icon"] = ui.icon("sym_o_check")
             mq2["status_text"] = ui.label()
@@ -83,7 +85,8 @@ def mq2_update(mq2, measure, config, smoke_alert):
     state = "bad" if smoke_alert else "muted" if raw is None else "ok"
     mq2["box"].classes(replace=f"card mq2 mq2-{state}")
     mq2["fill"].style(f"width:{0 if raw is None else min(100, 50 * raw / alert)}%")
-    mq2["gauge"].props(f'aria-label="Valeur du MQ-2 : {"—" if raw is None else fmt(raw, 0)}, seuil d\'alerte : {fmt(alert, 0)}"')
+    mq2["raw"].set_text("—" if raw is None else fmt(raw, 0))
+    mq2["gauge"].props(f'aria-label="Valeur du MQ-2 : {mq2["raw"].text}, seuil d\'alerte : {fmt(alert, 0)}"')
     mq2["threshold"].set_text(fmt(alert, 0))
     icon, text = MQ2_STATES[state]
     mq2["status"].classes(replace=f"pill mq2-status pill-{state}")
