@@ -29,6 +29,7 @@ static bool s_arming_photo_due = false;
 static bool s_detection_photo_pending = false;
 static bool s_detection_photo_due = false;
 static uint32_t s_photo_length = 0;
+static unsigned long s_detected_ms = 0;
 
 static bool surveillance_parse(Stream &payload, bool &enabled, Phase &phase) {
     JsonDocument doc;
@@ -127,6 +128,10 @@ Phase surveillance_phase() {
     return s_phase;
 }
 
+unsigned long surveillance_detected_ms() {
+    return s_detected_ms;
+}
+
 void surveillance_loop() {
     bool blink_on = (millis() / SURVEILLANCE_BLINK_HALF_PERIOD_MS) % 2 == 0;
     bool led_on = s_enabled && (s_phase != PHASE_DELAY || blink_on);
@@ -169,6 +174,7 @@ void surveillance_loop() {
         s_armed = true;
     }
     if (presence_loop() && surveillance_publish_presence()) {
+        s_detected_ms = millis();
         s_waiting = true;
         s_armed = false;
         s_detection_photo_pending = surveillance_photo_take("detection");

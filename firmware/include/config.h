@@ -101,10 +101,13 @@ constexpr unsigned long UI_BOOT_LOGO_MS = 1000;
 // Interface : heure affichée = UTC + 1 h fixe (pas d'heure d'été).
 constexpr long UI_UTC_OFFSET_S = 3600;
 
-// Interface : appui long du centre (un appui plus court est un appui court) ; délai sans appui au-delà duquel un écran PIN
-// laisse reprendre la reconnexion MQTT.
+// Interface : appui long du centre (un appui plus court est un appui court), barre de maintien affichée seulement après
+// UI_HOLD_SHOW_MS ; délai sans appui au-delà duquel la désactivation (E12) est abandonnée et un écran PIN laisse reprendre
+// la reconnexion MQTT ; attente de l'état après l'envoi de arm (E7).
 constexpr unsigned long UI_LONG_PRESS_MS = 2000;
+constexpr unsigned long UI_HOLD_SHOW_MS = 300;
 constexpr unsigned long UI_EDIT_TIMEOUT_MS = 15000;
+constexpr unsigned long UI_ARM_WAIT_MS = 5000;
 
 // Interface (PIN) : affichage de « Code refusé », attente d'une réponse au PIN envoyé, et durée du délai affichée par le
 // compte à rebours (celle du serveur : DELAY_SECONDS de server/surveillance.py).

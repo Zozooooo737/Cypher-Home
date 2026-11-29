@@ -16,5 +16,8 @@ bool surveillance_enabled();
 // Phase du dernier état reçu
 Phase surveillance_phase();
 
+// millis() de la dernière publication réussie de presence_detected (0 si aucune) : début de la minuterie du délai sur le serveur
+unsigned long surveillance_detected_ms();
+
 // LED orange fixe en surveillance, clignotante à 1 Hz avec un bip par seconde en phase delay ; son continu en phase intrusion, remplacé à la sortie par le son de désactivation s'il est en cours ; en surveillance et phase idle : détection, presence_detected publié à la 1re détection, puis plus de capture jusqu'à un état reçu en phase idle (publication en échec : captures continuées) ; au passage d'inactive à active (pas au 1er état reçu après le démarrage) : photo d'activation (kind=arming) avant la détection, prise à la fin du son d'activation ; photo de détection (kind=detection) prise après la publication de presence_detected, envoyée seulement si le 1er état suivant hors phase delay est en phase intrusion
 void surveillance_loop();

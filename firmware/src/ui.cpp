@@ -15,22 +15,28 @@
 #include "components/wifi.h"
 
 constexpr char INPUT_TOPIC[] = "cypherhome/input";
+constexpr char ARM_PAYLOAD[] = "{\"action\":\"arm\"}";
 constexpr unsigned long UI_STATUS_READ_MS = 1000;
 constexpr int UI_PIN_REPLY_MAX_BYTES = 64;
 constexpr uint8_t UI_PIN_LENGTH = 4;
 constexpr char PIN_DIGITS[BUTTON_COUNT] = {0, '2', '4', '1', '3'};
+constexpr uint8_t UI_LONG_PRESS = bit(BUTTON_COUNT);
 
-enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_DELAY, SCREEN_INTRUSION };
+enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_DISARM, SCREEN_DELAY, SCREEN_INTRUSION };
 enum PinStep : uint8_t { PIN_ENTRY, PIN_SENT, PIN_REJECTED };
 
 static Screen s_screen = SCREEN_NONE;
 static unsigned long s_shown_ms = 0;
+static unsigned long s_delay_ms = 0;
 static unsigned long s_status_ms = 0;
 static bool s_online = false;
 static int16_t s_minute = -1;
 static bool s_was_pressed[BUTTON_COUNT];
 static unsigned long s_center_ms = 0;
+static bool s_long_fired = false;
 static unsigned long s_key_ms = 0;
+static bool s_arming = false;
+static unsigned long s_arming_ms = 0;
 static char s_pin[UI_PIN_LENGTH + 1];
 static uint8_t s_pin_count = 0;
 static PinStep s_pin_step = PIN_ENTRY;
@@ -62,21 +68,29 @@ static uint8_t ui_buttons() {
             s_key_ms = millis();
             if (i == BUTTON_CENTER) {
                 s_center_ms = millis();
+                s_long_fired = false;
             } else {
                 events |= bit(i);
             }
-        } else if (i == BUTTON_CENTER && millis() - s_center_ms < UI_LONG_PRESS_MS) {
+        } else if (i == BUTTON_CENTER && !s_long_fired) {
             events |= bit(i);
         }
+    }
+    if (s_was_pressed[BUTTON_CENTER] && !s_long_fired && millis() - s_center_ms >= UI_LONG_PRESS_MS) {
+        s_long_fired = true;
+        events |= UI_LONG_PRESS;
     }
     return events;
 }
 
 static Screen ui_wanted_screen() {
-    if (!surveillance_alarm_active()) {
-        return SCREEN_IDLE;
+    if (surveillance_alarm_active()) {
+        return surveillance_phase() == PHASE_DELAY ? SCREEN_DELAY : SCREEN_INTRUSION;
     }
-    return surveillance_phase() == PHASE_DELAY ? SCREEN_DELAY : SCREEN_INTRUSION;
+    if (s_screen == SCREEN_DISARM && surveillance_enabled()) {
+        return SCREEN_DISARM;
+    }
+    return SCREEN_IDLE;
 }
 
 static void ui_show(Screen screen) {
@@ -85,14 +99,18 @@ static void ui_show(Screen screen) {
     s_pin_count = 0;
     s_pin_step = PIN_ENTRY;
     s_pin_rejected = false;
+    unsigned long detected_ms = surveillance_detected_ms();
+    s_delay_ms = millis() - detected_ms < UI_DELAY_S * 1000UL ? detected_ms : millis();
     if (screen == SCREEN_IDLE) {
         screen_idle();
+    } else if (screen == SCREEN_DISARM) {
+        screen_disarm();
     } else {
         screen_pin(screen == SCREEN_INTRUSION);
     }
 }
 
-static void ui_idle_loop() {
+static void ui_idle_loop(uint8_t events) {
     screen_header(s_online, surveillance_enabled(), s_minute);
 
     const float *values = measure_values();
@@ -104,12 +122,33 @@ static void ui_idle_loop() {
         screen_tile(i, text, conformity_state(i));
     }
 
+    if (s_arming && !surveillance_enabled() && s_online && millis() - s_arming_ms < UI_ARM_WAIT_MS) {
+        screen_footer("Activation...", COL_SURV);
+        return;
+    }
+    s_arming = false;
+    if ((events & UI_LONG_PRESS) && s_online) {
+        if (surveillance_enabled()) {
+            ui_show(SCREEN_DISARM);
+            return;
+        }
+        mqtt_publish(INPUT_TOPIC, ARM_PAYLOAD);
+        s_arming = true;
+        s_arming_ms = millis();
+        return;
+    }
+    unsigned long held_ms = millis() - s_center_ms;
+    if (s_online && s_was_pressed[BUTTON_CENTER] && !s_long_fired && held_ms >= UI_HOLD_SHOW_MS) {
+        screen_hold(160 * held_ms / UI_LONG_PRESS_MS, surveillance_enabled());
+        return;
+    }
+
     char footer[28] = "Fum\x82" "e : normal";
     if (!mq2_ready()) {
         snprintf(footer, sizeof(footer), "Fum\x82" "e : pr\x82" "chauffage %lu min",
                  (MQ2_PREHEAT_S * 1000UL - millis() + 59999) / 60000);
     }
-    screen_footer(footer);
+    screen_footer(footer, COL_MUTED);
 }
 
 static void ui_pin_clear() {
@@ -130,8 +169,15 @@ static void ui_pin_send() {
 }
 
 static void ui_pin_loop(uint8_t events) {
+    if (s_screen == SCREEN_DISARM) {
+        if (millis() - s_key_ms >= UI_EDIT_TIMEOUT_MS && millis() - s_shown_ms >= UI_EDIT_TIMEOUT_MS) {
+            ui_show(SCREEN_IDLE);
+            return;
+        }
+        screen_header(s_online, surveillance_enabled(), s_minute);
+    }
     if (s_screen == SCREEN_DELAY) {
-        long left = UI_DELAY_S - static_cast<long>((millis() - s_shown_ms) / 1000);
+        long left = UI_DELAY_S - static_cast<long>((millis() - s_delay_ms) / 1000);
         screen_countdown(max(0L, left));
     }
     if (s_lock_s > 0) {
@@ -166,6 +212,8 @@ static void ui_pin_loop(uint8_t events) {
     }
     if ((events & bit(BUTTON_CENTER)) && s_pin_count == UI_PIN_LENGTH) {
         ui_pin_send();
+    } else if ((events & bit(BUTTON_CENTER)) && s_pin_count == 0 && s_screen == SCREEN_DISARM) {
+        ui_show(SCREEN_IDLE);
     }
 }
 
@@ -177,7 +225,7 @@ void ui_loop() {
         ui_show(wanted);
     }
     if (s_screen == SCREEN_IDLE) {
-        ui_idle_loop();
+        ui_idle_loop(events);
     } else {
         ui_pin_loop(events);
     }
@@ -199,5 +247,5 @@ void ui_pin_receive(Stream &payload, int size) {
 }
 
 bool ui_pin_typing() {
-    return (s_screen == SCREEN_DELAY || s_screen == SCREEN_INTRUSION) && millis() - s_key_ms < UI_EDIT_TIMEOUT_MS;
+    return s_screen != SCREEN_NONE && s_screen != SCREEN_IDLE && millis() - s_key_ms < UI_EDIT_TIMEOUT_MS;
 }

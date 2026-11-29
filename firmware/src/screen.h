@@ -8,7 +8,7 @@ void screen_boot_logo();
 // E2 : barre de progression à done / total sous le titre, puis nom du test en cours suivi de « ... » (aucun nom si label vaut nullptr)
 void screen_boot_progress(uint8_t done, uint8_t total, const char *label);
 
-// Repos (E3) : efface l'écran, dessine le fond de l'en-tête et du pied, puis oublie ce qui était affiché (tout sera redessiné)
+// Repos (E3) : efface l'écran, dessine le fond de l'en-tête, puis oublie ce qui était affiché (tout sera redessiné)
 void screen_idle();
 
 // En-tête : statut en ligne ou hors ligne, badge « ARMÉE », heure HH:MM (minute du jour, -1 = « --:-- ») ; seule la partie changée est redessinée
@@ -17,11 +17,17 @@ void screen_header(bool online, bool armed, int16_t minute);
 // Tuile du paramètre param : valeur (texte) et unité, état ; tuile entière redessinée si l'état change, zone de la valeur seule si la valeur change
 void screen_tile(uint8_t param, const char *value, State state);
 
-// Texte du pied, redessiné seulement s'il change
-void screen_footer(const char *text);
+// Pied avec un texte de la couleur color, redessiné seulement si le texte change
+void screen_footer(const char *text, uint16_t color);
+
+// Barre de maintien du centre (E6) dans le pied, de width pixels sur 160, par pas de 8 : « Maintenir pour armer » ou « pour désarmer » si disarm
+void screen_hold(int16_t width, bool disarm);
 
 // Écran PIN (E10 délai ou E11 intrusion) : efface l'écran, puis bandeau, « Code PIN », 4 cases vides et aide des touches
 void screen_pin(bool intrusion);
+
+// Désactivation (E12) : efface l'écran, puis fond de l'en-tête, « Désactiver », « Code PIN », 4 cases vides et aide
+void screen_disarm();
 
 // Saisie du PIN : efface les cadres E13 et E14, puis « Code PIN » et 4 cases vides
 void screen_pin_entry();

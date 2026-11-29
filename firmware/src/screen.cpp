@@ -28,6 +28,8 @@ constexpr Tile TILES[CONFIG_PARAM_COUNT] = {
 constexpr StateStyle STATE_STYLES[] = {
     {"Sans cons.", COL_OFF}, {"OK", COL_OK}, {"Hors tol.", COL_OUT}, {"Critique", COL_CRIT}};
 
+constexpr int16_t HOLD_STEP_PX = 8;
+
 static Adafruit_GFX &s_gfx = display_gfx();
 static int8_t s_online;
 static int8_t s_armed;
@@ -35,6 +37,7 @@ static int16_t s_minute;
 static uint8_t s_tile_states[CONFIG_PARAM_COUNT];
 static char s_tile_values[CONFIG_PARAM_COUNT][8];
 static char s_footer[28];
+static int16_t s_hold_width = -1;
 static int16_t s_countdown;
 static int16_t s_lock_seconds;
 
@@ -54,6 +57,14 @@ static void screen_thick_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1) {
     for (int16_t i = 0; i <= steps; i++) {
         s_gfx.fillCircle(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps, 2, COL_LOGO);
     }
+}
+
+static void screen_header_frame() {
+    s_gfx.fillRect(0, 0, 160, 13, COL_CARD);
+    s_gfx.fillRect(0, 13, 160, 1, COL_BORDER);
+    s_online = -1;
+    s_armed = -1;
+    s_minute = -2;
 }
 
 void screen_boot_logo() {
@@ -83,13 +94,7 @@ void screen_boot_progress(uint8_t done, uint8_t total, const char *label) {
 
 void screen_idle() {
     s_gfx.fillScreen(COL_BG);
-    s_gfx.fillRect(0, 0, 160, 13, COL_CARD);
-    s_gfx.fillRect(0, 13, 160, 1, COL_BORDER);
-    s_gfx.fillRect(0, 113, 160, 15, COL_CARD);
-    s_gfx.fillRect(0, 113, 160, 1, COL_BORDER);
-    s_online = -1;
-    s_armed = -1;
-    s_minute = -2;
+    screen_header_frame();
     memset(s_tile_states, 0xFF, sizeof(s_tile_states));
     s_footer[0] = '\0';
 }
@@ -146,13 +151,30 @@ void screen_tile(uint8_t param, const char *value, State state) {
     snprintf(s_tile_values[param], sizeof(s_tile_values[param]), "%s", value);
 }
 
-void screen_footer(const char *text) {
+void screen_footer(const char *text, uint16_t color) {
     if (strcmp(text, s_footer) == 0) {
         return;
     }
     snprintf(s_footer, sizeof(s_footer), "%s", text);
+    s_gfx.fillRect(0, 113, 160, 1, COL_BORDER);
     s_gfx.fillRect(0, 114, 160, 14, COL_CARD);
-    screen_text(4, 117, 1, COL_MUTED, text);
+    screen_text(4, 117, 1, color, text);
+    s_hold_width = -1;
+}
+
+void screen_hold(int16_t width, bool disarm) {
+    width = width / HOLD_STEP_PX * HOLD_STEP_PX;
+    if (width == s_hold_width) {
+        return;
+    }
+    if (s_hold_width < 0) {
+        s_gfx.fillRect(0, 113, 160, 15, COL_CARD);
+        s_hold_width = 0;
+    }
+    s_gfx.fillRect(s_hold_width, 113, width - s_hold_width, 15, COL_SURV);
+    s_hold_width = width;
+    s_footer[0] = '\0';
+    screen_text(4, 117, 1, width > 88 ? COL_BG : COL_TEXT, disarm ? "Maintenir pour d\x82sarmer" : "Maintenir pour armer");
 }
 
 void screen_pin(bool intrusion) {
@@ -167,6 +189,14 @@ void screen_pin(bool intrusion) {
     screen_pin_entry();
     screen_text_center(104, 1, COL_MUTED, "\x18" "1 \x1A" "2 \x19" "3 \x1B" "4  \x07 OK");
     s_countdown = -1;
+}
+
+void screen_disarm() {
+    s_gfx.fillScreen(COL_BG);
+    screen_header_frame();
+    screen_text_center(26, 2, COL_SURV, "D\x82sactiver");
+    screen_pin_entry();
+    screen_text_center(104, 1, COL_MUTED, "\x07 vide : retour");
 }
 
 void screen_pin_entry() {
