@@ -12,5 +12,8 @@ void mqtt_loop();
 // Publie un message en QoS 0 si la connexion est ouverte, sans tenter de reconnexion ; false sinon
 bool mqtt_publish(const char *topic, const char *payload);
 
+// true si la connexion au broker est ouverte (une commande au module Wi-Fi)
+bool mqtt_connected();
+
 // Test : publie sur cypherhome/test et affiche broker, durée de connexion, sujet et message, ou « [mqtt] KO » suivi du code d'erreur
 bool mqtt_test();

@@ -120,6 +120,10 @@ bool surveillance_alarm_active() {
     return s_enabled && s_phase != PHASE_IDLE;
 }
 
+bool surveillance_enabled() {
+    return s_enabled;
+}
+
 void surveillance_loop() {
     bool blink_on = (millis() / SURVEILLANCE_BLINK_HALF_PERIOD_MS) % 2 == 0;
     bool led_on = s_enabled && (s_phase != PHASE_DELAY || blink_on);

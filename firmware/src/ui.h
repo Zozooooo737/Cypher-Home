@@ -1,4 +1,4 @@
 #pragma once
 
-// Affiche l'écran de repos (E3) au premier appel ; à appeler dans loop()
+// Écran de repos (E3, hors ligne E9) : en-tête (connexion et heure lues chaque seconde, badge de surveillance), tuiles (dernière mesure, état confirmé) et pied (fumée), redessinés seulement quand ils changent ; à appeler dans loop()
 void ui_loop();

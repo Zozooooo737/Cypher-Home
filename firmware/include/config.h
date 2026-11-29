@@ -82,15 +82,23 @@ constexpr uint16_t COL_CARD = 0x10C4;
 constexpr uint16_t COL_BORDER = 0x2166;
 constexpr uint16_t COL_TEXT = 0xE77E;
 constexpr uint16_t COL_MUTED = 0x8CB3;
+constexpr uint16_t COL_OFF = 0x6BB0;
 constexpr uint16_t COL_BLUE = 0x1B7D;
 constexpr uint16_t COL_LOGO = 0x3C5F;
 constexpr uint16_t COL_TEMP = 0xFBCE;
 constexpr uint16_t COL_HUM = 0x5D3F;
 constexpr uint16_t COL_AIR = 0xE588;
 constexpr uint16_t COL_PRES = 0xBC7F;
+constexpr uint16_t COL_SURV = 0xF447;
+constexpr uint16_t COL_OK = 0x562A;
+constexpr uint16_t COL_OUT = 0xFD82;
+constexpr uint16_t COL_CRIT = 0xFB4D;
 
 // Interface : durée du logo seul (E1) avant la barre du self-test (E2).
 constexpr unsigned long UI_BOOT_LOGO_MS = 1000;
+
+// Interface : heure affichée = UTC + 1 h fixe (pas d'heure d'été).
+constexpr long UI_UTC_OFFSET_S = 3600;
 
 
 // Boutons : durée pendant laquelle une lecture doit rester stable pour être prise en compte (anti-rebond).

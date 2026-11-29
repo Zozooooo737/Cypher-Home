@@ -82,6 +82,10 @@ bool mqtt_publish(const char *topic, const char *payload) {
     return s_mqtt_client.connected() && mqtt_send(topic, payload, false, 0);
 }
 
+bool mqtt_connected() {
+    return s_mqtt_client.connected();
+}
+
 bool mqtt_test() {
     char payload[40];
     snprintf(payload, sizeof(payload), "bonjour de la carte, %lu s", millis() / 1000);

@@ -39,9 +39,14 @@ bool wifi_ensure_connected() {
     return wifi_connected() || wifi_setup(WIFI_CONNECT_ATTEMPTS);
 }
 
+bool wifi_utc(time_t &now) {
+    now = WiFi.getTime();
+    return now != 0;
+}
+
 bool wifi_utc_iso(char *buf, size_t len) {
-    time_t now = WiFi.getTime();
-    if (now == 0) {
+    time_t now;
+    if (!wifi_utc(now)) {
         return false;
     }
     struct tm utc;

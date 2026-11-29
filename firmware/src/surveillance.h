@@ -7,5 +7,8 @@ void surveillance_receive(Stream &payload, int size);
 // true en surveillance et phase delay ou intrusion : le buzzer sert alors aux bips du délai et à l'alarme
 bool surveillance_alarm_active();
 
+// true si le dernier état reçu a la surveillance active
+bool surveillance_enabled();
+
 // LED orange fixe en surveillance, clignotante à 1 Hz avec un bip par seconde en phase delay ; son continu en phase intrusion, remplacé à la sortie par le son de désactivation s'il est en cours ; en surveillance et phase idle : détection, presence_detected publié à la 1re détection, puis plus de capture jusqu'à un état reçu en phase idle (publication en échec : captures continuées) ; au passage d'inactive à active (pas au 1er état reçu après le démarrage) : photo d'activation (kind=arming) avant la détection, prise à la fin du son d'activation ; photo de détection (kind=detection) prise après la publication de presence_detected, envoyée seulement si le 1er état suivant hors phase delay est en phase intrusion
 void surveillance_loop();

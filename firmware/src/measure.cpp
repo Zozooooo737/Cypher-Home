@@ -15,6 +15,8 @@ constexpr char MEASURES_TOPIC[] = "cypherhome/measures";
 
 static unsigned long s_last_ms = 0;
 static bool s_time_synced = false;
+static float s_values[CONFIG_PARAM_COUNT];
+static bool s_has_values = false;
 
 void measure_loop() {
     if (millis() - s_last_ms < MEASURE_PERIOD_MS) {
@@ -31,6 +33,8 @@ void measure_loop() {
     float gas_ohm = data.gas_kohm * 1000.0f;
     long air_quality_pct = min(100L, lroundf(100.0f * gas_ohm / GAS_REF_OHM));
     float values[CONFIG_PARAM_COUNT] = {data.temperature_c, data.humidity_pct, data.pressure_hpa, (float)air_quality_pct};
+    memcpy(s_values, values, sizeof(s_values));
+    s_has_values = true;
     char utc[21];
     bool synced = wifi_utc_iso(utc, sizeof(utc));
     conformity_update(values, synced ? utc : nullptr);
@@ -56,4 +60,8 @@ void measure_loop() {
     char payload[320];
     serializeJson(doc, payload);
     mqtt_publish(MEASURES_TOPIC, payload);
+}
+
+const float *measure_values() {
+    return s_has_values ? s_values : nullptr;
 }

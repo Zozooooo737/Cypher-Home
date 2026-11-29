@@ -16,7 +16,6 @@ constexpr unsigned long CONFORMITY_BLINK_HALF_PERIOD_MS = 500;
 constexpr const char *PARAM_NAMES[CONFIG_PARAM_COUNT] = {"temperature", "humidity", "pressure", "gas"};
 constexpr int8_t PARAM_LEDS[CONFIG_PARAM_COUNT] = {LEDS_RED_BIT, LEDS_BLUE_BIT, -1, LEDS_YELLOW_BIT};
 
-enum State : uint8_t { STATE_NONE, STATE_OK, STATE_OUT, STATE_CRITICAL };
 constexpr const char *STATE_NAMES[] = {"", "ok", "out", "critical"};
 
 enum Change : uint8_t { CHANGE_BACK_OK, CHANGE_LESS_CRITICAL, CHANGE_OUT, CHANGE_CRITICAL };
@@ -122,4 +121,8 @@ void conformity_leds_loop() {
             s_led_on[i] = on;
         }
     }
+}
+
+State conformity_state(int param) {
+    return s_states[param].confirmed;
 }
