@@ -209,12 +209,12 @@ button{font-family:inherit;cursor:pointer}
 .set-buttons .btn{min-height:46px;padding:0 18px}
 .chart-card{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
 .chart-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
-.segments{display:flex;flex-wrap:wrap;gap:8px}
+.segments{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .segment{display:inline-flex;flex-wrap:wrap;background:#0d1117;border:1px solid #262d36;border-radius:10px;padding:3px}
 .seg{min-height:36px;border:0;border-radius:7px;padding:0 12px;font-size:13px;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .seg.on{background:#30363d;color:#e6edf3;font-weight:600}
 .chart{width:100%;height:260px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 auto;font-size:13px;color:#8b949e}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-left:auto;font-size:13px;color:#8b949e}
 .legend>span{display:inline-flex;align-items:center;gap:8px}
 .swatch{width:18px;height:10px;background:rgba(83,197,86,.22);border-radius:2px}
 .dash{width:18px;border-top:1px dashed #53c556}
