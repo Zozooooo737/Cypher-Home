@@ -30,6 +30,7 @@ function tile(x,a,b,col,lab,val,unit,st,sel){R(x,a,b,78,46,sel?C.sel:C.panel);B(
 function grid(x,o){o=o||{};tile(x,1,16,C.T,'Temp.','21.4','°C',o.crit?'CRIT':'OK',o.sel==0);tile(x,81,16,C.H,'Humidité','48','%','HORS',o.sel==1);tile(x,1,64,C.A,'Air','87','%','OK',o.sel==2);tile(x,81,64,C.P,'Pression','1013','hPa','',o.sel==3)}
 function foot(x,t,c){R(x,0,113,160,15,C.panel);R(x,0,113,160,1,C.bd);T(x,4,117,1,t,c||C.dim)}
 function foot2(x,l,r){R(x,0,113,160,15,C.panel);R(x,0,113,160,1,C.bd);T(x,4,117,1,l,C.dim);T(x,156-W(r,1),117,1,r,C.txt)}
+function eco(x){x.fillStyle=C.ok;x.beginPath();x.arc(152.5*S,121.5*S,3.5*S,0,7);x.fill();x.beginPath();x.moveTo(152*S,118*S);x.lineTo(158*S,116*S);x.lineTo(156*S,122*S);x.fill();x.strokeStyle=C.panel;x.lineWidth=S;x.beginPath();x.moveTo(149*S,125*S);x.lineTo(157*S,117*S);x.stroke()}
 function hold(x,f,t){R(x,0,113,160,15,C.panel);R(x,0,113,160*f,15,C.O);T(x,4,117,1,t,f>.55?C.bg:C.txt)}
 function delayTop(x,s){R(x,0,0,160,16,C.O);TC(x,4,1,'PRÉSENCE DÉTECTÉE',C.bg);const v=String(s);const x0=80-(W(v,4)+8)/2;T(x,x0,26,4,v,C.O);T(x,x0+W(v,4)+2,43,1,'s',C.O)}
 function intrTop(x){R(x,0,0,160,16,C.critF);TC(x,4,1,'INTRUSION',C.txt);TC(x,28,3,'ALARME',C.crit)}
@@ -47,6 +48,8 @@ scr('E6b · Maintien du centre, armée',x=>{head(x,{on:1,arm:1});grid(x);hold(x,
 scr('E7 · Activation en attente',x=>{head(x,{on:1});grid(x);foot(x,'Activation...',C.O)});
 scr('E8 · Armée, température critique',x=>{head(x,{on:1,arm:1});grid(x,{crit:1});foot(x,'Fumée : normal')});
 scr('E9 · Hors ligne',x=>{head(x,{on:0});grid(x);foot(x,'Fumée : normal')});
+scr('E3 · Repos, mode respect de l’environnement (feuille)',x=>{head(x,{on:1});grid(x);foot(x,'Fumée : préchauf. 5 min');eco(x)});
+scr('Veille « off » : écran noir, BLK à 0',x=>{R(x,0,0,160,128,'#000')});
 scr('E10 · Délai (PIN)',x=>{delayTop(x,7);pin(x,2);TC(x,104,1,keys,C.dim)});
 scr('E11 · Intrusion (PIN)',x=>{intrTop(x);pin(x,0);TC(x,104,1,keys,C.dim)});
 scr('E12 · Désactivation (PIN)',x=>{head(x,{on:1,arm:1});TC(x,26,2,'Désactiver',C.O);pin(x,3);TC(x,104,1,'• vide : retour',C.dim)});

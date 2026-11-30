@@ -1,7 +1,7 @@
 # Interface physique : écran ST7735S, 5 boutons, buzzer
 
 > Référence de l'interface du prototype, validée par l'étudiant le 2026-11-29. Maquette : `docs/interface/maquette_ecran.html` (ouvrir dans un navigateur, sources dans le fichier).
-> Étapes : P6.5 (écran et navigation), P6.3b (PIN aux boutons), P6.6 (consignes aux boutons), P6.2 (écran fumée, seulement si P6.2 est faite).
+> Étapes : P6.5 (écran et navigation), P6.3b (PIN aux boutons), P6.6 (consignes aux boutons ; veille et mode « respect de l'environnement », BONUS), P6.2 (écran fumée, seulement si P6.2 est faite).
 > Les LED (P6.1, P6.3) et les sons (P6.9) ne changent pas. Aucun son nouveau.
 
 ## 1. Principes
@@ -55,6 +55,8 @@
 | `UI_PIN_REPLY_MS` | 3000 | attente d'une réponse au PIN |
 | `UI_UTC_OFFSET_S` | 3600 | heure affichée = UTC + 1 h fixe (pas d'heure d'été) |
 | `UI_STEP_TEMP` / `_HUM` / `_GAS` / `_PRES` | 0.5 / 1 / 5 / 1 | pas du réglage de consigne |
+| `UI_ECO_SLEEP_S` | 5 | délai de veille du mode « respect de l'environnement » (écran éteint) |
+| `DISPLAY_BRIGHTNESS_ON` / `_DIM` | 255 / 16 | rétroéclairage (PWM sur BLK, D6) normal et en veille « dim » |
 
 ## 4. Éléments communs
 
@@ -90,10 +92,18 @@ Positions (coin haut gauche), taille 78 × 46 : température (1, 16), humidité 
 | Élément | Position | Contenu |
 |---|---|---|
 | Fond | `fillRect(0, 113, 160, 15, COL_CARD)` + ligne `fillRect(0, 113, 160, 1, COL_BORDER)` | |
-| Texte | taille 1 en (4, 117) | « Fumée : normal » `COL_MUTED` ; « Fumée : préchauffage N min » `COL_MUTED` (minutes restantes arrondies au-dessus) ; « Fumée : alerte » `COL_CRIT` (seulement avec P6.2) ; « Activation... » `COL_SURV` (E7) |
+| Texte | taille 1 en (4, 117) | « Fumée : normal » `COL_MUTED` ; « Fumée : préchauf. N min » `COL_MUTED` (minutes restantes arrondies au-dessus ; abrégé pour laisser la place à la feuille) ; « Fumée : alerte » `COL_CRIT` (seulement avec P6.2) ; « Activation... » `COL_SURV` (E7) |
 | Barre de maintien (E6) | `fillRect(0, 113, 160 × f, 15, COL_SURV)`, f = durée d'appui / 2000 | « Maintenir pour armer » ou « Maintenir pour désarmer » en (4, 117), `COL_BG` si f > 0,55, sinon `COL_TEXT` |
+| Feuille (mode « respect de l'environnement ») | zone `fillRect(148, 115, 11, 11, COL_CARD)` ; `fillCircle(152, 121, 3, COL_OK)` + `fillTriangle(152, 118, 157, 116, 155, 121, COL_OK)`, nervure `drawLine(149, 124, 156, 117, COL_CARD)` | seulement si `eco_mode` est actif ; redessinée avec le pied ; masquée par la barre de maintien (E6) |
 
 Hors ligne, le pied garde la ligne fumée (pas de « Serveur injoignable » : l'en-tête suffit).
+
+### Veille (P6.6, BONUS)
+- Délai et mode d'après la config : `eco_mode` actif = `UI_ECO_SLEEP_S` et écran éteint ; sinon `screen_sleep_s` (0 = jamais) et `screen_sleep_mode`. Sans config connue : jamais de veille.
+- Seulement depuis le repos (E3, E4), après le délai sans appui ni changement d'écran, aucun bouton tenu, pas d'activation en attente (E7). Les écrans E5 et E12 reviennent d'abord au repos (`UI_EDIT_TIMEOUT_MS`) ; l'écran fumée (E15, P6.2) n'est pas le repos.
+- « off » : écran noir et BLK à 0, aucun dessin. « dim » : BLK à `DISPLAY_BRIGHTNESS_DIM`, affichage mis à jour normalement.
+- Réveil : premier appui (réveil seul : touche ignorée, ni appui court ni appui long) ; état confirmé d'un paramètre qui passe hors tolérance ou critique ; phase `delay` ou `intrusion` (E10, E11) ; délai mis à 0. Le délai repart au réveil et à chaque alerte.
+- LED, sons, captures de présence et MQTT inchangés pendant la veille.
 
 ## 5. Écrans
 
