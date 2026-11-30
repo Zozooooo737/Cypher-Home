@@ -213,6 +213,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 - [x] **P6.5 Écran et menus** (IMPORTANT). Validation : navigation fonctionnelle. Dépend de : P6.1.
   - Note : interface conforme à `docs/interface/ecran.md` (validée le 2026-11-29), menus remplacés par la sélection des tuiles et l'appui long du centre. Lots de P6.5 : 1 démarrage, 2 repos, 4 appui long (lot 3 = P6.3b, lot 5 = P6.6, lot 6 = écran fumée avec P6.2). Critère atteint le 2026-11-30 : lots 1 (logo, barre du self-test), 2 (repos : en-tête, tuiles, pied, hors ligne) et 4 (appui long du centre : armement, attente de l'état, désactivation par PIN) validés sur la carte ; lot 3 fait en P6.3b. Détails dans DECISIONS.md, bloc « Firmware (P6.5) ».
 - [ ] **P6.6 Réglages reçus du serveur (consignes : IMPORTANT ; veille écran et mode « respect de l'environnement » : BONUS)**. Validation : réglage appliqué sur la carte. Dépend de : P6.5, P5.2.
+  - Note : partie BONUS (F16, F17) validée sur la carte le 2026-11-30 : réglages depuis le dashboard (fenêtre « Écran »), veille off ou dim, réveil, mode environnement (5 s, éteint) et feuille verte. Reste la partie IMPORTANTE : consignes aux boutons (lot 5), non validée sur la carte. Détails dans DECISIONS.md, blocs « Firmware (P6.6) » et « Dashboard (P7) ».
 - [ ] **P6.7 Estimation du nombre de personnes** (BONUS). Validation : estimation publiée à partir des images. Dépend de : P6.4.
 
 ---
