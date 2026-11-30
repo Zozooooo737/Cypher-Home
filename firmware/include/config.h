@@ -46,6 +46,10 @@ constexpr uint16_t SOUND_SMOKE[][2] = {{2349, 150}, {1760, 150}, {2349, 150}, {1
 // BME680 : adresse I2C (SDO relié à GND)
 constexpr uint8_t BME680_I2C_ADDRESS = 0x76;
 
+// TEMPORAIRE : correction de la température (MQ-2 trop proche du BME680 sur le montage actuel, +5 C constatés le
+// 2026-11-30). À remettre à 0 (ou à remesurer) au montage dans le boîtier (P9.3).
+constexpr float BME680_TEMPERATURE_OFFSET_C = -5.0f;
+
 // Qualité de l'air (P6.8) : résistance du gaz en air propre, qui vaut 100 % ; indice = 100 × gas_ohm / GAS_REF_OHM,
 // plafonné à 100. Médiane d'une minute de gas_ohm mesurée le 2026-11-29 (procédure de P6.8).
 constexpr float GAS_REF_OHM = 462823.0f;
