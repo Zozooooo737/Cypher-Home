@@ -156,7 +156,7 @@ constexpr unsigned long MEASURE_PERIOD_MS = 5000;
 constexpr unsigned long MQTT_CONNECT_TIMEOUT_MS = 5000;
 
 // HTTP : port et chemin du serveur de réception sur le PC (server/main.py), complété par le type de photo :
-// arming (activation), detection, test (photo du self-test contrôlée, non enregistrée).
+// arming (activation), detection, manual (photo à la demande), test (photo du self-test contrôlée, non enregistrée).
 constexpr uint16_t HTTP_SERVER_PORT = 8000;
 constexpr char HTTP_UPLOAD_PATH[] = "/upload?kind=";
 

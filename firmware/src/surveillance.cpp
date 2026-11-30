@@ -14,6 +14,7 @@
 
 constexpr char EVENTS_TOPIC[] = "cypherhome/events";
 constexpr int STATE_MAX_BYTES = 128;
+constexpr int COMMAND_MAX_BYTES = 32;
 constexpr unsigned long SURVEILLANCE_BLINK_HALF_PERIOD_MS = 500;
 
 constexpr const char *PHASE_NAMES[PHASE_COUNT] = {"idle", "delay", "intrusion"};
@@ -28,6 +29,7 @@ static bool s_state_received = false;
 static bool s_arming_photo_due = false;
 static bool s_detection_photo_pending = false;
 static bool s_detection_photo_due = false;
+static bool s_manual_photo_due = false;
 static uint32_t s_photo_length = 0;
 static unsigned long s_detected_ms = 0;
 
@@ -116,6 +118,19 @@ void surveillance_receive(Stream &payload, int size) {
     self_test_print("state", "recu", line);
 }
 
+void surveillance_command(Stream &payload, int size) {
+    JsonDocument doc;
+    if (size > COMMAND_MAX_BYTES || deserializeJson(doc, payload) || doc.size() != 1 || doc["action"] != "photo") {
+        self_test_print("command", "recu", "rejete");
+        return;
+    }
+    if (s_enabled) {
+        self_test_print("command", "photo", "ignoree");
+        return;
+    }
+    s_manual_photo_due = true;
+}
+
 bool surveillance_alarm_active() {
     return s_enabled && s_phase != PHASE_IDLE;
 }
@@ -154,6 +169,13 @@ void surveillance_loop() {
     if (s_detection_photo_due) {
         s_detection_photo_due = false;
         surveillance_photo_send("detection");
+        return;
+    }
+    if (s_manual_photo_due) {
+        s_manual_photo_due = false;
+        if (!s_enabled && surveillance_photo_take("manual")) {
+            surveillance_photo_send("manual");
+        }
         return;
     }
     if (!s_enabled || s_phase != PHASE_IDLE || s_waiting) {

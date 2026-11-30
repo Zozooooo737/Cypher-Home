@@ -10,6 +10,7 @@ from auth import auth_required
 from db.database import db_events, db_image, db_last_measure, db_measures_between
 from events import events_board_status
 from measures import UtcDatetime, measures_latest
+from photo import photo_latest
 
 MAX_PERIOD = timedelta(days=7)
 EventType = Literal[
@@ -75,3 +76,12 @@ def get_image(request: Request, image_id: str):
     if jpeg is None:
         raise HTTPException(404, "image inconnue")
     return Response(content=jpeg, media_type="image/jpeg")
+
+
+# Dernière photo à la demande (P7.6), en mémoire : 404 si aucune ou effacée à l'activation de la surveillance.
+@router.get("/photo/manual")
+def get_manual_photo():
+    latest = photo_latest()
+    if latest is None:
+        raise HTTPException(404, "aucune photo")
+    return Response(content=latest[0], media_type="image/jpeg")

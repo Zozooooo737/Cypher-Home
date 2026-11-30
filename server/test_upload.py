@@ -18,7 +18,7 @@ def test_check_rejected(content_length, kind, code):
     assert upload_check(content_length, kind)[0] == code
 
 
-@pytest.mark.parametrize("kind", ["arming", "detection", "test"])
+@pytest.mark.parametrize("kind", ["arming", "detection", "test", "manual"])
 def test_check_accepted(kind):
     assert upload_check(str(MAX_BYTES), kind) is None
 

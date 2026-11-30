@@ -8,6 +8,7 @@ from pydantic import ValidationError
 import auth
 import events
 import mqtt_client
+import photo
 import surveillance
 
 PIN = "1234"
@@ -132,6 +133,13 @@ def test_arm_publishes_retained_state_and_event(base, client):
     assert base.enabled
     assert base.events == [("surveillance_on", "board")]
     assert client.published == [STATE_ON]
+
+
+# Photo à la demande (P7.6) effacée à l'activation.
+def test_arm_clears_manual_photo(base, client, monkeypatch):
+    monkeypatch.setattr(photo, "latest", (b"\xff\xd8\xff\xd9", None))
+    surveillance.surveillance_arm(client, None, "board")
+    assert photo.photo_latest() is None
 
 
 def test_arm_when_active_ignored(base, client):

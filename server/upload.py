@@ -1,13 +1,15 @@
-# Réception des photos : POST /upload?kind=arming|detection|test, corps = JPEG brut envoyé par la carte (http_upload()).
+# Réception des photos : POST /upload?kind=arming|detection|test|manual, corps = JPEG brut envoyé par la carte (http_upload()).
 # Photo contrôlée, coupée après FF D9, enregistrée dans images puis rattachée à son événement (DECISIONS.md, « Serveur (P5.2) »).
+# kind=manual (photo à la demande, P7.6) : gardée en mémoire seulement (photo.py), jamais en base.
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Request
 from fastapi.responses import PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 from db.database import db_attach_image, db_insert_image
+from photo import photo_store
 
 MAX_BYTES = 1024 * 1024
-KINDS = ("arming", "detection", "test")
+KINDS = ("arming", "detection", "test", "manual")
 # Événement auquel chaque type de photo est rattaché ; kind=test (self-test de la carte) n'est pas enregistré.
 EVENT_TYPES = {"arming": "surveillance_on", "detection": "presence_detected"}
 ATTACH_WINDOW = timedelta(minutes=5)
@@ -30,7 +32,7 @@ def upload_check(content_length, kind):
     if length > MAX_BYTES:
         return 413, f"taille maximale : {MAX_BYTES} octets"
     if kind not in KINDS:
-        return 400, "kind attendu : arming, detection ou test"
+        return 400, "kind attendu : arming, detection, test ou manual"
     return None
 
 
@@ -60,6 +62,10 @@ async def upload(request: Request):
     jpeg = upload_trim_jpeg(await request.body())
     if jpeg is None:
         return PlainTextResponse("JPEG invalide : FF D8 au debut et FF D9 attendus", status_code=400)
-    if kind != "test":
+    if kind == "manual":
+        if not photo_store(jpeg):
+            print("[upload] photo manual refusee : aucune demande en cours depuis 20 s")
+            return PlainTextResponse("photo manual non demandee", status_code=400)
+    elif kind != "test":
         await run_in_threadpool(upload_store, request.app.state.db, kind, jpeg)
     return PlainTextResponse(f"{len(jpeg)} octets recus")

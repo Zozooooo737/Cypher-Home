@@ -75,6 +75,7 @@ button{font-family:inherit;cursor:pointer}
 .btn-grey{border:1px solid #3d444d;background:#21262d;color:#e6edf3}
 .btn-red{background:#b42d2f;color:#fff}
 .btn-ghost{border:1px solid #30363d;background:transparent;color:#e6edf3;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
 .close-btn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#8b949e;display:inline-flex;align-items:center;justify-content:center;font-size:20px}
 .header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid #21262d}
 .brand{display:flex;gap:10px;align-items:center;margin-right:auto;font-size:18px;font-weight:700}
@@ -184,6 +185,7 @@ button{font-family:inherit;cursor:pointer}
 .photo-card{width:848px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px}
 .photo-head{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700}
 .photo-image{width:100%;aspect-ratio:4/3;border-radius:12px}
+.retake{align-self:flex-end}
 .set-card{width:460px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:18px 20px 20px;display:flex;flex-direction:column;gap:16px}
 .set-head{display:flex;align-items:center;justify-content:space-between}
 .set-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
@@ -257,6 +259,7 @@ button{font-family:inherit;cursor:pointer}
 .surv-title{font-size:14px}.surv-line{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .surv-state{font-size:22px}.surv-sub{font-size:13px}.bar{width:100px}
 .surv-actions{height:66px}.surv-actions .btn{flex:1;margin-top:0}.surv .thumb{width:88px;height:66px}
+.surv-actions .photo-btn{flex:none;width:48px;padding:0}.photo-label{display:none}
 .intrusion{padding:0!important}
 .intrusion>.alert-card{width:100vw;height:100dvh;max-height:100dvh!important;border-radius:0!important}
 .photo-card{padding:12px 16px 16px}

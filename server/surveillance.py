@@ -16,6 +16,7 @@ from pymongo.errors import PyMongoError
 from auth import DUMMY_HASH, hasher
 from db.database import db_get_account, db_get_config, db_set_surveillance
 from events import events_write
+from photo import photo_clear
 
 STATE_TOPIC = "cypherhome/state"
 PIN_TOPIC = "cypherhome/pin"
@@ -75,11 +76,13 @@ def surveillance_on_connect(client, db):
             print(f"[state] base injoignable, etat non publie : {type(error).__name__}")
 
 
-# Active la surveillance (carte ou dashboard) ; déjà active = ignoré. True si elle a été activée.
+# Active la surveillance (carte ou dashboard) et efface la photo à la demande (P7.6) ; déjà active = ignoré.
+# True si elle a été activée.
 def surveillance_arm(client, db, source):
     with state_lock:
         if not db_set_surveillance(db, True):
             return False
+        photo_clear()
         surveillance_event(db, "surveillance_on", source)
         surveillance_publish_state(client, True)
         return True

@@ -16,6 +16,7 @@ constexpr char CONFIG_TOPIC[] = "cypherhome/config";
 constexpr char STATE_TOPIC[] = "cypherhome/state";
 constexpr char STATUS_TOPIC[] = "cypherhome/status";
 constexpr char PIN_TOPIC[] = "cypherhome/pin";
+constexpr char COMMAND_TOPIC[] = "cypherhome/command";
 constexpr char STATUS_ONLINE[] = "online";
 constexpr char STATUS_OFFLINE[] = "offline";
 
@@ -38,6 +39,8 @@ static void mqtt_on_message(int size) {
         surveillance_receive(s_mqtt_client, size);
     } else if (s_mqtt_client.messageTopic() == PIN_TOPIC) {
         ui_pin_receive(s_mqtt_client, size);
+    } else if (s_mqtt_client.messageTopic() == COMMAND_TOPIC) {
+        surveillance_command(s_mqtt_client, size);
     }
 }
 
@@ -56,7 +59,7 @@ bool mqtt_setup() {
     }
     s_connect_ms = millis() - start_ms;
     return mqtt_send(STATUS_TOPIC, STATUS_ONLINE, true, 1) && s_mqtt_client.subscribe(CONFIG_TOPIC) && s_mqtt_client.subscribe(STATE_TOPIC) &&
-           s_mqtt_client.subscribe(PIN_TOPIC);
+           s_mqtt_client.subscribe(PIN_TOPIC) && s_mqtt_client.subscribe(COMMAND_TOPIC);
 }
 
 void mqtt_poll() {
