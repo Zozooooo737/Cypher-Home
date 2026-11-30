@@ -43,6 +43,7 @@ static bool s_tile_selected[CONFIG_PARAM_COUNT];
 static char s_edit_value[8];
 static char s_footer[28];
 static int16_t s_hold_width = -1;
+static int8_t s_eco = -1;
 static int16_t s_countdown;
 static int16_t s_lock_seconds;
 
@@ -167,6 +168,24 @@ void screen_footer(const char *text, uint16_t color) {
     s_gfx.fillRect(0, 114, 160, 14, COL_CARD);
     screen_text(4, 117, 1, color, text);
     s_hold_width = -1;
+    s_eco = -1;
+}
+
+void screen_eco(bool on) {
+    if (on == s_eco) {
+        return;
+    }
+    s_eco = on;
+    s_gfx.fillRect(148, 115, 11, 11, COL_CARD);
+    if (on) {
+        s_gfx.fillCircle(152, 121, 3, COL_OK);
+        s_gfx.fillTriangle(152, 118, 157, 116, 155, 121, COL_OK);
+        s_gfx.drawLine(149, 124, 156, 117, COL_CARD);
+    }
+}
+
+void screen_blank() {
+    s_gfx.fillScreen(0x0000);
 }
 
 void screen_hold(int16_t width, bool disarm) {

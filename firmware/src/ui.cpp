@@ -10,6 +10,7 @@
 #include "surveillance.h"
 #include "board_config.h"
 #include "components/buttons.h"
+#include "components/display.h"
 #include "components/mq2.h"
 #include "components/mqtt.h"
 #include "components/wifi.h"
@@ -52,6 +53,9 @@ static unsigned long s_pin_step_ms = 0;
 static bool s_pin_rejected = false;
 static uint8_t s_lock_s = 0;
 static unsigned long s_lock_ms = 0;
+static bool s_asleep = false;
+static bool s_dim = false;
+static State s_alert_states[CONFIG_PARAM_COUNT];
 
 static void ui_read_status() {
     if (millis() - s_status_ms < UI_STATUS_READ_MS) {
@@ -207,11 +211,13 @@ static void ui_idle_loop(uint8_t events) {
     } else {
         char footer[28] = "Fum\x82" "e : normal";
         if (!mq2_ready()) {
-            snprintf(footer, sizeof(footer), "Fum\x82" "e : pr\x82" "chauffage %lu min",
+            snprintf(footer, sizeof(footer), "Fum\x82" "e : pr\x82" "chauf. %lu min",
                      (MQ2_PREHEAT_S * 1000UL - millis() + 59999) / 60000);
         }
         screen_footer(footer, COL_MUTED);
     }
+    const BoardConfig *config = board_config_get();
+    screen_eco(config != nullptr && config->eco_mode);
 }
 
 static bool ui_setpoint_allowed(float setpoint) {
@@ -333,10 +339,80 @@ static void ui_pin_loop(uint8_t events) {
     }
 }
 
+static unsigned long ui_sleep_ms() {
+    const BoardConfig *config = board_config_get();
+    if (config == nullptr) {
+        return 0;
+    }
+    return (config->eco_mode ? UI_ECO_SLEEP_S : config->screen_sleep_s) * 1000UL;
+}
+
+static bool ui_alert() {
+    bool alert = false;
+    for (uint8_t i = 0; i < CONFIG_PARAM_COUNT; i++) {
+        State state = conformity_state(i);
+        alert |= state != s_alert_states[i] && (state == STATE_OUT || state == STATE_CRITICAL);
+        s_alert_states[i] = state;
+    }
+    return alert;
+}
+
+static bool ui_sleep_dim() {
+    const BoardConfig *config = board_config_get();
+    return !config->eco_mode && config->screen_sleep_dim;
+}
+
+static bool ui_sleep_apply() {
+    s_dim = ui_sleep_dim();
+    if (s_dim) {
+        display_backlight(DISPLAY_BRIGHTNESS_DIM);
+        return false;
+    }
+    display_backlight(0);
+    screen_blank();
+    s_screen = SCREEN_NONE;
+    return true;
+}
+
+static bool ui_sleep_loop(bool pressed, bool alert, Screen wanted) {
+    if (alert) {
+        s_shown_ms = millis();
+    }
+    unsigned long sleep_ms = ui_sleep_ms();
+    if (!s_asleep) {
+        bool held = memchr(s_was_pressed, true, sizeof(s_was_pressed)) != nullptr;
+        if (s_screen != SCREEN_IDLE || wanted != SCREEN_IDLE || s_arming || held || sleep_ms == 0 || !ui_untouched(sleep_ms)) {
+            return false;
+        }
+        s_asleep = true;
+        s_cell = -1;
+        return ui_sleep_apply();
+    }
+    if (pressed || alert || wanted != SCREEN_IDLE || sleep_ms == 0) {
+        s_asleep = false;
+        s_long_fired = true;
+        display_backlight(DISPLAY_BRIGHTNESS_ON);
+        return false;
+    }
+    if (ui_sleep_dim() != s_dim) {
+        return ui_sleep_apply();
+    }
+    return s_screen == SCREEN_NONE;
+}
+
 void ui_loop() {
     ui_read_status();
+    unsigned long key_ms = s_key_ms;
     uint8_t events = ui_buttons();
     Screen wanted = ui_wanted_screen();
+    bool pressed = s_key_ms != key_ms;
+    bool was_asleep = s_asleep;
+    if (ui_sleep_loop(pressed, ui_alert(), wanted)) {
+        return;
+    }
+    if (was_asleep) {
+        events = 0;
+    }
     if (wanted != s_screen) {
         ui_show(wanted);
     }

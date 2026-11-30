@@ -20,6 +20,12 @@ void screen_tile(uint8_t param, const char *value, State state, bool selected);
 // Pied avec un texte de la couleur color, redessiné seulement si le texte change
 void screen_footer(const char *text, uint16_t color);
 
+// Feuille verte du mode « respect de l'environnement » à droite du pied, redessinée si on change ou si le pied a été redessiné
+void screen_eco(bool on);
+
+// Veille écran éteint : écran noir
+void screen_blank();
+
 // Barre de maintien du centre (E6) dans le pied, de width pixels sur 160, par pas de 8 : « Maintenir pour armer » ou « pour désarmer » si disarm
 void screen_hold(int16_t width, bool disarm);
 
