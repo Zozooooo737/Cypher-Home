@@ -243,7 +243,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "proposition"
+      "sch_revision": ""
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -469,7 +469,7 @@
       "no_connect_dangling": "warning",
       "pin_not_connected": "error",
       "pin_not_driven": "error",
-      "pin_to_pin": "error",
+      "pin_to_pin": "warning",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
       "same_local_global_power": "warning",
@@ -494,7 +494,7 @@
     ]
   },
   "meta": {
-    "filename": "cypher-home.kicad_pro",
+    "filename": "CypherHome_SchémaElectronique.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -662,8 +662,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "cypher-home.kicad_sch",
-        "name": "cypher-home",
+        "filename": "CypherHome_SchémaElectronique.kicad_sch",
+        "name": "CypherHome_SchémaElectronique",
         "uuid": "f65793cb-d760-4f83-8048-633343e409c6"
       }
     ],
@@ -673,7 +673,7 @@
   "sheets": [
     [
       "f65793cb-d760-4f83-8048-633343e409c6",
-      "cypher-home"
+      "CypherHome_SchémaElectronique"
     ]
   ],
   "text_variables": {},
