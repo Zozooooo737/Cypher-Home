@@ -17,6 +17,8 @@ public:
 static DisplayTft s_tft(DISPLAY_CS_PIN, DISPLAY_DC_PIN, DISPLAY_RES_PIN);
 
 bool display_setup() {
+    pinMode(DISPLAY_BLK_PIN, OUTPUT);
+    digitalWrite(DISPLAY_BLK_PIN, HIGH);
     s_tft.initR(DISPLAY_INIT_VARIANT);
     s_tft.setSPISpeed(DISPLAY_SPI_FREQUENCY_HZ);
     s_tft.setColRowStart(DISPLAY_COL_OFFSET, DISPLAY_ROW_OFFSET);
