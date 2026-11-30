@@ -16,6 +16,7 @@ from pymongo.errors import PyMongoError
 from auth import DUMMY_HASH, hasher
 from db.database import db_get_account, db_get_config, db_set_surveillance
 from events import events_write
+from mail import mail_on_intrusion
 from photo import photo_clear
 
 STATE_TOPIC = "cypherhome/state"
@@ -107,7 +108,7 @@ def surveillance_on_presence(client, db):
         delay_timer.start()
 
 
-# Fin du délai sans PIN juste : intrusion (événement du serveur), état publié ; sans effet si le délai a été neutralisé.
+# Fin du délai sans PIN juste : intrusion (événement du serveur), état publié, courriel (P7.5) ; sans effet si le délai a été neutralisé.
 def surveillance_delay_expired(client, db):
     global phase
     with state_lock:
@@ -116,6 +117,7 @@ def surveillance_delay_expired(client, db):
         phase = "intrusion"
         surveillance_event(db, "intrusion", "server")
         surveillance_publish_state(client, True)
+        mail_on_intrusion(db)
 
 
 # PIN saisi sur la carte ou dans le dashboard (essais comptés tous canaux confondus). Renvoie :

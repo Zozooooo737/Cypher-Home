@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from pymongo.errors import PyMongoError
 from db.database import db_get_config
 from events import events_on_message, events_on_status
+from mail import mail_on_event
 from measures import measures_on_message
 from surveillance import surveillance_on_connect, surveillance_on_input, surveillance_on_presence
 
@@ -42,7 +43,7 @@ def mqtt_on_connect(client, db, flags, reason_code, properties):
 
 
 # Carte passée online : config republiée (DECISIONS.md, « Config sur la carte (P5.1) »).
-# Présence détectée par la carte : délai de 10 s (surveillance.py).
+# Présence détectée par la carte : délai de 10 s (surveillance.py) ; fumée et seuil critique : courriel (mail.py).
 def mqtt_on_message(client, db, message):
     if message.topic == MEASURES_TOPIC:
         measures_on_message(message.payload)
@@ -50,6 +51,8 @@ def mqtt_on_message(client, db, message):
         event = events_on_message(db, message.payload)
         if event is not None and event["type"] == "presence_detected":
             surveillance_on_presence(client, db)
+        elif event is not None:
+            mail_on_event(db, event)
     elif message.topic == INPUT_TOPIC:
         surveillance_on_input(client, db, message.payload)
     else:

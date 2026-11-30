@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 from db.database import db_attach_image, db_insert_image
+from mail import mail_intrusion_flush
 from photo import photo_store
 
 MAX_BYTES = 1024 * 1024
@@ -44,12 +45,15 @@ def upload_trim_jpeg(body):
     return body[:end + 2]
 
 
-# Enregistrement, puis rattachement à l'événement le plus récent sans image des 5 dernières minutes.
+# Enregistrement, puis rattachement à l'événement le plus récent sans image des 5 dernières minutes ;
+# photo de détection rattachée : courriel d'intrusion en attente envoyé (P7.5).
 def upload_store(db, kind, jpeg):
     now = datetime.now(timezone.utc)
     image_id = db_insert_image(db, {"received_at": now, "kind": kind, "jpeg": jpeg, "size": len(jpeg)})
     if db_attach_image(db, EVENT_TYPES[kind], now - ATTACH_WINDOW, image_id) is None:
         print(f"[upload] photo {kind} enregistree sans evenement : aucun {EVENT_TYPES[kind]} sans image depuis 5 min")
+    elif kind == "detection":
+        mail_intrusion_flush(jpeg)
 
 
 # Appels à MongoDB dans un fil à part : une base lente ne bloque pas le reste du serveur HTTP.

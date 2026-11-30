@@ -14,6 +14,8 @@ MQ2_MAX = 16383
 SCREEN_FIELDS = ("screen_sleep_s", "screen_sleep_mode", "eco_mode")
 SLEEP_DELAYS = (0, 5, 10, 30, 60, 120, 300, 600)
 SLEEP_MODES = ("off", "dim")
+# Courriel d'alerte (P7.5, BONUS) : un booléen par type.
+NOTIFY_FIELDS = ("intrusion", "smoke_gas", "critical")
 # Plages de P5.2 ; gas = indice de qualité de l'air en % (P6.8).
 RANGES = {"temperature": (-40, 85), "humidity": (0, 100), "pressure": (300, 1100), "gas": (0, 100)}
 
@@ -49,21 +51,33 @@ def config_screen_valid(values):
             and type(values["eco_mode"]) is bool)
 
 
-# Réglages rangés à la racine du document config, et leur validation.
-ROOT_TARGETS = {"mq2": config_mq2_valid, "screen": config_screen_valid}
+# Courriels : les 3 types exactement, booléens stricts.
+def config_notify_valid(values):
+    return set(values) == set(NOTIFY_FIELDS) and all(type(v) is bool for v in values.values())
 
 
-# target = un paramètre, "mq2" ou "screen" ; values = tous ses champs ; source = "dashboard" ou "board".
-# False si refusé, True si enregistré ou inchangé.
+# Réglages hors params, leur validation et leur chemin dans le document config (vide = racine).
+TARGETS = {"mq2": (config_mq2_valid, ()), "screen": (config_screen_valid, ()),
+           "notify_email": (config_notify_valid, ("notify_email",))}
+
+
+# target = un paramètre, "mq2", "screen" ou "notify_email" ; values = tous ses champs ;
+# source = "dashboard" ou "board". False si refusé, True si enregistré ou inchangé.
 def config_save(client, db, target, values, source):
-    root = target in ROOT_TARGETS
-    if not (ROOT_TARGETS[target](values) if root else target in RANGES and config_param_valid(target, values)):
+    if target in TARGETS:
+        valid, path = TARGETS[target]
+        if not valid(values):
+            return False
+    elif target in RANGES and config_param_valid(target, values):
+        path = ("params", target)
+    else:
         return False
-    config = db_get_config(db)
-    old = config if root else config["params"][target]
+    old = db_get_config(db)
+    for key in path:
+        old = old[key]
     changed = {field: value for field, value in values.items() if old[field] != value}
     if changed:
-        prefix = "" if root else f"params.{target}."
+        prefix = "".join(f"{key}." for key in path)
         db_set_config(db, {prefix + field: value for field, value in changed.items()})
         now = datetime.now(timezone.utc)
         for field, value in changed.items():

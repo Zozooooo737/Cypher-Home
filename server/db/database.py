@@ -28,6 +28,7 @@ DEFAULT_CONFIG = {
     "screen_sleep_s": 0,
     "screen_sleep_mode": "off",
     "eco_mode": False,
+    "notify_email": {"intrusion": True, "smoke_gas": False, "critical": False},
 }
 
 
@@ -57,6 +58,8 @@ def db_init(db):
         {"$setOnInsert": {**DEFAULT_CONFIG, "updated_at": datetime.now(timezone.utc)}},
         upsert=True,
     )
+    # notify_email (P7.5) ajouté à un document config plus ancien, sans toucher aux autres champs.
+    db.config.update_one({"notify_email": {"$exists": False}}, {"$set": {"notify_email": DEFAULT_CONFIG["notify_email"]}})
 
 
 # Enregistre une mesure déjà validée (champs de D7, received_at compris).
