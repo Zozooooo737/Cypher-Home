@@ -11,6 +11,9 @@ struct BoardConfig {
     uint16_t mq2_alert;
     uint16_t mq2_release;
     bool surveillance_enabled;
+    uint16_t screen_sleep_s;
+    bool screen_sleep_dim;
+    bool eco_mode;
 };
 
 // Relit la config de l'EEPROM (signature, version et somme de contrôle vérifiées) et affiche « relue » ou « absente »

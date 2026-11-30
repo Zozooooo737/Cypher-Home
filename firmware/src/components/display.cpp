@@ -27,6 +27,10 @@ bool display_setup() {
     return true;
 }
 
+void display_backlight(uint8_t level) {
+    analogWrite(DISPLAY_BLK_PIN, level);
+}
+
 Adafruit_GFX &display_gfx() {
     return s_tft;
 }

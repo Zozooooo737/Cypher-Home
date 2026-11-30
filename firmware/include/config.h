@@ -76,6 +76,10 @@ constexpr int8_t DISPLAY_ROW_OFFSET = 1;
 // Orientation : 0 ou 2 = portrait 128x160 ; 1 ou 3 = paysage 160x128 (changer 1 <-> 3 si l'image est à l'envers).
 constexpr uint8_t DISPLAY_ROTATION = 3;
 
+// Rétroéclairage (BLK, PWM sur D6, transistor du module) : 0 = éteint, 255 = normal ; veille « dim » réglée à l'œil.
+constexpr uint8_t DISPLAY_BRIGHTNESS_ON = 255;
+constexpr uint8_t DISPLAY_BRIGHTNESS_DIM = 16;
+
 // Interface de l'écran (docs/interface/ecran.md) : couleurs RGB565, utilisées telles quelles (variante INITR_BLACKTAB).
 constexpr uint16_t COL_BG = 0x0882;
 constexpr uint16_t COL_CARD = 0x10C4;
@@ -111,6 +115,9 @@ constexpr unsigned long UI_HOLD_SHOW_MS = 300;
 constexpr unsigned long UI_SELECT_TIMEOUT_MS = 10000;
 constexpr unsigned long UI_EDIT_TIMEOUT_MS = 15000;
 constexpr unsigned long UI_ARM_WAIT_MS = 5000;
+
+// Interface (veille, P6.6) : délai sans appui du mode « respect de l'environnement », écran éteint.
+constexpr unsigned long UI_ECO_SLEEP_S = 5;
 
 // Interface (PIN) : affichage de « Code refusé », attente d'une réponse au PIN envoyé, et durée du délai affichée par le
 // compte à rebours (celle du serveur : DELAY_SECONDS de server/surveillance.py).

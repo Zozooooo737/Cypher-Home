@@ -6,12 +6,13 @@
 #include "self_test.h"
 
 constexpr uint8_t BOARD_CONFIG_SIGNATURE = 0xC7;
-constexpr uint8_t BOARD_CONFIG_VERSION = 1;
+constexpr uint8_t BOARD_CONFIG_VERSION = 2;
 constexpr int BOARD_CONFIG_EEPROM_ADDRESS = 0;
 constexpr int BOARD_CONFIG_MAX_BYTES = 1024;
 constexpr uint16_t BOARD_CONFIG_MQ2_MAX = 16383;
 constexpr const char *PARAM_NAMES[CONFIG_PARAM_COUNT] = {"temperature", "humidity", "pressure", "gas"};
 constexpr const char *FIELD_NAMES[CONFIG_FIELD_COUNT] = {"setpoint", "tolerance", "critical_low", "critical_high"};
+constexpr uint16_t SLEEP_DELAYS_S[] = {0, 5, 10, 30, 60, 120, 300, 600};
 
 struct StoredConfig {
     uint8_t signature;
@@ -61,7 +62,18 @@ static bool board_config_parse(Stream &payload, BoardConfig &config) {
     config.mq2_alert = doc["mq2_alert"];
     config.mq2_release = doc["mq2_release"];
     config.surveillance_enabled = doc["surveillance_enabled"];
-    return config.mq2_alert <= BOARD_CONFIG_MQ2_MAX && config.mq2_release <= BOARD_CONFIG_MQ2_MAX;
+    JsonVariantConst mode = doc["screen_sleep_mode"];
+    if (!doc["screen_sleep_s"].is<uint16_t>() || !doc["eco_mode"].is<bool>() || !(mode == "off" || mode == "dim")) {
+        return false;
+    }
+    config.screen_sleep_s = doc["screen_sleep_s"];
+    config.screen_sleep_dim = mode == "dim";
+    config.eco_mode = doc["eco_mode"];
+    bool delay_valid = false;
+    for (uint16_t delay_s : SLEEP_DELAYS_S) {
+        delay_valid |= config.screen_sleep_s == delay_s;
+    }
+    return delay_valid && config.mq2_alert <= BOARD_CONFIG_MQ2_MAX && config.mq2_release <= BOARD_CONFIG_MQ2_MAX;
 }
 
 void board_config_setup() {

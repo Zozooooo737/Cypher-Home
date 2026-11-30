@@ -5,6 +5,9 @@
 // Met en place l'écran sur le bus SPI, police CP437 (accents) ; toujours true : sans MISO, l'absence de l'écran n'est pas détectable
 bool display_setup();
 
+// Rétroéclairage par PWM sur BLK : 0 = éteint, 255 = normal
+void display_backlight(uint8_t level);
+
 // Écran à dessiner avec les fonctions d'Adafruit GFX
 Adafruit_GFX &display_gfx();
 
