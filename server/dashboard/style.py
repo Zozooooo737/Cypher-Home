@@ -29,6 +29,8 @@ EVENT_TITLES = {
     "connection_restored": "Connexion rétablie", "config_changed": "Consigne modifiée",
 }
 SENSES = {"high": "trop élevée", "low": "trop basse"}
+# Veille de l'écran (P6.6) : fenêtre « Écran » et journal.
+SLEEP_MODE_NAMES = {"off": "éteindre", "dim": "baisser la luminosité"}
 
 LOGO_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
             'stroke="#388bfd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -217,7 +219,13 @@ button{font-family:inherit;cursor:pointer}
 .swatch{width:18px;height:10px;background:rgba(83,197,86,.22);border-radius:2px}
 .dash{width:18px;border-top:1px dashed #53c556}
 .aside{flex:1 1 300px;min-width:0;position:relative}
-.journal{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;gap:12px}
+.journal{position:absolute;inset:0 0 60px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.settings-btn{position:absolute;left:0;right:0;bottom:0}
+.screen-card .set-row{flex-wrap:wrap}
+.set-row.muted{opacity:.45}
+.set-select{width:200px}
+.set-select .q-field__control{min-height:44px;border-radius:10px;background:#21262d}
+.set-select .q-field__native{color:#e6edf3;font-size:15px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #30363d;background:transparent;color:#8b949e;font-size:12px}
 .chip.on{background:#30363d;color:#e6edf3;font-weight:600}
@@ -238,7 +246,7 @@ button{font-family:inherit;cursor:pointer}
 .all-card{width:760px;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 48px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px}
 .all-list{overflow-y:auto}
 .day{padding:14px 0 4px;font-size:13px;font-weight:700;color:#c9d1d9}
-@media (max-width:931px){.aside,.journal{position:static}.journal .ev:nth-child(n+9){display:none}}
+@media (max-width:931px){.aside,.journal,.settings-btn{position:static}.settings-btn{width:100%;margin-top:16px}.journal .ev:nth-child(n+9){display:none}}
 @media (min-width:932px){
 .nicegui-content{min-height:100dvh}
 .main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:1fr;gap:24px}
@@ -328,6 +336,8 @@ def event_title(event):
         return f"{param} {sense}"
     if sense and event["type"] == "critical":
         return f"{param} critique · {sense}"
+    if event["type"] == "config_changed" and event.get("param") == "screen":
+        return "Réglage de l'écran modifié"
     return EVENT_TITLES[event["type"]].format(param=param)
 
 
@@ -336,6 +346,13 @@ def fmt(value, digits=None):
     if digits is None:
         digits = 0 if float(value).is_integer() else 1
     return f"{value:,.{digits}f}".replace(",", " ").replace(".", ",")
+
+
+# Délai de veille de l'écran : « jamais », en s sous une minute, sinon en min.
+def sleep_text(seconds):
+    if seconds == 0:
+        return "jamais"
+    return f"{seconds} s" if seconds < 60 else f"{seconds // 60} min"
 
 
 # Heure de Paris (HH:MM:SS) d'une date UTC.

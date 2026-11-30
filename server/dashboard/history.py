@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from nicegui import run, ui
 from config import RANGES
 from db.database import db_events, db_get_config, db_measures_between
-from dashboard.style import PARAMS, PARIS, clock, event_title, fmt
+from dashboard.style import PARAMS, PARIS, SLEEP_MODE_NAMES, clock, event_title, fmt, sleep_text
 
 PERIODS = {"1 h": timedelta(hours=1), "24 h": timedelta(days=1), "7 j": timedelta(days=7)}
 CHART_SECONDS = 30
@@ -30,7 +30,8 @@ LOOKS = {
 }
 PHOTO_TITLES = {"surveillance_on": "Photo d'activation", "presence_detected": "Image de détection"}
 FIELD_NAMES = {"setpoint": "consigne", "tolerance": "tolérance", "critical_low": "critique bas",
-               "critical_high": "critique haut", "mq2_alert": "seuil d'alerte", "mq2_release": "fin d'alerte"}
+               "critical_high": "critique haut", "mq2_alert": "seuil d'alerte", "mq2_release": "fin d'alerte",
+               "screen_sleep_s": "veille", "screen_sleep_mode": "en veille", "eco_mode": "mode environnement"}
 DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
 MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
           "novembre", "décembre")
@@ -38,6 +39,17 @@ MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "ao�
 
 def number(value):
     return "—" if value is None else fmt(value)
+
+
+# Valeur d'un réglage dans le journal ; réglages de l'écran en mots (P6.6).
+def setting_text(field, value):
+    if field == "eco_mode":
+        return "activé" if value else "désactivé"
+    if field == "screen_sleep_mode":
+        return SLEEP_MODE_NAMES.get(value, "—")
+    if field == "screen_sleep_s":
+        return sleep_text(value)
+    return number(value)
 
 
 # Sous-titre : heure (sauf dans « Voir tout », où elle est à gauche), source, valeur avec son unité ou réglage modifié.
@@ -49,7 +61,9 @@ def event_info(event, with_time):
         parts.append(fmt(event["value"], param["digits"]) + unit if param else fmt(event["value"], 0))
     details = event.get("details")
     if event["type"] == "config_changed" and isinstance(details, dict):
-        parts.append(f"{FIELD_NAMES.get(details['field'], '')} {number(details['old'])} → {number(details['new'])}{unit}")
+        field = details["field"]
+        parts.append(f"{FIELD_NAMES.get(field, '')} {setting_text(field, details['old'])} → "
+                     f"{setting_text(field, details['new'])}{unit}")
     return " · ".join(parts)
 
 
@@ -170,7 +184,8 @@ def chart_create(db):
 
 # Journal : derniers événements du filtre choisi (relus à chaque rafraîchissement de 5 s, liste refaite seulement
 # s'ils ont changé) ; « Voir tout » : 30 jours regroupés par jour, 50 de plus à chaque « Plus anciens ».
-def journal_create(db, photo_open):
+# Bouton « Paramètres » sous le journal : fenêtre « Écran » (P6.6).
+def journal_create(db, photo_open, settings_open):
     st = {"filter": "Tous", "all_filter": "Tous", "shown": None, "loaded": []}
 
     # Liste refaite seulement si elle a changé, et si le filtre n'a pas changé pendant la lecture.
@@ -221,6 +236,9 @@ def journal_create(db, photo_open):
             card_list = ui.element("ol").classes("ev-list")
             with ui.element("button").classes("btn btn-grey").on("click", all_open):
                 ui.label("Voir tout")
+        with ui.element("button").classes("btn btn-grey settings-btn").on("click", settings_open):
+            ui.icon("sym_o_settings")
+            ui.label("Paramètres")
     with ui.dialog() as all_dialog, ui.element("div").classes("all-card"):
         with ui.element("div").classes("photo-head"):
             ui.label("Événements · 30 jours")

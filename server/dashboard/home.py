@@ -1,5 +1,5 @@
 # Page principale du dashboard (P7.1 à P7.4) : en-tête, bandeau hors ligne, surveillance, tuiles de mesure, fumée / gaz,
-# réglages, évolution, journal, notifications. Session vérifiée à l'ouverture, à chaque rafraîchissement et à chaque action ; minuterie de 1 s pour
+# réglages, évolution, journal, paramètres de l'écran, notifications. Session vérifiée à l'ouverture, à chaque rafraîchissement et à chaque action ; minuterie de 1 s pour
 # l'état en mémoire, de 5 s pour la base (lectures dans un fil : une base lente ne bloque pas le serveur).
 import asyncio
 from datetime import datetime, timezone
@@ -16,6 +16,7 @@ from surveillance import surveillance_status
 from dashboard.alarm import alarm_create, alarm_read
 from dashboard.history import chart_create, journal_create
 from dashboard.login import login_page
+from dashboard.screen import screen_create
 from dashboard.setpoint import setpoint_create
 from dashboard.style import CSS, LOGO_SVG, PARAMS, clock, event_title, logo
 from dashboard.tiles import mq2_create, mq2_update, tile_create, tile_update
@@ -153,7 +154,13 @@ def home_page(request, db, client):
                 tiles = {param: tile_create(param, on_setpoint) for param in PARAMS}
             mq2 = mq2_create(on_setpoint)
             chart_create(db)
-        journal_refresh = journal_create(db, photo_open)
+        screen_open = screen_create(db, client, session_ok, refresh)
+
+        # Fenêtre « Écran » ouverte avec la dernière config lue (rien avant la 1re lecture).
+        def on_settings():
+            if data["config"] is not None:
+                screen_open(data["config"])
+        journal_refresh = journal_create(db, photo_open, on_settings)
 
     ui.timer(1, tick)
     ui.timer(5, refresh)
