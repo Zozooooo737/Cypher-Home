@@ -46,6 +46,8 @@ static int16_t s_hold_width = -1;
 static int8_t s_eco = -1;
 static int16_t s_countdown;
 static int16_t s_lock_seconds;
+static int32_t s_smoke_value;
+static int8_t s_smoke_banner;
 
 static void screen_text(int16_t x, int16_t y, uint8_t size, uint16_t color, const char *text) {
     s_gfx.setCursor(x, y);
@@ -246,6 +248,7 @@ void screen_pin(bool intrusion) {
     screen_pin_entry();
     screen_text_center(104, 1, COL_MUTED, "\x18" "1 \x1A" "2 \x19" "3 \x1B" "4  \x07 OK");
     s_countdown = -1;
+    s_smoke_banner = -1;
 }
 
 void screen_disarm() {
@@ -254,6 +257,7 @@ void screen_disarm() {
     screen_text_center(26, 2, COL_SURV, "D\x82sactiver");
     screen_pin_entry();
     screen_text_center(104, 1, COL_MUTED, "\x07 vide : retour");
+    s_smoke_banner = -1;
 }
 
 void screen_pin_entry() {
@@ -304,4 +308,34 @@ void screen_pin_locked(uint8_t seconds) {
     snprintf(text, sizeof(text), "R\x82" "essaie dans %u s", seconds);
     s_gfx.fillRect(11, 86, 138, 8, COL_CARD);
     screen_text_center(86, 1, COL_TEXT, text);
+}
+
+void screen_smoke() {
+    s_gfx.fillScreen(COL_CRIT_FILL);
+    screen_text_center(24, 3, COL_TEXT, "FUM\x90" "E");
+    screen_text_center(54, 2, COL_TEXT2, "ou gaz");
+    screen_text_center(110, 1, COL_TEXT2, "\x07 masquer");
+    s_smoke_value = -1;
+}
+
+void screen_smoke_value(uint16_t value) {
+    if (value == s_smoke_value) {
+        return;
+    }
+    s_smoke_value = value;
+    char text[16];
+    snprintf(text, sizeof(text), "MQ-2 : %u", value);
+    s_gfx.fillRect(0, 84, 160, 8, COL_CRIT_FILL);
+    screen_text_center(84, 1, COL_TEXT2, text);
+}
+
+void screen_smoke_banner(bool on) {
+    if (on == s_smoke_banner) {
+        return;
+    }
+    s_smoke_banner = on;
+    s_gfx.fillRect(0, 114, 160, 14, on ? COL_CRIT_FILL : COL_BG);
+    if (on) {
+        screen_text_center(117, 1, COL_TEXT, "ALERTE FUM\x90" "E");
+    }
 }

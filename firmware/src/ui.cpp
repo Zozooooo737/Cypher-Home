@@ -27,7 +27,7 @@ constexpr uint8_t TILE_GRID[CONFIG_PARAM_COUNT] = {CONFIG_TEMPERATURE, CONFIG_HU
 constexpr float SETPOINT_STEPS[CONFIG_PARAM_COUNT] = {UI_STEP_TEMP, UI_STEP_HUM, UI_STEP_PRES, UI_STEP_GAS};
 constexpr const char *PARAM_NAMES[CONFIG_PARAM_COUNT] = {"temperature", "humidity", "pressure", "gas"};
 
-enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_EDIT, SCREEN_DISARM, SCREEN_DELAY, SCREEN_INTRUSION };
+enum Screen : uint8_t { SCREEN_NONE, SCREEN_IDLE, SCREEN_EDIT, SCREEN_DISARM, SCREEN_DELAY, SCREEN_INTRUSION, SCREEN_SMOKE };
 enum PinStep : uint8_t { PIN_ENTRY, PIN_SENT, PIN_REJECTED };
 
 static Screen s_screen = SCREEN_NONE;
@@ -56,6 +56,7 @@ static unsigned long s_lock_ms = 0;
 static bool s_asleep = false;
 static bool s_dim = false;
 static State s_alert_states[CONFIG_PARAM_COUNT];
+static bool s_smoke_hidden = false;
 
 static void ui_read_status() {
     if (millis() - s_status_ms < UI_STATUS_READ_MS) {
@@ -107,6 +108,9 @@ static Screen ui_wanted_screen() {
     if (surveillance_alarm_active()) {
         return surveillance_phase() == PHASE_DELAY ? SCREEN_DELAY : SCREEN_INTRUSION;
     }
+    if (mq2_gas_detected() && !s_smoke_hidden && s_screen != SCREEN_DISARM) {
+        return SCREEN_SMOKE;
+    }
     if (s_screen == SCREEN_EDIT || (s_screen == SCREEN_DISARM && surveillance_enabled())) {
         return s_screen;
     }
@@ -127,6 +131,8 @@ static void ui_show(Screen screen) {
         screen_edit(s_edit_param);
     } else if (screen == SCREEN_DISARM) {
         screen_disarm();
+    } else if (screen == SCREEN_SMOKE) {
+        screen_smoke();
     } else {
         screen_pin(screen == SCREEN_INTRUSION);
     }
@@ -210,11 +216,15 @@ static void ui_idle_loop(uint8_t events) {
         screen_hold(160 * held_ms / UI_LONG_PRESS_MS, surveillance_enabled());
     } else {
         char footer[28] = "Fum\x82" "e : normal";
-        if (!mq2_ready()) {
+        uint16_t color = COL_MUTED;
+        if (mq2_gas_detected()) {
+            strcpy(footer, "Fum\x82" "e : alerte");
+            color = COL_CRIT;
+        } else if (!mq2_ready()) {
             snprintf(footer, sizeof(footer), "Fum\x82" "e : pr\x82" "chauf. %lu min",
                      (MQ2_PREHEAT_S * 1000UL - millis() + 59999) / 60000);
         }
-        screen_footer(footer, COL_MUTED);
+        screen_footer(footer, color);
     }
     const BoardConfig *config = board_config_get();
     screen_eco(config != nullptr && config->eco_mode);
@@ -302,6 +312,7 @@ static void ui_pin_loop(uint8_t events) {
         long left = UI_DELAY_S + UI_DELAY_LAG_S - static_cast<long>((millis() - s_delay_ms) / 1000);
         screen_countdown(min(UI_DELAY_S, max(0L, left)));
     }
+    screen_smoke_banner(mq2_gas_detected());
     if (s_lock_s > 0) {
         long left = s_lock_s - static_cast<long>((millis() - s_lock_ms) / 1000);
         if (left > 0) {
@@ -337,6 +348,14 @@ static void ui_pin_loop(uint8_t events) {
     } else if ((events & bit(BUTTON_CENTER)) && s_pin_count == 0 && s_screen == SCREEN_DISARM) {
         ui_show(SCREEN_IDLE);
     }
+}
+
+static void ui_smoke_loop(uint8_t events) {
+    if (events & bit(BUTTON_CENTER)) {
+        s_smoke_hidden = true;
+        return;
+    }
+    screen_smoke_value(mq2_value());
 }
 
 static unsigned long ui_sleep_ms() {
@@ -402,6 +421,7 @@ static bool ui_sleep_loop(bool pressed, bool alert, Screen wanted) {
 
 void ui_loop() {
     ui_read_status();
+    s_smoke_hidden = s_smoke_hidden && mq2_gas_detected();
     unsigned long key_ms = s_key_ms;
     uint8_t events = ui_buttons();
     Screen wanted = ui_wanted_screen();
@@ -420,6 +440,8 @@ void ui_loop() {
         ui_idle_loop(events);
     } else if (s_screen == SCREEN_EDIT) {
         ui_edit_loop(events);
+    } else if (s_screen == SCREEN_SMOKE) {
+        ui_smoke_loop(events);
     } else {
         ui_pin_loop(events);
     }

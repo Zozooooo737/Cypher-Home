@@ -55,3 +55,12 @@ void screen_pin_rejected();
 
 // Cadre « Trop d'essais » et « Réessaie dans N s » (E14) sur la saisie ; ligne du décompte redessinée seulement si elle change
 void screen_pin_locked(uint8_t seconds);
+
+// Fumée / gaz (E15) : efface l'écran en fond rouge, puis « FUMÉE », « ou gaz » et « • masquer »
+void screen_smoke();
+
+// Ligne « MQ-2 : N » de l'écran E15, redessinée seulement si la valeur change
+void screen_smoke_value(uint16_t value);
+
+// Bandeau « ALERTE FUMÉE » en bas des écrans PIN (E10, E11, E12), dessiné ou effacé seulement s'il change
+void screen_smoke_banner(bool on);
