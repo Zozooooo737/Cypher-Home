@@ -5,7 +5,7 @@ import json
 import pytest
 import config
 import surveillance
-from config import config_mq2_valid, config_param_valid
+from config import SCREEN_FIELDS, config_mq2_valid, config_param_valid, config_screen_valid
 from db.database import DEFAULT_CONFIG
 
 TEMPERATURE = DEFAULT_CONFIG["params"]["temperature"]
@@ -46,6 +46,34 @@ def test_mq2_valid():
 ])
 def test_mq2_rejected(values):
     assert not config_mq2_valid(values)
+
+
+SCREEN = {field: DEFAULT_CONFIG[field] for field in SCREEN_FIELDS}
+
+
+# Valeurs initiales ; délai maximal, luminosité baissée, mode environnement actif.
+def test_screen_valid():
+    assert config_screen_valid(SCREEN)
+    assert config_screen_valid({"screen_sleep_s": 600, "screen_sleep_mode": "dim", "eco_mode": True})
+
+
+# Dans l'ordre : délai hors liste, booléen, texte et flottant au lieu du délai, mode inconnu, 1 au lieu d'un
+# booléen, champ inconnu.
+@pytest.mark.parametrize("change", [
+    {"screen_sleep_s": 15},
+    {"screen_sleep_s": False},
+    {"screen_sleep_s": "30"},
+    {"screen_sleep_s": 30.0},
+    {"screen_sleep_mode": "dark"},
+    {"eco_mode": 1},
+    {"unknown": 1},
+])
+def test_screen_rejected(change):
+    assert not config_screen_valid({**SCREEN, **change})
+
+
+def test_screen_missing_field():
+    assert not config_screen_valid({"screen_sleep_s": 0, "screen_sleep_mode": "off"})
 
 @pytest.fixture
 def base(monkeypatch):

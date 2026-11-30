@@ -14,7 +14,7 @@ RETENTION_SECONDS = 30 * 24 * 3600
 
 # Document config créé au premier démarrage (valeurs initiales de D7).
 # Pression : sans consigne (affichée seulement) ; gaz : indice de qualité de l'air en % (P6.8), sans critique haut
-# (indice plafonné à 100).
+# (indice plafonné à 100). Écran (P6.6, BONUS) : jamais en veille, veille = écran éteint, mode environnement inactif.
 DEFAULT_CONFIG = {
     "params": {
         "temperature": {"setpoint": 20, "tolerance": 1, "critical_low": 5, "critical_high": 35},
@@ -25,6 +25,9 @@ DEFAULT_CONFIG = {
     "mq2_alert": 3000,
     "mq2_release": 2500,
     "surveillance_enabled": False,
+    "screen_sleep_s": 0,
+    "screen_sleep_mode": "off",
+    "eco_mode": False,
 }
 
 
