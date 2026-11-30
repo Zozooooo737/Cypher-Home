@@ -2,7 +2,7 @@
 
 Système embarqué de surveillance et de consultation à distance d'un logement.
 Projet de Bachelor Informatique (parcours Cybersécurité) à l'ESILV, équipe E200.
-Échéance : 1er décembre 2026.
+Échéance : prototype et démo à présenter en soutenance le 11 décembre 2026.
 
 ## Le projet en bref
 

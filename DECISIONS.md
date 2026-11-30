@@ -6,7 +6,7 @@
 
 ## Périmètre
 - Système de mesure + surveillance + consultation à distance. Aucune régulation ni commande d'équipements.
-- Échéance : 1er décembre 2026.
+- Échéance : prototype et démo à présenter en soutenance le 11 décembre 2026.
 - « Contrôle » : ESSENTIEL = contrôle à distance (dashboard) ; IMPORTANT = contrôle sur le prototype via les boutons physiques.
 - Scénario de démo : connexion au dashboard, lecture des mesures, activation de la surveillance, détection de présence, délai de 10 s, intrusion avec image et buzzer. Alerte fumée MQ-2 en complément si prête.
 - Ordre de réduction du périmètre si le temps manque (du premier retiré au dernier) :
@@ -376,3 +376,4 @@ Légende
 - 2026-11-29 : P7.3 et P7.4 terminées, phase P7 terminée : réglages des consignes, tolérances, seuils critiques et seuils du MQ-2 depuis le dashboard (validation par le serveur, un config_changed par champ, config republiée, modification visible sur la carte) ; graphique d'évolution, journal filtré et fenêtre « Voir tout » (30 jours) ; page à hauteur d'écran à partir de 932 px, pastille de statut avec icône Wi-Fi, mode app sur iOS ; testé par l'étudiant sur PC, iPad et iPhone.
 - 2026-11-30 : P6.3b terminée : PIN saisi aux 5 boutons sur les écrans du délai (compte à rebours) et de l'intrusion, réponse du serveur sur cypherhome/pin (D12 : rejected, ou locked avec l'attente dès le 5e échec), code refusé et blocage décompté à l'écran, reconnexion MQTT suspendue pendant la saisie ; neutralisation et désactivation testées par l'étudiant sur la carte ; 139 tests pytest.
 - 2026-11-30 : P6.5 terminée : interface physique sur l'écran et les 5 boutons (démarrage avec barre du self-test, repos avec en-tête, tuiles et pied mis à jour partiellement, appui long du centre pour armer ou ouvrir la désactivation par PIN) ; lots 1, 2 et 4 testés par l'étudiant sur la carte, lot 3 fait en P6.3b.
+- 2026-11-30 : échéance reportée : prototype et démo présentés en soutenance le 11 décembre 2026 (au lieu du 1er décembre 2026).
