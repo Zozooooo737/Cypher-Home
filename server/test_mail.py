@@ -1,5 +1,5 @@
 # Règles d'envoi des courriels (mail.py, P7.5) : envoi SMTP, base et minuterie remplacés par un état en mémoire ;
-# la minuterie de 20 s est déclenchée à la main.
+# la minuterie de 20 s est déclenchée à la main. Construction du message testée sans envoi.
 from datetime import datetime, timezone
 import pytest
 from bson import ObjectId
@@ -9,12 +9,13 @@ import upload
 JPEG = b"\xff\xd8photo\xff\xd9"
 IMAGE_ID = ObjectId()
 AT = datetime(2026, 11, 30, 13, 5, 0, tzinfo=timezone.utc)
+TIMERS = []
 
 
 class FakeTimer:
     def __init__(self, interval, function, args):
         self.function, self.args, self.cancelled = function, args, False
-        timers.append(self)
+        TIMERS.append(self)
 
     def start(self):
         pass
@@ -26,28 +27,26 @@ class FakeTimer:
         self.function(*self.args)
 
 
-timers = []
-
-
 @pytest.fixture
 def state(monkeypatch):
-    timers.clear()
+    TIMERS.clear()
     st = {"notify": {"intrusion": True, "smoke_gas": False, "critical": False}, "presence": [], "sent": []}
     monkeypatch.setattr(mail, "db_get_config", lambda db: {"notify_email": st["notify"]})
     monkeypatch.setattr(mail, "db_events", lambda db, types, limit: st["presence"])
     monkeypatch.setattr(mail, "db_image", lambda db, image_id: JPEG if image_id == IMAGE_ID else None)
-    monkeypatch.setattr(mail, "mail_send", lambda subject, text, jpeg=None: st["sent"].append((subject, text, jpeg)))
+    monkeypatch.setattr(mail, "mail_send", lambda title, rows, jpeg=None: st["sent"].append((title, rows, jpeg)))
     monkeypatch.setattr(mail.threading, "Timer", FakeTimer)
     monkeypatch.setattr(mail, "intrusion_timer", None)
     return st
 
 
-# Photo déjà rattachée au presence_detected : courriel aussitôt, JPEG en pièce jointe, aucune attente.
+# Photo déjà rattachée au presence_detected : courriel aussitôt, photo jointe sans ligne qui l'annonce, aucune attente.
 def test_intrusion_with_photo(state):
     state["presence"] = [{"type": "presence_detected", "image_id": str(IMAGE_ID)}]
     mail.mail_on_intrusion(None)
-    assert [(s, j) for s, _, j in state["sent"]] == [("Cypher Home : intrusion", JPEG)]
-    assert timers == []
+    (title, rows, jpeg), = state["sent"]
+    assert title == "Intrusion détectée" and jpeg == JPEG and [label for label, _ in rows] == ["Heure (Paris)"]
+    assert TIMERS == []
 
 
 # Photo rattachée après l'intrusion : un seul courriel, avec la photo ; la fin des 20 s n'envoie rien de plus.
@@ -56,16 +55,16 @@ def test_intrusion_photo_later(state):
     mail.mail_on_intrusion(None)
     assert state["sent"] == []
     mail.mail_intrusion_flush(JPEG)
-    timers[0].fire()
-    assert [j for _, _, j in state["sent"]] == [JPEG] and timers[0].cancelled
+    TIMERS[0].fire()
+    assert [j for _, _, j in state["sent"]] == [JPEG] and TIMERS[0].cancelled
 
 
-# Pas de photo en 20 s : courriel sans pièce jointe, « Image indisponible ».
+# Pas de photo en 20 s : courriel sans photo, « image indisponible ».
 def test_intrusion_without_photo(state):
     mail.mail_on_intrusion(None)
-    timers[0].fire()
-    (_, text, jpeg), = state["sent"]
-    assert jpeg is None and "Image indisponible." in text
+    TIMERS[0].fire()
+    (_, rows, jpeg), = state["sent"]
+    assert jpeg is None and ("Photo de détection", "indisponible") in rows
 
 
 # Photo de détection sans intrusion en attente (cas normal : photo reçue pendant le délai) : aucun courriel.
@@ -88,23 +87,23 @@ def test_upload_flushes_detection(state, monkeypatch, kind, sent):
 def test_intrusion_disabled(state):
     state["notify"]["intrusion"] = False
     mail.mail_on_intrusion(None)
-    assert state["sent"] == [] and timers == []
+    assert state["sent"] == [] and TIMERS == []
 
 
-# Seuil critique coché : paramètre, valeur, sens et heure de Paris (UTC+1 en novembre), sans image.
+# Seuil critique coché : paramètre, valeur avec unité, sens et heure de Paris (UTC+1 en novembre), sans image.
 def test_critical_sent(state):
     state["notify"]["critical"] = True
     mail.mail_on_event(None, {"type": "critical", "at": AT, "param": "temperature", "value": 36.2, "details": "high"})
-    (subject, text, jpeg), = state["sent"]
-    assert subject == "Cypher Home : Seuil critique dépassé" and jpeg is None
-    assert text == ("Paramètre : Température\nValeur : 36.2\nSens : au-dessus du seuil\n"
-                    "Heure (Paris) : 30/11/2026 14:05:00")
+    assert state["sent"] == [("Seuil critique dépassé", [
+        ("Paramètre", "Température"), ("Valeur", "36.2 °C"), ("Sens", "au-dessus du seuil critique haut"),
+        ("Heure (Paris)", "30/11/2026 à 14:05:00")], None)]
 
 
 def test_smoke_sent(state):
     state["notify"]["smoke_gas"] = True
     mail.mail_on_event(None, {"type": "smoke_gas", "at": AT, "param": "mq2", "value": 3200})
-    assert state["sent"][0][1] == "Paramètre : Fumée / gaz (MQ-2)\nValeur : 3200\nHeure (Paris) : 30/11/2026 14:05:00"
+    assert state["sent"] == [("Fumée ou gaz détecté", [
+        ("Paramètre", "Fumée / gaz (MQ-2)"), ("Valeur", "3200"), ("Heure (Paris)", "30/11/2026 à 14:05:00")], None)]
 
 
 # Types décochés (valeurs initiales) et événement d'un autre type : aucun courriel.
@@ -112,3 +111,17 @@ def test_smoke_sent(state):
 def test_event_not_sent(state, event_type):
     mail.mail_on_event(None, {"type": event_type, "at": AT, "param": "temperature", "value": 30})
     assert state["sent"] == []
+
+
+# Message : objet, version texte, version HTML (valeurs échappées), logo et photo liés au HTML, photo sous detection.jpg.
+def test_message_built():
+    message = mail.mail_message("Intrusion détectée", [("Heure", "<14:05>")], JPEG)
+    assert message["Subject"] == "Cypher Home : Intrusion détectée"
+    text = message.get_body(("plain",)).get_content()
+    assert "Heure : <14:05>" in text
+    page = message.get_body(("html",))
+    assert "&lt;14:05&gt;" in page.get_content() and 'src="cid:detection"' in page.get_content()
+    assert [part["Content-ID"] for part in message.walk() if part.get_content_maintype() == "image"] == [
+        "<logo>", "<detection>"]
+    image, = [part for part in message.walk() if part.get_content_type() == "image/jpeg"]
+    assert image.get_content() == JPEG and image.get_filename() == "detection.jpg"
