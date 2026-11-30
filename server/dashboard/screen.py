@@ -12,10 +12,9 @@ ECO_VALUES = (5, "off")
 def screen_create(db, client, session_ok, refresh):
     st = {"kept": None}
 
-    # État dit par le texte de l'interrupteur ; mode environnement actif : réglages grisés, valeurs de la carte.
+    # Mode environnement actif : réglages grisés, valeurs de la carte.
     def eco_render():
         on = eco.value
-        eco.set_text("Activé" if on else "Désactivé")
         delay.value, mode.value = ECO_VALUES if on else st["kept"]
         for row, select in ((delay_row, delay), (mode_row, mode)):
             row.classes(add="muted") if on else row.classes(remove="muted")
