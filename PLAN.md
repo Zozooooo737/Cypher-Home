@@ -249,8 +249,9 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Note : étape de la phase P6, placée ici comme P6.3b ; faite avant P8.1, avec le dashboard (lot 3). Critère atteint le 2026-11-29 (procédure du lot 3 conforme : `air_quality_pct` publié et enregistré, LED jaune et `critical` avec `details` = `low` après le gel hydroalcoolique, `back_in_tolerance` ensuite ; 124 tests pytest). Détails dans DECISIONS.md, bloc « Firmware (P6.8) ».
 - [x] **P6.9 Sons des changements d'état et de la surveillance** (IMPORTANT). Validation : un son unique à chaque changement d'état confirmé d'un paramètre, à l'activation et à la désactivation de la surveillance ; aucun son de conformité pendant le délai ou l'intrusion. Dépend de : P6.1, P6.3.
   - Note : étape ajoutée le 2026-11-29 à la demande de l'étudiant, placée ici comme P6.3b ; critère atteint le 2026-11-29 (sons vérifiés à l'oreille sur la carte). Détails dans DECISIONS.md, bloc « Firmware (P6.9) ».
-- [ ] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
+- [x] **P6.2 MQ-2 : lecture, seuil, alerte, buzzer** (IMPORTANT). Validation : dépassement détecté et publié. Dépend de : P6.1.
   - Note : étape de la phase P6, placée ici pour être faite après P8.1 (ordre modifié le 2026-11-28 vu l'échéance ; P6.3 ne dépend pas de P6.2). Buzzer en cas de critique : son unique de P6.9 (2026-11-29), sans bips répétés.
+  - Note : critère atteint le 2026-11-30 (procédure validée sur la carte par l'étudiant : valeur de base après préchauffage, alerte au briquet non allumé avec son, écran fumée et `smoke_gas` publié, retour à la normale avec `smoke_gas_end`, bandeau pendant une saisie du PIN, seuil modifié depuis le dashboard appliqué par la carte). Détails : DECISIONS.md, bloc « Firmware (P6.2) ».
 - [ ] **P8.2 Autres scénarios** (IMPORTANT) : fumée/gaz, perte de communication, commandes contradictoires (distant prioritaire). Dépend de : P8.1.
 - [ ] **P8.3 Critères d'acceptation A1 à A19 retenus** (ESSENTIEL) : tableau avec statut et preuve pour chaque critère (A20, batterie, relève de P11). Dépend de : P8.2.
 
