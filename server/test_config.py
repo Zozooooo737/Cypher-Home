@@ -111,3 +111,24 @@ def test_board_setpoint_refused(base, capsys, param, value):
 def test_board_setpoint_unchanged(base):
     surveillance.surveillance_on_input(None, None, setpoint_input("humidity", 50))
     assert base["writes"] == [] and base["events"] == [] and base["published"] == []
+
+
+# Courriels (P7.5) : seul le champ modifié est écrit sous notify_email, un config_changed, config republiée.
+def test_notify_saved(base):
+    values = {"intrusion": True, "smoke_gas": True, "critical": False}
+    assert config.config_save(None, None, "notify_email", values, "dashboard")
+    assert base["writes"] == [{"notify_email.smoke_gas": True}]
+    assert [(e["source"], e["param"], e["details"]) for e in base["events"]] == [
+        ("dashboard", "notify_email", {"field": "smoke_gas", "old": False, "new": True})]
+    assert base["published"] == [True]
+
+
+# Dans l'ordre : 1 au lieu d'un booléen, type manquant, type inconnu.
+@pytest.mark.parametrize("values", [
+    {"intrusion": 1, "smoke_gas": False, "critical": False},
+    {"intrusion": True, "smoke_gas": False},
+    {"intrusion": True, "smoke_gas": False, "critical": False, "other": True},
+])
+def test_notify_rejected(base, values):
+    assert not config.config_save(None, None, "notify_email", values, "dashboard")
+    assert base["writes"] == [] and base["events"] == []
