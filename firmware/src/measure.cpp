@@ -6,17 +6,47 @@
 #include "self_test.h"
 #include "conformity.h"
 #include "board_config.h"
+#include "surveillance.h"
+#include "components/buzzer.h"
 #include "components/bme680.h"
 #include "components/mq2.h"
 #include "components/mqtt.h"
 #include "components/wifi.h"
 
 constexpr char MEASURES_TOPIC[] = "cypherhome/measures";
+constexpr char EVENTS_TOPIC[] = "cypherhome/events";
 
 static unsigned long s_last_ms = 0;
 static bool s_time_synced = false;
 static float s_values[CONFIG_PARAM_COUNT];
 static bool s_has_values = false;
+
+static void measure_smoke(uint16_t raw) {
+    bool before = mq2_gas_detected();
+    mq2_update(raw);
+    bool detected = mq2_gas_detected();
+    if (detected == before) {
+        return;
+    }
+    if (!surveillance_alarm_active()) {
+        buzzer_melody(detected ? SOUND_SMOKE : SOUND_BACK_OK);
+    }
+    char utc[21];
+    if (!wifi_utc_iso(utc, sizeof(utc))) {
+        return;
+    }
+    JsonDocument doc;
+    doc["at"] = utc;
+    doc["type"] = detected ? "smoke_gas" : "smoke_gas_end";
+    doc["param"] = "mq2";
+    doc["value"] = raw;
+    if (detected) {
+        doc["details"] = String("seuil ") + board_config_get()->mq2_alert;
+    }
+    char payload[128];
+    serializeJson(doc, payload);
+    mqtt_publish(EVENTS_TOPIC, payload);
+}
 
 void measure_loop() {
     if (millis() - s_last_ms < MEASURE_PERIOD_MS) {
@@ -25,7 +55,7 @@ void measure_loop() {
     s_last_ms = millis();
 
     uint16_t mq2_raw = mq2_read();
-    mq2_update(mq2_raw);
+    measure_smoke(mq2_raw);
     Bme680Data data;
     if (!bme680_read(data)) {
         return;

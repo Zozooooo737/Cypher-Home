@@ -4,6 +4,7 @@
 #include "config.h"
 #include "pins.h"
 #include "self_test.h"
+#include "board_config.h"
 
 constexpr int MQ2_ADC_RESOLUTION_BITS = 14;
 constexpr uint8_t MQ2_SAMPLE_COUNT = 16;
@@ -11,6 +12,7 @@ constexpr uint8_t MQ2_SAMPLE_COUNT = 16;
 static bool s_ready = false;
 static uint8_t s_above_count = 0;
 static bool s_gas_detected = false;
+static uint16_t s_value = 0;
 
 bool mq2_setup() {
     analogReadResolution(MQ2_ADC_RESOLUTION_BITS);
@@ -26,11 +28,16 @@ uint16_t mq2_read() {
 }
 
 void mq2_update(uint16_t value) {
+    s_value = value;
+    const BoardConfig *config = board_config_get();
+    if (config == nullptr) {
+        return;
+    }
     if (s_gas_detected) {
-        s_gas_detected = value >= MQ2_ALERT_END_THRESHOLD;
+        s_gas_detected = value >= config->mq2_release;
         s_above_count = 0;
     } else if (mq2_ready()) {
-        s_above_count = value > MQ2_ALERT_THRESHOLD ? s_above_count + 1 : 0;
+        s_above_count = value > config->mq2_alert ? s_above_count + 1 : 0;
         s_gas_detected = s_above_count >= MQ2_ALERT_CONFIRM_SAMPLES;
     }
 }
@@ -42,6 +49,10 @@ bool mq2_ready() {
 
 bool mq2_gas_detected() {
     return s_gas_detected;
+}
+
+uint16_t mq2_value() {
+    return s_value;
 }
 
 bool mq2_test() {

@@ -32,13 +32,15 @@ constexpr unsigned int SURVEILLANCE_ALARM_HZ = 2000;
 // Suites de notes {fréquence en Hz, durée en ms} terminées par {0, 0} ; une fréquence de 0 est un silence.
 // Retour à conforme : arpège montant do, mi, sol ; critique -> hors tolérance : deux notes montantes ;
 // conforme -> hors tolérance : deux notes descendantes ; -> critique : trois bips aigus ; activation : sol puis do aigu ;
-// désactivation (PIN juste, neutralisation comprise) : do aigu puis sol.
+// désactivation (PIN juste, neutralisation comprise) : do aigu puis sol ; alerte fumée (P6.2) : trois alternances aiguë, grave
+// (fin de l'alerte : SOUND_BACK_OK).
 constexpr uint16_t SOUND_BACK_OK[][2] = {{1047, 90}, {1319, 90}, {1568, 180}, {0, 0}};
 constexpr uint16_t SOUND_LESS_CRITICAL[][2] = {{988, 150}, {1319, 200}, {0, 0}};
 constexpr uint16_t SOUND_OUT[][2] = {{1319, 150}, {988, 300}, {0, 0}};
 constexpr uint16_t SOUND_CRITICAL[][2] = {{2637, 70}, {0, 50}, {2637, 70}, {0, 50}, {2637, 70}, {0, 0}};
 constexpr uint16_t SOUND_ARMED[][2] = {{1568, 100}, {2093, 250}, {0, 0}};
 constexpr uint16_t SOUND_DISARMED[][2] = {{2093, 100}, {1568, 250}, {0, 0}};
+constexpr uint16_t SOUND_SMOKE[][2] = {{2349, 150}, {1760, 150}, {2349, 150}, {1760, 150}, {2349, 150}, {1760, 300}, {0, 0}};
 
 
 // BME680 : adresse I2C (SDO relié à GND)
@@ -49,13 +51,10 @@ constexpr uint8_t BME680_I2C_ADDRESS = 0x76;
 constexpr float GAS_REF_OHM = 462823.0f;
 
 
-// MQ-2 : seuils sur l'échelle de mq2_read() (0 à 16383), tirés du démarrage à froid du 2026-11-08 (P1.3).
-// Préchauffage : aucune alerte avant MQ2_PREHEAT_S depuis la mise sous tension.
+// MQ-2 : préchauffage tiré du démarrage à froid du 2026-11-08 (P1.3) ; aucune alerte avant MQ2_PREHEAT_S depuis la mise sous tension.
 constexpr uint32_t MQ2_PREHEAT_S = 300;
 
-// Alerte au-dessus de MQ2_ALERT_THRESHOLD sur N échantillons consécutifs ; fin sous MQ2_ALERT_END_THRESHOLD.
-constexpr uint16_t MQ2_ALERT_THRESHOLD = 3000;
-constexpr uint16_t MQ2_ALERT_END_THRESHOLD = 2500;
+// Alerte au-dessus de mq2_alert (config reçue) sur N échantillons consécutifs ; fin sous mq2_release.
 constexpr uint8_t MQ2_ALERT_CONFIRM_SAMPLES = 2;
 
 
@@ -86,6 +85,7 @@ constexpr uint16_t COL_CARD = 0x10C4;
 constexpr uint16_t COL_BORDER = 0x2166;
 constexpr uint16_t COL_SELECT = 0x31A7;
 constexpr uint16_t COL_TEXT = 0xE77E;
+constexpr uint16_t COL_TEXT2 = 0xCE9B;
 constexpr uint16_t COL_MUTED = 0x8CB3;
 constexpr uint16_t COL_OFF = 0x6BB0;
 constexpr uint16_t COL_BLUE = 0x1B7D;
