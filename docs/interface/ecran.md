@@ -174,7 +174,9 @@ Cadre `fillRect(10, 70, 140, 28, COL_CARD)` + bordure 1 px `COL_CRIT` ; « Code 
 Cadre `fillRect(10, 66, 140, 36, COL_CARD)` + bordure 1 px `COL_CRIT` ; « Trop d'essais » taille 1 centré y = 72 `COL_CRIT` ; « Réessaie dans N s » taille 1 centré y = 86 `COL_TEXT`. N = `wait` reçu, décompté par la carte chaque seconde (zone de la ligne redessinée). Touches du PIN ignorées. À 0 : retour à la saisie. Le délai et l'intrusion continuent (P5.2).
 
 ### E15 : fumée / gaz (seulement si P6.2 est faite)
-Fond `COL_CRIT_FILL` ; « FUMÉE » taille 3 centré y = 24 `COL_TEXT` ; « ou gaz » taille 2 centré y = 54 `COL_TEXT2` ; « MQ-2 : N » taille 1 centré y = 84 `COL_TEXT2` ; « • masquer » taille 1 centré y = 110 `COL_TEXT2`.
+Fond `COL_CRIT_FILL` ; « FUMÉE » taille 3 centré y = 24 `COL_TEXT` ; « ou gaz » taille 2 centré y = 54 `COL_TEXT2` ; « MQ-2 : N » taille 1 centré y = 84 `COL_TEXT2` ; « • masquer » taille 1 centré y = 110 `COL_TEXT2`. Masqué jusqu'à la fin de l'alerte ; le pied du repos affiche alors « Fumée : alerte ».
+
+Bandeau fumée sur E10, E11 et E12 (P6.2) : `fillRect(0, 114, 160, 14, COL_CRIT_FILL)`, « ALERTE FUMÉE » taille 1 centré y = 117 `COL_TEXT` ; effacé (`COL_BG`) à la fin de l'alerte. La saisie garde l'écran.
 
 ## 6. Boutons par écran
 
@@ -198,7 +200,7 @@ Détection sur front d'appui (anti-rebond de 20 ms existant). Le centre se déci
 
 ## 7. Transitions
 
-Priorité d'affichage : E11 intrusion > E10 délai > E15 fumée > E12 / E5 > repos.
+Priorité d'affichage : E11 intrusion > E10 délai > E12 > E15 fumée > E5 > repos (E10, E11, E12 : bandeau fumée, P6.2).
 
 | Événement | Transition |
 |---|---|
@@ -215,7 +217,7 @@ Priorité d'affichage : E11 intrusion > E10 délai > E15 fumée > E12 / E5 > rep
 | Config reçue | tuiles mises à jour (état, « Sans cons. ») ; E5 fermé si son paramètre a changé |
 | Mesure (5 s) | tuiles mises à jour si besoin |
 | Passage hors ligne | en-tête mis à jour ; E5 et E7 → E3 |
-| Alerte MQ-2 (P6.2) | → E15 si aucun écran prioritaire ; fin d'alerte → écran précédent |
+| Alerte MQ-2 (P6.2) | → E15 si aucun écran prioritaire, sinon bandeau ; fin d'alerte → repos |
 
 ## 8. Messages MQTT
 
