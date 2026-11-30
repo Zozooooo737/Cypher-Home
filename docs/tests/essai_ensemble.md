@@ -24,6 +24,8 @@ Réserve : essai de 4 min 45 s environ (10 passes) au lieu des 10 min prévues ;
 
 ## Câblage testé
 
+Câblage courant modifié le 2026-11-30 : voir `pins.h`.
+
 Câblage testé le 2026-11-10. Proposition d'affectation soumise à D3 (non validée).
 
 | Broche de la carte | Composant | Broche officielle | Bus ou fonction | Remarque |

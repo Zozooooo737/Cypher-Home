@@ -32,8 +32,8 @@
 - Débit série de test : 460800 bauds (`SERIAL_BAUD` dans `config.h`, à garder égal à `DEFAULT_BAUD` de `serial_monitor.py`). Le plus rapide des trois essayés (115200, 230400, 460800). Canal provisoire de la phase P1, sans lien avec D4.
 - BME680 en I2C (D1) : module Joy-IT SEN-BME680, adresse 0x76 (SDO relié à GND), bus I2C partagé avec la caméra (broches SDA/SCL de la carte). Le bus SPI reste réservé à la caméra et à l'écran. Alimentation VIN sur 5V (câblage du manuel Joy-IT) ; 3Vo et CS non connectés. Bibliothèque Adafruit BME680 2.0.6 (Adafruit BusIO 1.17.4, Adafruit Unified Sensor 1.1.15) via lib_deps ; résistance du gaz brute, sans BSEC (pas d'indice IAQ).
 - MQ-2 (P1.3) : VCC sur 5V, A0 sur A0, D0 non connectée. Lecture de A0 par l'ADC en 14 bits (0 à 16383), moyenne de 16 lectures, sans bibliothèque. Préchauffage fixe de 300 s après la mise sous tension (aucune alerte avant). Alerte au-dessus de 3000 sur 2 échantillons consécutifs, fin sous 2500 (`config.h`). Seuil absolu retenu plutôt qu'un seuil relatif à une référence glissante : sur le log du 2026-11-08, la référence était en retard au passage en prêt et l'alerte restait bloquée après le gaz. Valeurs tirées de deux enregistrements du 2026-11-08 ; si l'air normal dérive vers le seuil, plan B : seuil relatif (PLAN.md, risques).
-- Écran ST7735S (P1.4) : bibliothèque Adafruit ST7735 and ST7789 Library 1.12.0 + Adafruit GFX Library 1.13.0 via lib_deps (Adafruit seesaw Library 1.7.9 et SD 1.3.0 figées : déclarées par la bibliothèque, non utilisées). Variante INITR_BLACKTAB (ordre des couleurs correct sur la carte), décalage de 2 colonnes et 1 ligne, rotation 3 (paysage 160x128), réglages dans `config.h`. VCC et BLK sur 3.3V (rétroéclairage toujours allumé). SCL, SDA, RES, DC et CS reliés directement à la carte, sans adaptation de niveaux (choix de l'étudiant, voir la remarque de D3) ; SPI à 4 MHz après l'initialisation (la bibliothèque envoie l'initialisation à sa vitesse par défaut). Bus SPI partagé avec la caméra, CS des deux périphériques à HIGH au début de `setup()`. Broches (D3) : CS D7, RES D8, DC D9.
-- LED, boutons, buzzer (P1.5) : 4 LED commandées par un registre à décalage 74HC595 en logiciel (`shiftOut`, MSBFIRST), sans le bus SPI matériel partagé par la caméra et l'écran ; SER A1, RCLK A2, SRCLK A3, OE à GND, SRCLR au 5V ; LED rouge QB (bit 1), bleue QC (bit 2), jaune QD (bit 3), orange QE (bit 4), une résistance de 270 Ω par LED. 5 boutons en `INPUT_PULLUP` (appuyé = LOW), patte A1 sur la broche de la carte et B2 à GND, anti-rebond de 20 ms (`config.h`) : centre D2, droite D3, gauche D4, haut D5, bas D6. Buzzer passif SVM06N sur D0 avec `tone()` (non bloquant dans le cœur Renesas 1.6.0) ; D0 est le RX de `Serial1`, qui ne doit jamais être initialisé.
+- Écran ST7735S (P1.4) : bibliothèque Adafruit ST7735 and ST7789 Library 1.12.0 + Adafruit GFX Library 1.13.0 via lib_deps (Adafruit seesaw Library 1.7.9 et SD 1.3.0 figées : déclarées par la bibliothèque, non utilisées). Variante INITR_BLACKTAB (ordre des couleurs correct sur la carte), décalage de 2 colonnes et 1 ligne, rotation 3 (paysage 160x128), réglages dans `config.h`. VCC sur 3.3V, BLK sur D6 depuis le 2026-11-30 (HIGH dès `display_setup()` ; BLK sur 3.3V avant). SCL, SDA, RES, DC et CS reliés directement à la carte, sans adaptation de niveaux (choix de l'étudiant, voir la remarque de D3) ; SPI à 4 MHz après l'initialisation (la bibliothèque envoie l'initialisation à sa vitesse par défaut). Bus SPI partagé avec la caméra, CS des deux périphériques à HIGH au début de `setup()`. Broches (D3) : CS D7, RES D8, DC D9, BLK D6.
+- LED, boutons, buzzer (P1.5) : 4 LED commandées par un registre à décalage 74HC595 en logiciel (`shiftOut`, MSBFIRST), sans le bus SPI matériel partagé par la caméra et l'écran ; SER A1, RCLK A2, SRCLK A3, OE à GND, SRCLR au 5V ; LED rouge QB (bit 1), bleue QC (bit 2), jaune QD (bit 3), orange QE (bit 4), une résistance de 270 Ω par LED. 5 boutons en `INPUT_PULLUP` (appuyé = LOW), patte A1 sur la broche de la carte et B2 à GND, anti-rebond de 20 ms (`config.h`) : centre D1, droite D2, gauche D3, haut D4, bas D5 (décalés d'un cran le 2026-11-30 ; D1 est le TX de `Serial1`, jamais initialisé). Buzzer passif SVM06N sur D0 avec `tone()` (non bloquant dans le cœur Renesas 1.6.0) ; D0 est le RX de `Serial1`, qui ne doit jamais être initialisé.
 - Bibliothèque KiCad (P3.1) : hardware/kicad/CypherHome.kicad_sym, bibliothèque spécifique au projet, 15 symboles (un par composant ; LED partagée par les 4 LED, BUTTON par les 5 boutons, R 270 pour les résistances ; AK50X50 = cellule et DFR0579 = module de la SunFlower). Le symbole de la carte a les noms de broches de son modèle d'origine ; correspondances dans CONTEXTE_TECHNIQUE.md. Limites : empreintes non terminées ; plusieurs champs Footprint contiennent du texte libre ou une empreinte absente du projet (Registre, Solaire, Alimentation, LIPO 3,7 V 5000 mAh, 1825910-3:TE_1825910-3, ABX00087:MODULE_ABX00087), avertissements ERC attendus en P3.2 ; broche USB Charge IN absente du symbole DFR0579.
 - Interrupteur général (D10) : aucun interrupteur en mode USB-C (le prototype s'éteint en débranchant le câble) ; le DS12A est réservé au mode batterie (P11, BONUS), position exacte à fixer avec D6. Continuité du DS12A vérifiée : Borne 1 et Borne 2 reliées sur ON (2026-11-12), aucune continuité sur OFF (2026-11-13).
 - Schéma de câblage (P3.2) : `hardware/kicad/cypher-home.kicad_sch` (une feuille A4) et son export `hardware/kicad/cypher-home.pdf` ; connexions par étiquettes aux noms de `pins.h` (bus : I2C_SDA, I2C_SCL, SPI_MOSI, SPI_MISO, SPI_SCK) ; symboles d'alimentation +5V, +3V3, GND de la bibliothèque standard de KiCad, avec PWR_FLAG (5V et 3.3V fournis par la carte) ; hors schéma : DS12A, LiPo, SunFlower, convertisseur (P11). Revue contre la matrice : `docs/compatibilite.md`.
@@ -108,7 +108,7 @@ Validée par l'étudiant le 2026-11-12, d'après `firmware/include/pins.h` et le
 | ST7735S | RES | D8 | relié directement |
 | ST7735S | DC | D9 | relié directement |
 | ST7735S | CS | D7 | CS de l'écran, relié directement ; mis à HIGH au début de `setup()` |
-| ST7735S | BLK | 3.3V | rétroéclairage toujours allumé |
+| ST7735S | BLK | D6 | rétroéclairage : HIGH = allumé, LOW = éteint ; HIGH dès `display_setup()` (pas de PWM pour l'instant) |
 | ST7735S | SCL, SDA, RES, DC, CS | D13, D11, D8, D9, D7 | **Remarque** : signaux 5 V directs (4,57 V mesurés sur CS le 2026-11-12), au-dessus de la limite absolue VDDI + 0,3 V de la datasheet ST7735S (`hardware/datasheets/ST7735S.pdf`, p. 28) si le module n'a pas de circuit tampon [H] ; aucun diviseur : choix de l'étudiant, écran fonctionnel sur des essais de plusieurs heures |
 | 74HC595 | VCC | 5V | confirmé au câblage le 2026-11-13 (P3.3) |
 | 74HC595 | GND | GND | |
@@ -119,17 +119,17 @@ Validée par l'étudiant le 2026-11-12, d'après `firmware/include/pins.h` et le
 | 74HC595 | SRCLR | 5V | registre jamais remis à zéro |
 | 74HC595 | QB, QC, QD, QE | aucune | LED rouge, bleue, jaune, orange (bits 1 à 4), chacune en série avec 270 Ω vers GND |
 | 74HC595 | QA, QF, QG, QH, QH' | non connectées | |
-| Boutons | A1 (centre) | D2 | `INPUT_PULLUP`, appuyé = LOW ; validation du PIN |
-| Boutons | A1 (droite) | D3 | `INPUT_PULLUP` |
-| Boutons | A1 (gauche) | D4 | `INPUT_PULLUP` |
-| Boutons | A1 (haut) | D5 | `INPUT_PULLUP` |
-| Boutons | A1 (bas) | D6 | `INPUT_PULLUP` |
+| Boutons | A1 (centre) | D1 | `INPUT_PULLUP`, appuyé = LOW ; validation du PIN |
+| Boutons | A1 (droite) | D2 | `INPUT_PULLUP` |
+| Boutons | A1 (gauche) | D3 | `INPUT_PULLUP` |
+| Boutons | A1 (haut) | D4 | `INPUT_PULLUP` |
+| Boutons | A1 (bas) | D5 | `INPUT_PULLUP` |
 | Boutons | B2 (×5) | GND | A2 et B1 non câblées |
 | SVM06N (buzzer) | Signal | D0 | `tone()` ; D0 est le RX de `Serial1`, jamais initialisé |
 | SVM06N (buzzer) | V+ | 5V | |
 | SVM06N (buzzer) | GND | GND | |
 
-- Libres : D1 (TX de `Serial1`), A4 et A5 en analogique (occupées par SDA et SCL), connecteur Qwiic (`Wire1`, 3,3 V). Le Wi-Fi passe par l'ESP32-S3 interne, sans broche des connecteurs.
+- Libres : aucune broche numérique (D1 : boutons, TX de `Serial1` jamais initialisé), A4 et A5 en analogique (occupées par SDA et SCL), connecteur Qwiic (`Wire1`, 3,3 V). Le Wi-Fi passe par l'ESP32-S3 interne, sans broche des connecteurs.
 - Hors table : interrupteur DS12A et chemin d'alimentation (D10), batterie et solaire (D6).
 
 ### Modèle de données (D7)
@@ -386,3 +386,4 @@ Légende
 - 2026-11-30 : P6.3b terminée : PIN saisi aux 5 boutons sur les écrans du délai (compte à rebours) et de l'intrusion, réponse du serveur sur cypherhome/pin (D12 : rejected, ou locked avec l'attente dès le 5e échec), code refusé et blocage décompté à l'écran, reconnexion MQTT suspendue pendant la saisie ; neutralisation et désactivation testées par l'étudiant sur la carte ; 139 tests pytest.
 - 2026-11-30 : P6.5 terminée : interface physique sur l'écran et les 5 boutons (démarrage avec barre du self-test, repos avec en-tête, tuiles et pied mis à jour partiellement, appui long du centre pour armer ou ouvrir la désactivation par PIN) ; lots 1, 2 et 4 testés par l'étudiant sur la carte, lot 3 fait en P6.3b.
 - 2026-11-30 : échéance reportée : prototype et démo présentés en soutenance le 11 décembre 2026 (au lieu du 1er décembre 2026).
+- 2026-11-30 : câblage modifié : boutons décalés sur D1 à D5 (D1 = TX de `Serial1`, jamais initialisé), BLK de l'écran sur D6 (HIGH au démarrage, sans PWM). Constaté sur le module : BLK à GND = écran éteint, BLK non connecté ou haut (3,3 V ou 5 V) = allumé ; transistor et tirage sur le module [H : déduit, schéma du module non vérifié], courant de BLK non mesuré. `pins.h`, `display_setup()` et la table D3 mis à jour ; schéma KiCad à mettre à jour.

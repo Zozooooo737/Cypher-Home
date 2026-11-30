@@ -23,6 +23,8 @@ Aucun composant chaud pendant les essais (vérifié au toucher).
 
 ## Câblage testé
 
+Câblage courant modifié le 2026-11-30 : voir `pins.h`.
+
 | Broche du composant (nom officiel) | Broche de la carte | Remarque |
 |---|---|---|
 | GND | GND | |

@@ -21,6 +21,8 @@
 
 ## Câblage testé
 
+Câblage courant modifié le 2026-11-30 : voir `pins.h`.
+
 | Bouton (rôle)       | Patte A1 | Patte B2 |
 | ------------------- | -------- | -------- |
 | Centre (validation) | D2       | GND      |

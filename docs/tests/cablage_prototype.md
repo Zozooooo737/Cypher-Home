@@ -18,6 +18,8 @@ Complète, sans les répéter : l'affectation broche par broche (table D3 de `DE
 
 ## Raccordements fixes (sans signal du firmware)
 
+Câblage courant modifié le 2026-11-30 : voir `pins.h`.
+
 | Composant | Broche | Reliée à | Rôle |
 |---|---|---|---|
 | 74HC595 | OE | GND | sorties toujours actives |
