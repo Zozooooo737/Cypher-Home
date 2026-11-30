@@ -21,6 +21,15 @@ def test_valid():
     validate(VALID)
 
 
+# Messages fumée publiés par la carte (P6.2) : valeur brute entière, seuil dans details.
+@pytest.mark.parametrize("message", [
+    {"at": "2026-11-30T10:00:00Z", "type": "smoke_gas", "param": "mq2", "value": 3412, "details": "seuil 3000"},
+    {"at": "2026-11-30T10:01:00Z", "type": "smoke_gas_end", "param": "mq2", "value": 2310},
+])
+def test_smoke_valid(message):
+    validate(message)
+
+
 def test_optional_fields_absent():
     validate({"at": "2026-11-27T10:00:00+00:00", "type": "presence_detected"})
 
