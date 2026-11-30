@@ -187,7 +187,7 @@ button{font-family:inherit;cursor:pointer}
 .photo-card{width:848px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:16px 24px 24px;display:flex;flex-direction:column;gap:12px}
 .photo-head{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700}
 .photo-image{width:100%;aspect-ratio:4/3;border-radius:12px}
-.retake{align-self:flex-end}
+.retake{align-self:center}
 .set-card{width:460px;max-width:calc(100vw - 32px)!important;box-sizing:border-box;background:#161b22;border:1px solid #30363d;border-radius:20px!important;padding:18px 20px 20px;display:flex;flex-direction:column;gap:16px}
 .set-head{display:flex;align-items:center;justify-content:space-between}
 .set-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
@@ -221,11 +221,14 @@ button{font-family:inherit;cursor:pointer}
 .aside{flex:1 1 300px;min-width:0;position:relative}
 .journal{position:absolute;inset:0 0 60px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .settings-btn{position:absolute;left:0;right:0;bottom:0}
-.screen-card .set-row{flex-wrap:wrap}
+.screen-card .set-label{flex:1;min-width:0}
 .set-row.muted{opacity:.45}
 .set-select{width:200px}
 .set-select .q-field__control{min-height:44px;border-radius:10px;background:#21262d}
 .set-select .q-field__native{color:#e6edf3;font-size:15px;font-weight:600}
+.set-menu{background:#161b22!important;border:1px solid #30363d;border-radius:12px!important;padding:4px;box-shadow:0 8px 24px rgba(1,4,9,.6)!important}
+.set-menu .q-item{min-height:40px;border-radius:8px;color:#c9d1d9;font-size:15px}
+.set-menu .q-item--active{background:#30363d;color:#e6edf3;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #30363d;background:transparent;color:#8b949e;font-size:12px}
 .chip.on{background:#30363d;color:#e6edf3;font-weight:600}
@@ -261,6 +264,7 @@ button{font-family:inherit;cursor:pointer}
 .set-foot{flex-direction:column-reverse;align-items:stretch}
 .set-buttons{display:grid;grid-template-columns:1fr 1fr;margin-left:0}
 .set-remove{align-self:center}
+.set-select{width:132px}.screen-card .set-label{font-size:14px}
 .surv{height:174px;padding:16px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
 .surv .signals{top:12px;right:12px;gap:8px}
 .surv-main{gap:12px}.surv-icon{width:44px;height:44px;border-radius:12px;font-size:22px}

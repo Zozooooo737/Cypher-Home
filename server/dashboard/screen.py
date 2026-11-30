@@ -65,13 +65,13 @@ def screen_create(db, client, session_ok, refresh):
                     ui.icon("sym_o_bedtime").style("color:#c9d1d9")
                     ui.label("Mise en veille après")
                 delay = ui.select({s: sleep_text(s).capitalize() for s in SLEEP_DELAYS}).props(
-                    "outlined dense options-dark").classes("set-select")
+                    "outlined dense options-dark popup-content-class=set-menu behavior=menu").classes("set-select")
             with ui.element("div").classes("set-row") as mode_row:
                 with ui.element("span").classes("set-label"):
                     ui.icon("sym_o_brightness_low").style("color:#c9d1d9")
                     ui.label("En veille")
                 mode = ui.select({key: name.capitalize() for key, name in SLEEP_MODE_NAMES.items()}).props(
-                    "outlined dense options-dark").classes("set-select")
+                    "outlined dense options-dark popup-content-class=set-menu behavior=menu").classes("set-select")
         with ui.element("div").classes("set-foot"):
             with ui.element("div").classes("set-buttons"):
                 with ui.element("button").classes("btn btn-ghost").on("click", dialog.close):

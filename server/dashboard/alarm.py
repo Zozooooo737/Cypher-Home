@@ -154,11 +154,11 @@ def alarm_create(db, client, session_ok, refresh):
         else:
             thumb_set(card_thumb, None)
         st["waiting"] = card_thumb["text"].text == WAITING_TEXT
-        # Bouton Photo remplacé par le cadre d'attente ou la vignette ; désactivé hors de l'état inactif ou hors ligne.
+        # Bouton Photo affiché seulement à l'état inactif, hors cadre d'attente ou vignette ; désactivé hors ligne.
         manual_shown = manual_set(state)
         st["manual_wait"] = st["asked_at"] is not None and card_thumb["text"].text == WAITING_TEXT
-        photo_btn.set_visibility(not manual_shown)
-        if state == "inactive" and st["board"] == "online":
+        photo_btn.set_visibility(state == "inactive" and not manual_shown)
+        if st["board"] == "online":
             photo_btn.props(remove="disabled")
         else:
             photo_btn.props("disabled")
