@@ -31,7 +31,8 @@ LOOKS = {
 PHOTO_TITLES = {"surveillance_on": "Photo d'activation", "presence_detected": "Image de détection"}
 FIELD_NAMES = {"setpoint": "consigne", "tolerance": "tolérance", "critical_low": "critique bas",
                "critical_high": "critique haut", "mq2_alert": "seuil d'alerte", "mq2_release": "fin d'alerte",
-               "screen_sleep_s": "veille", "screen_sleep_mode": "en veille", "eco_mode": "mode environnement"}
+               "screen_sleep_s": "veille", "screen_sleep_mode": "en veille", "eco_mode": "mode environnement",
+               "intrusion": "courriel intrusion", "smoke_gas": "courriel fumée / gaz", "critical": "courriel seuil critique"}
 DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
 MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
           "novembre", "décembre")
@@ -41,9 +42,9 @@ def number(value):
     return "—" if value is None else fmt(value)
 
 
-# Valeur d'un réglage dans le journal ; réglages de l'écran en mots (P6.6).
+# Valeur d'un réglage dans le journal ; réglages de l'écran (P6.6) et courriels (P7.5) en mots.
 def setting_text(field, value):
-    if field == "eco_mode":
+    if type(value) is bool:
         return "activé" if value else "désactivé"
     if field == "screen_sleep_mode":
         return SLEEP_MODE_NAMES.get(value, "—")
@@ -184,7 +185,7 @@ def chart_create(db):
 
 # Journal : derniers événements du filtre choisi (relus à chaque rafraîchissement de 5 s, liste refaite seulement
 # s'ils ont changé) ; « Voir tout » : 30 jours regroupés par jour, 50 de plus à chaque « Plus anciens ».
-# Bouton « Paramètres » sous le journal : fenêtre « Écran » (P6.6).
+# Bouton « Paramètres » sous le journal : fenêtre « Paramètres » (écran P6.6, courriels P7.5).
 def journal_create(db, photo_open, settings_open):
     st = {"filter": "Tous", "all_filter": "Tous", "shown": None, "loaded": []}
 

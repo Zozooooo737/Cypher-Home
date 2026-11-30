@@ -156,7 +156,7 @@ def home_page(request, db, client):
             chart_create(db)
         screen_open = screen_create(db, client, session_ok, refresh)
 
-        # Fenêtre « Écran » ouverte avec la dernière config lue (rien avant la 1re lecture).
+        # Fenêtre « Paramètres » ouverte avec la dernière config lue (rien avant la 1re lecture).
         def on_settings():
             if data["config"] is not None:
                 screen_open(data["config"])

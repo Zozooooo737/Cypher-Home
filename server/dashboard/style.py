@@ -223,6 +223,7 @@ button{font-family:inherit;cursor:pointer}
 .settings-btn{position:absolute;left:0;right:0;bottom:0}
 .screen-card .set-label{flex:1;min-width:0}
 .set-row.muted{opacity:.45}
+.set-section{font-size:13px;font-weight:600;color:#8b949e;margin-bottom:-8px}
 .set-select{width:200px}
 .set-select .q-field__control{min-height:44px;border-radius:10px;background:#21262d}
 .set-select .q-field__native{color:#e6edf3;font-size:15px;font-weight:600}
@@ -342,6 +343,8 @@ def event_title(event):
         return f"{param} critique · {sense}"
     if event["type"] == "config_changed" and event.get("param") == "screen":
         return "Réglage de l'écran modifié"
+    if event["type"] == "config_changed" and event.get("param") == "notify_email":
+        return "Courriels d'alerte modifiés"
     return EVENT_TITLES[event["type"]].format(param=param)
 
 
