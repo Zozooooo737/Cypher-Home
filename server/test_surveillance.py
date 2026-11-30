@@ -51,6 +51,8 @@ def base(monkeypatch):
     monkeypatch.setattr(surveillance, "pin_locked_until", 0.0)
     monkeypatch.setattr(surveillance, "phase", "idle")
     monkeypatch.setattr(surveillance, "delay_timer", None)
+    # Courriels testés dans test_mail.py.
+    monkeypatch.setattr(surveillance, "mail_on_intrusion", lambda db: None)
     return fake
 
 
@@ -335,15 +337,17 @@ class FakeMessage:
         self.payload = payload
 
 
-# Aiguillage de cypherhome/events : seul un presence_detected valide démarre le délai.
-@pytest.mark.parametrize("payload, started", [
-    (b'{"at":"2026-11-28T12:00:00Z","type":"presence_detected"}', True),
-    (b'{"at":"2026-11-28T12:00:00Z","type":"critical","param":"temperature","value":36}', False),
-    (b'{"at":"2026-11-28T12:00:00","type":"presence_detected"}', False),
+# Aiguillage de cypherhome/events : seul un presence_detected valide démarre le délai ; les autres événements
+# valides passent par les règles de courriel (P7.5).
+@pytest.mark.parametrize("payload, calls_expected", [
+    (b'{"at":"2026-11-28T12:00:00Z","type":"presence_detected"}', ["delay"]),
+    (b'{"at":"2026-11-28T12:00:00Z","type":"critical","param":"temperature","value":36}', ["mail"]),
+    (b'{"at":"2026-11-28T12:00:00","type":"presence_detected"}', []),
 ])
-def test_events_route_presence_to_delay(monkeypatch, client, payload, started):
+def test_events_route_presence_to_delay(monkeypatch, client, payload, calls_expected):
     calls = []
     monkeypatch.setattr(events, "db_insert_event", lambda db, event: None)
-    monkeypatch.setattr(mqtt_client, "surveillance_on_presence", lambda client, db: calls.append(True))
+    monkeypatch.setattr(mqtt_client, "surveillance_on_presence", lambda client, db: calls.append("delay"))
+    monkeypatch.setattr(mqtt_client, "mail_on_event", lambda db, event: calls.append("mail"))
     mqtt_client.mqtt_on_message(client, None, FakeMessage("cypherhome/events", payload))
-    assert calls == ([True] if started else [])
+    assert calls == calls_expected

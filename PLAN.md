@@ -230,7 +230,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Note : critère atteint le 2026-11-29 (lot 5 : graphique d'évolution, journal et fenêtre « Voir tout » testés sur PC et iPhone ; notifications depuis le lot 2) ; réglage de la durée de conservation (BONUS) non fait. Détails dans DECISIONS.md, bloc « Dashboard (P7) ».
 - [ ] **P7.5 Courriel d'alerte avec image ; notifications configurables par type** (BONUS). Validation : courriel reçu après une intrusion, avec l'image de détection ; type décoché = aucun courriel. Dépend de : P7.2, P6.4.
   - Note : faite avant P8.1 (choix de l'étudiant, 2026-11-30) ; le courriel est vérifié de nouveau dans le scénario complet de P8.1.
-  - Note : 3 sous-étapes (envoi SMTP, règles d'envoi, dashboard) ; sous-étape 1 (envoi SMTP) validée le 2026-11-30. Détails dans DECISIONS.md, bloc « Courriel d'alerte (P7.5, BONUS) ».
+  - Note : 3 sous-étapes (envoi SMTP, règles d'envoi, dashboard) ; sous-étapes 1 (envoi SMTP) et 2 (règles d'envoi) validées le 2026-11-30. Détails dans DECISIONS.md, bloc « Courriel d'alerte (P7.5, BONUS) ».
 - [x] **P7.6 Photo à la demande depuis le dashboard** (BONUS) : bouton qui fait prendre une photo par la carte, envoyée en HTTP et affichée dans le dashboard ; utile pour régler l'objectif de la caméra sur le lieu de la démo. Validation : photo prise à la demande affichée dans le dashboard. Dépend de : P6.4, P7.2.
   - Note : 3 sous-étapes (serveur, carte, dashboard) ; sous-étapes 1 (serveur), 2 (carte) et 3 (dashboard) validées le 2026-11-30. Détails dans DECISIONS.md, bloc « Photo à la demande (P7.6, BONUS) ».
 
