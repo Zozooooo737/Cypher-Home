@@ -58,6 +58,7 @@
 - Photos (P5.1) : une à l'activation de la surveillance (référence) ; une à la détection, prise aussitôt et envoyée après le délai de 10 s (un envoi bloque la carte environ 3 s) ; reliées à l'événement correspondant.
 - PIN (P5.1) : envoyé en clair sur `cypherhome/input`, vérifié par le serveur seul (`users.pin_hash`). Hachage sur la carte écarté (rejeu possible, 256 combinaisons). Protections : nombre d'essais limité par le serveur, ACL Mosquitto (P10.1), TLS (P10.2).
 - Sécurité de MongoDB (P5.2) : port 27017 du conteneur publié sur 127.0.0.1:27018 seulement (seul le serveur du PC y accède ; 27017 du PC déjà pris par un MongoDB installé nativement, gardé), authentification activée, identifiants dans `server/.env` ; seules les quatre variables utiles à MongoDB (comptes root et applicatif) transmises au conteneur, par interpolation dans `docker/mongo/compose.yml` (moindre privilège : ni le mot de passe MQTT ni le reste de `.env`).
+- Accès distant (D13, P10.3) : accès distant au dashboard via Tailscale Funnel (HTTPS géré par Tailscale, aucun port ouvert sur la box), protégé par authentification sur toutes les routes. Écartés : redirection de port (exposition directe, CGNAT), Tailscale seul (installation obligatoire sur chaque appareil). Limite : le PC serveur doit rester allumé ; hébergement 24/7 en perspective.
 
 ### Méthode
 - `PLAN.md` fait référence pour l'ordre des étapes (Px.x).
@@ -322,7 +323,6 @@ Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici 
 | #   | Décision                                                  | Options et proposition actuelle                                                                                   |
 | --- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | D6  | Raccordement du convertisseur à la carte (USB, 5V ou VIN) | Non tranché. Uniquement pour le mode batterie (BONUS).                                                            |
-| D13 | Accès au dashboard depuis un autre réseau (P10.3) | VPN maillé (type Tailscale) : rien d'exposé sur Internet, client à installer sur l'iPhone et le PC, accès réservé aux appareils du compte ; tunnel (type Cloudflare Tunnel) : URL publique avec TLS fourni, aucun client sur l'iPhone, mais dashboard exposé sur Internet (sa page de connexion devient la seule protection) ; redirection de port : écartée (impossible derrière un partage de connexion, et trop exposée). Proposition : VPN maillé (moindre exposition, cohérent avec le reste du projet). Non tranché. |
 
 ## Tableau des fonctions et d'avancement
 
@@ -364,7 +364,7 @@ Légende
 | En cours | N9   | Conservation configurable (30 jours par défaut)                                    | BONUS                                       | 30 jours fixes par expiration MongoDB suffisent ; le réglage vient après.    | F4                              | FAIBLE                                                                                    | serveur + dashboard                        | P5.1, P7.4             |
 | En cours | N10  | Sécurité de base (auth MQTT, secrets hors Git, validation des entrées)             | ESSENTIEL                                   | Demandée dès le développement. TLS = bonus de fin de projet.                 | MQTT, serveur                   | MOYEN                                                                                     | serveur + firmware                         | P2.2, P5.3, P10.1      |
 | Fait     | N11  | Consultation depuis un iPhone (A18)                                                | IMPORTANT                                   | Critère d'acceptation et contexte de test.                                   | réseau local, dashboard         | MOYEN : accès au serveur du PC via le partage de connexion, à vérifier                    | dashboard                                  | P2.4, P7.1             |
-| À faire  | N12  | Contrôle du dashboard depuis n'importe quel réseau (4G, Wi-Fi extérieur)           | IMPORTANT                                   | Usage réel hors du domicile.                                                  | dashboard, D13                  | MOYEN : exposition réseau, dépend de D13                                                  | serveur + réseau                           | P10.3                  |
+| Fait     | N12  | Contrôle du dashboard depuis n'importe quel réseau (4G, Wi-Fi extérieur)           | IMPORTANT                                   | Usage réel hors du domicile.                                                  | dashboard, D13                  | MOYEN : exposition réseau, dépend de D13                                                  | serveur + réseau                           | P10.3                  |
 
 ## Journal
 - 2026-11-04 : mise en place du projet Claude et du dépôt.
@@ -414,3 +414,4 @@ Légende
 - 2026-11-30 : P7.6 terminée (BONUS) : photo à la demande prise par la carte, envoyée en HTTP et affichée dans le dashboard (vignette, photo agrandie, « Reprendre ») ; bouton Photo affiché seulement surveillance inactive.
 - 2026-11-30 : P6.2 terminée : alerte fumée du MQ-2 avec les seuils de la config (`smoke_gas` et `smoke_gas_end` publiés, son unique, écran fumée E15, bandeau sur les écrans PIN), validée sur la carte ; phase P6 terminée (seule P6.7, BONUS, reste ouverte).
 - 2026-11-30 : P7.5 terminée (BONUS) : courriels d'alerte par Gmail (intrusion avec photo de détection, fumée / gaz, seuil critique), activables par type dans la fenêtre « Paramètres » du dashboard.
+- 2026-11-30 : accès distant au dashboard en service via Tailscale Funnel (HTTPS, authentification)

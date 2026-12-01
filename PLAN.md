@@ -270,7 +270,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 - [ ] **P10.1 Revue de sécurité simple** (ESSENTIEL) : secrets hors Git, auth MQTT, validation des entrées, mots de passe hachés, accès aux images réservé, règles du pare-feu Windows (règles `python.exe` trop larges). Validation : aucun secret dans l'historique Git. Dépend de : P5.3.
 - [ ] **P10.2 TLS (MQTT et HTTPS) et durcissement** (BONUS). Dépend de : P8.3.
-- [ ] **P10.3 Contrôle depuis n'importe quel réseau** (IMPORTANT) : consulter et commander le dashboard depuis un autre réseau que le partage de connexion de l'iPhone (4G, Wi-Fi extérieur). Validation : dashboard utilisable depuis l'iPhone en 4G, avec le PC sur un autre réseau, sans port ouvert directement sur Internet ; MQTT et l'envoi des photos restent sur le réseau local. Dépend de : P10.1, D13.
+- [x] **P10.3 Contrôle depuis n'importe quel réseau** (IMPORTANT) : consulter et commander le dashboard depuis un autre réseau que le partage de connexion de l'iPhone (4G, Wi-Fi extérieur). Validation : dashboard utilisable depuis l'iPhone en 4G, avec le PC sur un autre réseau, sans port ouvert directement sur Internet ; MQTT et l'envoi des photos restent sur le réseau local. Dépend de : P10.1, D13.
+  - Note : critère atteint le 2026-11-30 : accès par l'URL publique fonctionnel (Tailscale Funnel, HTTPS, authentification sur toutes les routes, aucun port ouvert sur la box) ; firmware et liaison carte ↔ serveur inchangés. Détails dans DECISIONS.md, D13.
 
 ---
 
