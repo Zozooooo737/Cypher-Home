@@ -102,13 +102,13 @@ Voir `DECISIONS.md`, sections « Décidé » et « À valider ou à trancher ».
   - Solar Panel IN (2 pads : + et −)
   - Regulated 3.3V Output (2 pads : + et −)
   - USB Charge IN
-- Correspondance avec les symboles KiCad : cellule (AK50X50) : pin+ et pin- identiques. Module (DFR0579) : Solar Panel IN (+ et −) = VCC (numéro +) et GND (numéro -) ; 3.7V Li Battery IN, connecteur JST = + et - (numéros JST+ / JST-) et pads = + et - (numéros BAT+ / BAT-) [H] attribution déduite du dessin du symbole, à confirmer sur le module ; Regulated 3.3V Output (+ et −) = VCC (OUT+) / GND (OUT-). USB Charge IN : absente du symbole.
+- Correspondance avec les symboles KiCad : cellule (AK50X50) : pin+ et pin- identiques. Module (DFR0579) : Solar Panel IN (+ et −) = VCC (numéro +) et GND (numéro -) ; 3.7V Li Battery IN, connecteur JST = + et - (numéros JST+ / JST-) et pads = + et - (numéros BAT+ / BAT-), correspondance JST+ / BAT+ confirmée par continuité le 2026-12-01 ; Regulated 3.3V Output (+ et −) = VCC (OUT+) / GND (OUT-). USB Charge IN : absente du symbole.
 
 ### 3.15 Batterie LiPo : AFTERTECH 3,7 V, 5 000 mAh, BMS
 - Quantité : 1
 - Connecteur : JST PHR-02
 - Broches : JST OUT
-- Correspondance avec le symbole KiCad : JST OUT = JST_OUT_+ (numéro BAT+) et JST_OUT_- (numéro BAT-). Polarité réelle du connecteur à vérifier en P11.1.
+- Correspondance avec le symbole KiCad : JST OUT = JST_OUT_+ (numéro BAT+) et JST_OUT_- (numéro BAT-). Polarité confirmée le 2026-12-01 : fil rouge = +, identique à celle du JST du DFR0579 (+ → BAT+), vérifiée en continuité.
 
 ### 3.16 Registre à décalage : 74HC595
 - Quantité : 1
