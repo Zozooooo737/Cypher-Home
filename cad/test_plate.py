@@ -13,41 +13,44 @@ PLATE_W, PLATE_H, WALL = 130.0, 120.0, 2.0
 THROUGH = 20.0
 
 # Plots pour vis autotaraudeuses : Ø du plot, Ø de l'avant-trou ; fond laissé sous l'avant-trou (face avant intacte)
-M2_BOSS, M2_PILOT = 5.0, 1.7
-M3_BOSS, M3_PILOT = 6.0, 2.6
+M2_BOSS, M2_PILOT = 5.0, 1.8
+M3_BOSS, M3_PILOT = 6.0, 2.5
 PILOT_FLOOR = 0.6
 
-# À mesurer : TROU_HAUT (bord haut de la PCB -> centre des trous), épaisseur du verre de l'écran, de la carte perfo
-HOLE_TOP = 2.5
+# Hauteurs validées sur la plaque de test : plots de l'écran (verre), épaisseur de la carte perfo
 GLASS = 2.0
-PERFBOARD = 1.6
+PERFBOARD = 2.0
 
 # Matière autour des trous, autour des plots en bord d'éprouvette ; gravures (repères, diamètres)
 MARGIN, EDGE = 3.0, 0.5
 ENGRAVE_DEPTH = 0.4
 TAG_SIZE, LABEL_SIZE = 4.0, 3.5
 
+# TROU_HAUT : bord haut de la PCB -> centre des trous du haut (mesuré pour chaque module)
 # 1. Buzzer : coin haut-gauche de la PCB (15 x 20) ; trou (x, y, Ø) depuis ce coin
-BUZZER_AT, BUZZER_W = (64.0, 80.0), 15.0
-BUZZER_HOLE = (7.5, 9.0, 12.4)
+BUZZER_AT, BUZZER_W = (64.0, 80.5), 15.0
+BUZZER_HOLE_TOP = 2.0
+BUZZER_HOLE = (7.5, 8.5, 12.4)
 BUZZER_PITCH, BUZZER_H = 10.05, 2.0
 
 # 2. Caméra : coin haut-gauche de la PCB (25 x 35, le bas dépasse de la plaque : rien sous la PCB)
-CAM_AT, CAM_W = (64.5, 100.7), 25.0
-CAM_LENS = (12.5, 8.0, 15.4)
+CAM_AT, CAM_W = (64.5, 101.2), 25.0
+CAM_HOLE_TOP = 2.0
+CAM_LENS = (12.5, 8.0, 14.4)
 CAM_PITCH, CAM_H = 20.0, 7.0
 
-# 3. Écran : coin haut-gauche de la PCB ; verre de x = 5 à 52 sur toute la hauteur, fenêtre centrée sur le verre,
-# plots de hauteur GLASS ; cadre prolongé au-dessus et au-dessous de la PCB
+# 3. Écran : coin haut-gauche de la PCB ; verre de x = 5 à 52 sur toute la hauteur ; fenêtre (x0, y0, x1, y1)
+# depuis ce coin, limitée à la zone affichée ; plots de hauteur GLASS ; cadre prolongé au-dessus et au-dessous de la PCB
 SCREEN_AT, SCREEN_PCB = (64.0, 3.0), (56.0, 36.0)
 SCREEN_GLASS_X = (5.0, 52.0)
-SCREEN_WINDOW = (45.0, 34.0)
+SCREEN_WINDOW = (6.5, 2.0, 44.5, 34.0)
 SCREEN_PITCH = (51.0, 30.0)
 SCREEN_FRAME = 3.0
 
-# 4. Cellule : centre du logement ; rebord seul, bande portant les trous des fils (x, y depuis le centre)
+# 4. Cellule : centre du logement, rayon des coins du logement ; rebord seul, bande portant les trous des fils
+# (x, y depuis le centre)
 SOLAR_CENTER = (26.7, 91.7)
-SOLAR_SIZE = 50.4
+SOLAR_SIZE, SOLAR_CORNER_R = 50.4, 4.5
 SOLAR_RIM_T, SOLAR_RIM_H = 1.5, 2.0
 SOLAR_BAND = 8.0
 SOLAR_WIRES = ((-3.0, 0.0), (3.0, 0.0))
@@ -56,9 +59,9 @@ SOLAR_WIRE_D = 3.0
 # 5. Boutons : centre du bouton du milieu ; carte perfo 56 x 56 ; plots de tourniquet (depuis ce centre)
 # hors de la carte, placés pour que les barrettes, tournées vers la carte, évitent les soudures
 BTN_CENTER = (28.0, 35.0)
-BUTTON_PITCH, BUTTON_SIZE = 17.78, 13.4
+BUTTON_PITCH, BUTTON_SIZE = 17.78, 12.9
 TURN_BOSSES = ((-22.0, -31.5), (31.5, 22.0))
-TURN_GAP = 0.2
+TURN_GAP = -0.2  # hauteur du plot de tourniquet = PERFBOARD + TURN_GAP (négatif : la barrette serre la carte)
 
 # 6. MQ-2 : coin haut-gauche de la PCB ; trou à 12 du bord haut, centré en largeur
 MQ2_AT, MQ2_PCB = (67.2, 44.75), (20.0, 32.0)
@@ -70,8 +73,9 @@ DS12A_X, DS12A_Y, DS12A_PITCH = 116.65, 56.65, 24.5
 DS12A_D = (20.3, 20.5, 20.7)
 DS12A_LABEL = (-9.8, -11.6)
 
-# 8. BME680 : coin haut-gauche de la PCB ; jupe sous les bords haut, gauche et droit ; fentes centrées
+# 8. BME680 : coin haut-gauche de la PCB ; jupe fermée sous les 4 bords ; fentes centrées
 BME_AT, BME_PCB = (81.0, 80.0), (20.0, 18.0)
+BME_HOLE_TOP = 2.5
 BME_PITCH, BME_H = 12.5, 2.0
 BME_SKIRT = 1.2
 BME_SLOT = (2.0, 10.0)
@@ -139,8 +143,8 @@ def box(x0, y0, x1, y1, z0, height):
 
 
 # 2 trous en haut de la PCB, centrés sur la largeur
-def top_pair(x, y, w, pitch):
-    return [(x + (w - pitch) / 2, y + HOLE_TOP), (x + (w + pitch) / 2, y + HOLE_TOP)]
+def top_pair(x, y, w, pitch, hole_top):
+    return [(x + (w - pitch) / 2, y + hole_top), (x + (w + pitch) / 2, y + hole_top)]
 
 
 # 4 trous centrés en (cx, cy) : haut-gauche, bas-gauche, haut-droit, bas-droit
@@ -172,7 +176,7 @@ raised = []
 # 1. Buzzer
 x, y = BUZZER_AT
 hx, hy, hd = BUZZER_HOLE
-points = top_pair(x, y, BUZZER_W, BUZZER_PITCH)
+points = top_pair(x, y, BUZZER_W, BUZZER_PITCH, BUZZER_HOLE_TOP)
 r = M2_BOSS / 2 + EDGE
 pads.append((points[0][0] - r, points[0][1] - r, points[1][0] + r, y + hy + hd / 2 + MARGIN))
 bosses.append((points, M2_BOSS, M2_PILOT, BUZZER_H))
@@ -181,7 +185,7 @@ holes.append((x + hx, y + hy, hd))
 # 2. Caméra
 x, y = CAM_AT
 lx, ly, ld = CAM_LENS
-points = top_pair(x, y, CAM_W, CAM_PITCH)
+points = top_pair(x, y, CAM_W, CAM_PITCH, CAM_HOLE_TOP)
 r = M3_BOSS / 2 + EDGE
 pads.append((points[0][0] - r, points[0][1] - r, points[1][0] + r, y + ly + ld / 2 + MARGIN))
 bosses.append((points, M3_BOSS, M3_PILOT, CAM_H))
@@ -193,13 +197,16 @@ w, h = SCREEN_PCB
 gx0, gx1 = SCREEN_GLASS_X
 pads.append((x - EDGE, y - SCREEN_FRAME, x + w + EDGE, y + h + SCREEN_FRAME))
 bosses.append((grid(x + w / 2, y + h / 2, SCREEN_PITCH), M2_BOSS, M2_PILOT, GLASS))
-windows.append((x + (gx0 + gx1) / 2, y + h / 2, *SCREEN_WINDOW))
+wx0, wy0, wx1, wy1 = SCREEN_WINDOW
+windows.append((x + (wx0 + wx1) / 2, y + (wy0 + wy1) / 2, wx1 - wx0, wy1 - wy0))
 glass = box(x + gx0, y, x + gx1, y + h, WALL, GLASS)
 
-# 4. Cellule : rebord sur toute la hauteur, bande des fils ancrée dans le rebord
+# 4. Cellule : rebord à coins arrondis sur toute la hauteur, bande des fils ancrée dans le rebord
 cx, cy = SOLAR_CENTER
 rim = SOLAR_SIZE + 2 * SOLAR_RIM_T
-raised.append(at([SOLAR_CENTER]).rect(rim, rim).rect(SOLAR_SIZE, SOLAR_SIZE).extrude(WALL + SOLAR_RIM_H))
+outer = at([SOLAR_CENTER]).rect(rim, rim).extrude(WALL + SOLAR_RIM_H).edges("|Z").fillet(SOLAR_CORNER_R + SOLAR_RIM_T)
+inner = at([SOLAR_CENTER]).rect(SOLAR_SIZE, SOLAR_SIZE).extrude(WALL + SOLAR_RIM_H).edges("|Z").fillet(SOLAR_CORNER_R)
+raised.append(outer.cut(inner))
 pads.append((cx - rim / 2, cy - SOLAR_BAND / 2, cx + rim / 2, cy + SOLAR_BAND / 2))
 holes += [(cx + dx, cy + dy, SOLAR_WIRE_D) for dx, dy in SOLAR_WIRES]
 
@@ -229,14 +236,13 @@ pads.append((DS12A_X - m, ys[0] - DS12A_D[0] / 2 - MARGIN, DS12A_X + m, ys[-1] +
 holes += [(DS12A_X, y, d) for y, d in zip(ys, DS12A_D)]
 texts += [(label(d), DS12A_X + DS12A_LABEL[0], y + DS12A_LABEL[1], LABEL_SIZE) for y, d in zip(ys, DS12A_D)]
 
-# 8. BME680 : jupe (la PCB s'y appuie), bas ouvert pour les broches ; fentes
+# 8. BME680 : jupe fermée (la PCB s'y appuie, chambre close autour du capteur) ; fentes
 x, y = BME_AT
 w, h = BME_PCB
 t = BME_SKIRT
 pads.append((x, y - EDGE, x + w, y + h))
-bosses.append((top_pair(x, y, w, BME_PITCH), M2_BOSS, M2_PILOT, BME_H))
-skirt = [(x, y + h), (x, y), (x + w, y), (x + w, y + h), (x + w - t, y + h), (x + w - t, y + t), (x + t, y + t), (x + t, y + h)]
-raised.append(cq.Workplane().workplane(offset=WALL).polyline([mirror(*p) for p in skirt]).close().extrude(BME_H))
+bosses.append((top_pair(x, y, w, BME_PITCH, BME_HOLE_TOP), M2_BOSS, M2_PILOT, BME_H))
+raised.append(at([(x + w / 2, y + h / 2)], WALL).rect(w, h).rect(w - 2 * t, h - 2 * t).extrude(BME_H))
 windows += [(x + w / 2 + (i - (BME_SLOTS - 1) / 2) * BME_SLOT_PITCH, y + h / 2, *BME_SLOT) for i in range(BME_SLOTS)]
 
 # Assemblage : plaque, plots (depuis le plateau), rebord et jupe ; place du verre retirée des plots de l'écran
