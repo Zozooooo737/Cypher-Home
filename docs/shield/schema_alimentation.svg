@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="770" viewBox="0 0 1190 770">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="30.0" y="34.0" font-size="18" text-anchor="start" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Cypher Home : chaîne d'alimentation autonome (D6, D10, D14) et jauge MAX17048</text>
+<text x="30.0" y="54.0" font-size="12" text-anchor="start" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Schéma de principe : positions et longueurs dans liaisons_modules.md. Jamais l'USB-C et la batterie en même temps.</text>
+<rect x="30" y="110" width="200" height="110" rx="8" fill="#f4f6fb" stroke="#33415c" stroke-width="1.5"/>
+<text x="130.0" y="132.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Batterie LiPo</text>
+<text x="130.0" y="152.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">AFTERTECH 3,7 V, 5 000 mAh</text>
+<text x="130.0" y="168.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">BMS intégré</text>
+<text x="130.0" y="184.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">JST PHR-02 (JST OUT)</text>
+<circle cx="230" cy="165" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="222.0" y="169.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">JST OUT</text>
+<rect x="300" y="90" width="230" height="150" rx="8" fill="#eef7ee" stroke="#33415c" stroke-width="1.5"/>
+<text x="415.0" y="112.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Jauge MAX17048</text>
+<text x="415.0" y="132.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Adafruit 5580 (25,7 × 20,3 mm)</text>
+<text x="415.0" y="148.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">2 prises JST PH équivalentes</text>
+<text x="415.0" y="164.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">alimentée par la batterie</text>
+<text x="415.0" y="180.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">I2C 0x36, STEMMA QT</text>
+<circle cx="300" cy="165" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="308.0" y="169.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">JST A</text>
+<circle cx="530" cy="165" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="522.0" y="169.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">JST B</text>
+<circle cx="415" cy="240" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="415.0" y="232.0" font-size="10" text-anchor="middle" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">STEMMA QT</text>
+<rect x="620" y="90" width="280" height="230" rx="8" fill="#fff8e6" stroke="#33415c" stroke-width="1.5"/>
+<text x="760.0" y="112.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">SunFlower DFR0579</text>
+<text x="760.0" y="132.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">gestion de charge solaire</text>
+<circle cx="620" cy="165" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="628.0" y="169.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">3.7V Li Battery IN (JST)</text>
+<circle cx="900" cy="175" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="892.0" y="179.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Solar Panel IN +</text>
+<circle cx="900" cy="200" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="892.0" y="204.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Solar Panel IN −</text>
+<circle cx="900" cy="245" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="892.0" y="249.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">3.7V Li Battery IN, pad +</text>
+<circle cx="900" cy="270" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="892.0" y="274.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">3.7V Li Battery IN, pad −</text>
+<text x="630.0" y="305.0" font-size="10" text-anchor="start" fill="#777" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Regulated 3.3V Output : non utilisée</text>
+<rect x="960" y="120" width="200" height="100" rx="8" fill="#fff8e6" stroke="#33415c" stroke-width="1.5"/>
+<text x="1060.0" y="142.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Cellule PV</text>
+<text x="1060.0" y="162.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">2 V / 160 mA (face avant)</text>
+<circle cx="960" cy="175" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="968.0" y="179.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">pin+</text>
+<circle cx="960" cy="200" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="968.0" y="204.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">pin−</text>
+<rect x="960" y="250" width="200" height="80" rx="8" fill="#f7eef7" stroke="#33415c" stroke-width="1.5"/>
+<text x="1060.0" y="272.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Interrupteur DS12A</text>
+<text x="1060.0" y="292.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">sur le + (D10)</text>
+<circle cx="960" cy="300" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="968.0" y="304.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Borne 1</text>
+<circle cx="1160" cy="300" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="1152.0" y="304.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Borne 2</text>
+<rect x="860" y="420" width="300" height="140" rx="8" fill="#fdeeee" stroke="#33415c" stroke-width="1.5"/>
+<text x="1010.0" y="442.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Step-Up Boost 2–24 V → 5–28 V</text>
+<text x="1010.0" y="462.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">réglé à environ 7,5 V (D6)</text>
+<text x="1010.0" y="478.0" font-size="11" text-anchor="middle" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">validé : 7,3 V, 0,75 A moyen</text>
+<circle cx="1060" cy="420" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="1060.0" y="436.0" font-size="10" text-anchor="middle" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif"></text>
+<circle cx="1110" cy="420" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="1110.0" y="436.0" font-size="10" text-anchor="middle" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif"></text>
+<text x="1054.0" y="410.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">VIN−</text>
+<text x="1116.0" y="410.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">VIN+</text>
+<circle cx="860" cy="505" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="868.0" y="509.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">VOUT+</text>
+<circle cx="860" cy="540" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="868.0" y="544.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">VOUT−</text>
+<rect x="330" y="420" width="420" height="210" rx="8" fill="#eef2fb" stroke="#33415c" stroke-width="1.5"/>
+<text x="540.0" y="442.0" font-size="13" text-anchor="middle" fill="#222" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif">Shield HW-086 empilé sur l'UNO R4 WiFi</text>
+<text x="345.0" y="572.0" font-size="11" text-anchor="start" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">VIN → régulateur ISL854102 de la carte → 5V</text>
+<text x="345.0" y="588.0" font-size="11" text-anchor="start" fill="#444" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">5V → régulateur SGM2205 → 3.3V</text>
+<circle cx="750" cy="505" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="742.0" y="509.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">prise VIN (connecteur d'alimentation)</text>
+<circle cx="750" cy="540" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="742.0" y="544.0" font-size="10" text-anchor="end" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">prise GND voisine de VIN</text>
+<circle cx="415" cy="420" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="415.0" y="436.0" font-size="10" text-anchor="middle" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif"></text>
+<circle cx="345" cy="612" r="4" fill="#fff" stroke="#33415c" stroke-width="1.5"/>
+<text x="353.0" y="616.0" font-size="10" text-anchor="start" fill="#33415c" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">USB-C : mode principal, jamais avec la batterie</text>
+<path d="M 234 165 L 296 165" fill="none" stroke="#d62728" stroke-width="4" stroke-linejoin="round"/>
+<text x="265.0" y="155.0" font-size="10" text-anchor="middle" fill="#555" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">JST PH</text>
+<path d="M 534 165 L 616 165" fill="none" stroke="#d62728" stroke-width="4" stroke-linejoin="round"/>
+<text x="575.0" y="155.0" font-size="10" text-anchor="middle" fill="#555" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">JST PH</text>
+<path d="M 956 175 L 904 175" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 956 200 L 904 200" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 904 245 L 945 245 L 945 300 L 956 300" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1164 300 L 1172 300 L 1172 400 L 1110 400 L 1110 416" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 904 270 L 930 270 L 930 380 L 1060 380 L 1060 416" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 856 505 L 754 505" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 856 540 L 754 540" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 411 244 L 411 416" fill="none" stroke="#1f6fd1" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 419 244 L 419 416" fill="none" stroke="#d4a800" stroke-width="2" stroke-linejoin="round"/>
+<text x="430.0" y="360.0" font-size="11" text-anchor="start" fill="#555" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">câble STEMMA QT / Qwiic (JST-SH 4 broches) vers le Qwiic de l'UNO :</text>
+<text x="430.0" y="376.0" font-size="11" text-anchor="start" fill="#555" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Wire1, 3,3 V, adresse 0x36 (bus séparé de Wire, A4/A5)</text>
+<rect x="30" y="650" width="1130" height="100" rx="8" fill="#fff4f4" stroke="#c0392b"/>
+<text x="45.0" y="672.0" font-size="12" text-anchor="start" fill="#7a1f1f" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Courant côté batterie estimé à environ 1,7 A (5,5 W mesurés sur VIN ÷ rendement supposé de 85 à 90 % ÷ 3,7 V) [CALC, H] :</text>
+<text x="45.0" y="692.0" font-size="12" text-anchor="start" fill="#7a1f1f" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">proche des 2 A d'un connecteur JST PH [datasheet JST]. Les deux JST du MAX17048 et celui du SunFlower portent ce courant : toucher les prises après 10 min.</text>
+<text x="45.0" y="712.0" font-size="12" text-anchor="start" fill="#7a1f1f" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Vérifier la polarité de chaque câble JST au multimètre avant de le brancher (le sens des fils JST n'est pas standard).</text>
+<text x="45.0" y="732.0" font-size="12" text-anchor="start" fill="#7a1f1f" font-weight="normal" font-family="DejaVu Sans, Arial, sans-serif">Sans batterie branchée, le MAX17048 ne répond pas sur Wire1 (alimenté par la batterie) : le firmware doit le tolérer en mode USB-C.</text>
+</svg>
