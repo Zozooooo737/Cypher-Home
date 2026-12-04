@@ -93,7 +93,7 @@ def home_page(request, db, client):
             alarm_update(config["surveillance_enabled"], alarm)
             notify(recent)
             count = smoke_alert + (surveillance_status()["phase"] == "intrusion")
-            count += sum(state != "ok" for state in (measure or {}).get("states", {}).values())
+            count += sum(state == "critical" for state in (measure or {}).get("states", {}).values())
             alerts.set_visibility(count > 0)
             alerts_text.set_text(f"{count} alerte{'s' if count > 1 else ''}")
 
