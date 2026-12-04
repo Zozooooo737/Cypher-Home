@@ -13,6 +13,7 @@ JOURNAL_LIMIT = 30
 PAGE = 50
 FILTERS = {
     "Tous": None,
+    "Alertes": ["intrusion", "critical", "smoke_gas"],
     "Sécurité": ["surveillance_on", "surveillance_off", "presence_detected", "neutralized", "intrusion", "pin_rejected"],
     "Environnement": ["out_of_tolerance", "back_in_tolerance", "critical", "smoke_gas", "smoke_gas_end"],
     "Système": ["connection_lost", "connection_restored", "config_changed"],
@@ -71,7 +72,8 @@ def event_info(event, with_time):
 def event_row(event, photo_open, time_left=False):
     icon, color = LOOKS[event["type"]]
     param = PARAMS.get(event.get("param"))
-    with ui.element("li").classes("ev"):
+    alert = " ev-alert" if event["type"] in FILTERS["Alertes"] else ""
+    with ui.element("li").classes("ev" + alert):
         if time_left:
             ui.label(clock(event["at"])).classes("ev-time")
         with ui.element("span").classes(f"ev-icon ev-{color}"):

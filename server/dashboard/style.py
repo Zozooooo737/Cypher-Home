@@ -235,6 +235,7 @@ button{font-family:inherit;cursor:pointer}
 .chip.on{background:#30363d;color:#e6edf3;font-weight:600}
 .ev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .ev{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #21262d}
+.ev-alert{box-shadow:inset 3px 0 #f85149;background:linear-gradient(90deg,rgba(248,81,73,.10),transparent 70%);padding-left:10px}
 .ev-icon{width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
 .ev-red{color:#ff7b72;background:rgba(248,81,73,.15)}
 .ev-yellow{color:#fbb315;background:rgba(251,179,21,.14)}
