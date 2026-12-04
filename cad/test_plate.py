@@ -8,80 +8,48 @@ from pathlib import Path
 
 import cadquery as cq
 
-# Encombrement de la plaque, épaisseur ; hauteur des outils de découpe traversants (dépasse toute la pièce)
-PLATE_W, PLATE_H, WALL = 130.0, 120.0, 2.0
-THROUGH = 20.0
+from params import *  # noqa: F403 (cotes validées communes)
 
-# Plots pour vis autotaraudeuses : Ø du plot, Ø de l'avant-trou ; fond laissé sous l'avant-trou (face avant intacte)
-M2_BOSS, M2_PILOT = 5.0, 1.8
-M3_BOSS, M3_PILOT = 6.0, 2.5
-PILOT_FLOOR = 0.6
-
-# Plots de l'écran (place du verre : 2,0 sur la plaque de test, + 0,5 après essai), épaisseur de la carte perfo
-GLASS = 2.5
-PERFBOARD = 2.0
+# Cotes des modules validées : params.py ; ici, seulement la disposition de la plaque de test
+# Encombrement de la plaque
+PLATE_W, PLATE_H = 130.0, 120.0
 
 # Matière autour des trous, autour des plots en bord d'éprouvette ; gravures (repères, diamètres)
 MARGIN, EDGE = 3.0, 0.5
 ENGRAVE_DEPTH = 0.4
 TAG_SIZE, LABEL_SIZE = 4.0, 3.5
 
-# TROU_HAUT : bord haut de la PCB -> centre des trous du haut (mesuré pour chaque module)
-# 1. Buzzer : coin haut-gauche de la PCB (15 x 20) ; trou (x, y, Ø) depuis ce coin
-BUZZER_AT, BUZZER_W = (64.0, 80.5), 15.0
-BUZZER_HOLE_TOP = 2.0
-BUZZER_HOLE = (7.5, 8.5, 12.4)
-BUZZER_PITCH, BUZZER_H = 10.05, 2.0
+# Positions des éprouvettes : coin haut-gauche des PCB, centres
+# 1. Buzzer, 2. caméra (le bas de la PCB dépasse de la plaque : rien sous la PCB)
+BUZZER_AT = (64.0, 80.5)
+CAM_AT = (64.5, 101.2)
 
-# 2. Caméra : coin haut-gauche de la PCB (25 x 35, le bas dépasse de la plaque : rien sous la PCB)
-CAM_AT, CAM_W = (64.5, 101.2), 25.0
-CAM_HOLE_TOP = 2.0
-CAM_LENS = (12.5, 8.0, 14.4)
-CAM_PITCH, CAM_H = 20.0, 7.0
-
-# 3. Écran : coin haut-gauche de la PCB ; verre de x = 5 à 52 sur toute la hauteur ; fenêtre (x0, y0, x1, y1)
-# depuis ce coin, limitée à la zone affichée ; plots de hauteur GLASS ; cadre prolongé au-dessus et au-dessous de la PCB
-SCREEN_AT, SCREEN_PCB = (64.0, 3.0), (56.0, 36.0)
-SCREEN_GLASS_X = (5.0, 52.0)
-SCREEN_WINDOW = (6.5, 2.0, 44.5, 34.0)
-SCREEN_PITCH = (51.0, 30.0)
+# 3. Écran : cadre prolongé au-dessus et au-dessous de la PCB
+SCREEN_AT = (64.0, 3.0)
 SCREEN_FRAME = 3.0
 
-# 4. Cellule : centre du logement, rayon des coins du logement ; rebord seul, bande portant les trous des fils
-# (x, y depuis le centre)
+# 4. Cellule : centre du logement ; rebord seul, bande portant les trous des fils (x, y depuis le centre)
 SOLAR_CENTER = (26.7, 91.7)
-SOLAR_SIZE, SOLAR_CORNER_R = 50.4, 4.5
-SOLAR_RIM_T, SOLAR_RIM_H = 1.5, 2.0
 SOLAR_BAND = 8.0
 SOLAR_WIRES = ((-3.0, 0.0), (3.0, 0.0))
 SOLAR_WIRE_D = 3.0
 
-# 5. Boutons : centre du bouton du milieu ; carte perfo 56 x 56 ; plots de tourniquet (depuis ce centre)
-# hors de la carte, placés pour que les barrettes, tournées vers la carte, évitent les soudures
+# 5. Boutons : centre du bouton du milieu ; plots de tourniquet depuis ce centre, en biais hors de la carte perfo
 BTN_CENTER = (28.0, 35.0)
-BUTTON_PITCH, BUTTON_SIZE = 17.78, 12.9
 TURN_BOSSES = ((-22.0, -31.5), (31.5, 22.0))
-TURN_GAP = -0.2  # hauteur du plot de tourniquet = PERFBOARD + TURN_GAP (négatif : la barrette serre la carte)
 
-# 6. MQ-2 : coin haut-gauche de la PCB ; trou à 12 du bord haut, centré en largeur
-MQ2_AT, MQ2_PCB = (67.2, 44.75), (20.0, 32.0)
-MQ2_HOLE_Y, MQ2_HOLE_D = 12.0, 20.4
-MQ2_PITCH, MQ2_H = (15.0, 27.5), 2.0
+# 6. MQ-2
+MQ2_AT = (67.2, 44.75)
 
-# 7. DS12A : x des centres, y du premier, pas vertical, Ø ; diamètre gravé en haut à gauche de son trou
+# 7. DS12A : x des centres, y du premier, pas vertical, Ø d'essai ; diamètre gravé en haut à gauche de son trou
 DS12A_X, DS12A_Y, DS12A_PITCH = 116.65, 56.65, 24.5
 DS12A_D = (20.3, 20.5, 20.7)
 DS12A_LABEL = (-9.8, -11.6)
 
-# 8. BME680 : coin haut-gauche de la PCB ; jupe fermée sous les 4 bords ; fentes centrées
-BME_AT, BME_PCB = (81.0, 80.0), (20.0, 18.0)
-BME_HOLE_TOP = 2.5
-BME_PITCH, BME_H = 12.5, 2.0
-BME_SKIRT = 1.2
-BME_SLOT = (2.0, 10.0)
-BME_SLOT_PITCH, BME_SLOTS = 4.0, 4
+# 8. BME680
+BME_AT = (81.0, 80.0)
 
-# 9. LED, dans le logement de la cellule : bande, y des trous, (x, Ø), diamètre gravé dessous
+# 9. LED d'essai, dans le logement de la cellule : bande, y des trous, (x, Ø), diamètre gravé dessous
 LED_PAD = (6.0, 99.0, 47.4, 113.0)
 LED_Y, LED_LABEL_DY = 103.5, 6.0
 LEDS = ((21.0, 5.0), (31.0, 5.1), (41.0, 5.2))
@@ -140,16 +108,6 @@ def at(points, z=0.0):
 # Pavé de (x0, y0) à (x1, y1), de z0 à z0 + height
 def box(x0, y0, x1, y1, z0, height):
     return at([((x0 + x1) / 2, (y0 + y1) / 2)], z0).rect(x1 - x0, y1 - y0).extrude(height)
-
-
-# 2 trous en haut de la PCB, centrés sur la largeur
-def top_pair(x, y, w, pitch, hole_top):
-    return [(x + (w - pitch) / 2, y + hole_top), (x + (w + pitch) / 2, y + hole_top)]
-
-
-# 4 trous centrés en (cx, cy) : haut-gauche, bas-gauche, haut-droit, bas-droit
-def grid(cx, cy, pitch):
-    return [(cx + sx * pitch[0] / 2, cy + sy * pitch[1] / 2) for sx in (-1, 1) for sy in (-1, 1)]
 
 
 # Texte gravé sur la face extérieure, lisible de l'extérieur

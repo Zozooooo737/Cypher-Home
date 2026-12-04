@@ -9,15 +9,19 @@ WALL = 2.0
 INSERT_HOLE, INSERT_L = 4.0, 5.0
 M3_CLEAR = 3.4
 
-# Face avant et cadre : plots à insert dans les coins de la face avant (centre à CORNER_AT des deux bords),
-# patte triangulaire du cadre posée dessus (vis par l'intérieur)
-CORNER_AT = 7.0
+# Face avant et cadre : plots à insert près des coins de la face avant (centre à CORNER_AT des bords : plot à 4 mm
+# du bord), patte du cadre posée dessus (vis par l'intérieur)
+CORNER_AT = 8.0
+CORNERS = tuple((cx, cy) for cx in (CORNER_AT, BOX_W - CORNER_AT) for cy in (CORNER_AT, BOX_H - CORNER_AT))
 CORNER_BOSS = INSERT_HOLE + 2 * WALL
 CORNER_BOSS_H = INSERT_L + 1.0
 TAB_T = 3.0
 
 # Fond et cadre, côté gauche : y des 2 plots à insert du cadre (x = CORNER_AT)
 BACK_BOSS_Y = (25.0, 115.0)
+
+# Hauteur des entretoises de l'UNO sur le fond (soudures du dessous hors du fond)
+UNO_STANDOFF = 5.0
 
 # Charnière : axe vertical en x = BOX_W, à KNUCKLE_D / 2 de l'arrière ; charnons (diamètre, longueur, jeu), ouverture
 KNUCKLE_D, KNUCKLE_L, KNUCKLE_GAP = 8.0, 10.0, 0.3
@@ -51,10 +55,13 @@ CAM_PITCH, CAM_H = 20.0, 7.0
 # LED 5 mm
 LED_D = 5.2
 
-# Écran, broches à droite : PCB ; verre de x = 5 à 52 sur toute la hauteur ; fenêtre (x0, y0, x1, y1) limitée à la
+# DS12A : perçage
+DS12A_HOLE = 20.5
+
+# Écran, broches à droite : PCB ; verre de x = 4 à 51 sur toute la hauteur (côté opposé aux broches) ; fenêtre (x0, y0, x1, y1) limitée à la
 # zone affichée ; 4 plots de hauteur GLASS centrés sur la PCB (cotes depuis le coin haut-gauche de la PCB)
 SCREEN_PCB = (56.0, 36.0)
-SCREEN_GLASS_X = (5.0, 52.0)
+SCREEN_GLASS_X = (4.0, 51.0)
 SCREEN_WINDOW = (6.5, 2.0, 44.5, 34.0)
 SCREEN_PITCH = (51.0, 30.0)
 
@@ -62,9 +69,8 @@ SCREEN_PITCH = (51.0, 30.0)
 SOLAR_SIZE, SOLAR_CORNER_R = 50.4, 4.5
 SOLAR_RIM_T, SOLAR_RIM_H = 1.5, 2.0
 
-# Boutons : pas, côté du trou carré ; plots de tourniquet depuis le bouton du milieu, en biais hors de la carte perfo
+# Boutons : pas, côté du trou carré (la position des plots de tourniquet dépend de la disposition)
 BUTTON_PITCH, BUTTON_SIZE = 17.78, 12.9
-TURN_BOSSES = ((-22.0, -31.5), (31.5, 22.0))
 TURN_GAP = -0.2  # hauteur du plot de tourniquet = PERFBOARD + TURN_GAP (négatif : la barrette serre la carte)
 
 # MQ-2 : PCB ; trou à 12 du bord haut, centré en largeur ; 4 plots centrés sur la PCB, H
