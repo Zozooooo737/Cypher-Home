@@ -1,0 +1,2 @@
+# Dépendances de cad/ (.venv de cad/, Python 3.13 : CadQuery ne s'installe pas sous Python 3.15). Version épinglée le 2026-12-04.
+cadquery==2.8.0
