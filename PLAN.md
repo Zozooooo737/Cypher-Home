@@ -277,7 +277,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 ## P11 : Batterie et solaire (BONUS, après P8.3)
 
-- [ ] **P11.1 Vérifications du CC 19.2** : polarité JST, compatibilité BMS / SunFlower, tension du convertisseur réglée à vide avant de le relier à la carte. Livrable : fiche de mesures. Dépend de : P8.3.
+- [x] **P11.1 Vérifications du CC 19.2** : polarité JST, compatibilité BMS / SunFlower, tension du convertisseur réglée à vide avant de le relier à la carte. Livrable : fiche de mesures. Dépend de : P8.3.
+  - Note : critère atteint le 2026-12-01, hors séquence (P8.3 non cochée) : polarité du JST batterie identique à celle du DFR0579 (continuité), batterie à 3,8 V sans gonflement, aucun court-circuit sur BAT+/BAT-, Step-Up réglé à vide à 7,5 V ; fiche : docs/tests/alimentation_autonome.md.
 - [ ] **P11.2 Raccordement et mesure de consommation** : placer l'interrupteur DS12A (D10) ; puis mesure réelle. Validation : prototype fonctionne sur batterie (critère A20). Dépend de : P11.1, D6.
 
 ---
