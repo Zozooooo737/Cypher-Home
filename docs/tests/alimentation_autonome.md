@@ -7,7 +7,7 @@
 | Composants | Batterie LiPo AFTERTECH 3,7 V 5 000 mAh, SunFlower DFR0579 et sa cellule, interrupteur DS12A, convertisseur Step-Up |
 | Réf. `CONTEXTE_TECHNIQUE.md` | § 3.14, § 3.15 |
 | Étape du plan | P11.1, P11.2 |
-| Date du test | 2026-12-01 |
+| Date du test | 2026-12-01, 2026-12-04 |
 | Datasheet | https://wiki.dfrobot.com/dfr0579/ |
 | **Verdict** | **OK avec réserve** |
 
@@ -60,5 +60,5 @@ N/A (aucun code ajouté).
 ## À reporter (si applicable)
 
 - [x] Polarité du JST batterie → `CONTEXTE_TECHNIQUE.md` § 3.15
-- [ ] Décisions D6 et D10 → `DECISIONS.md`
+- [x] Décisions D6 et D10 → `DECISIONS.md`
 - [ ] Éléments pour le compte rendu (P12.1) : photo du montage soudé, mesures d'autonomie
