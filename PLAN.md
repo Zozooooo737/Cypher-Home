@@ -261,6 +261,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 ## P9 : Boîtier 3D et fixation (en parallèle, après P1.7)
 
 - [ ] **P9.1 Relevé des cotes et disposition** (IMPORTANT) : dimensions réelles des modules (pied à coulisse), disposition écran, boutons, LED, caméra, interrupteur (perçage 20,5 mm), accès USB. Livrable : croquis + cotes. Dépend de : P1.7.
+  - Note (2026-12-04) : cotes des modules validées par la plaque de test imprimée (`cad/test_plate.py`) ; valeurs dans DECISIONS.md, bloc « Boîtier (P9) ». Reste : croquis de la disposition finale et position de l'USB-C.
 - [ ] **P9.2 Modélisation, impression, itérations** (IMPORTANT) : fixation murale, ventilation vers BME680 et MQ-2, champ de la caméra. Livrable : fichiers 3D dans `cad/` + photos. Dépend de : P9.1, P3.3.
 - [ ] **P9.3 Montage final et test de chauffe** (IMPORTANT) : [H] le chauffage du MQ-2 peut fausser la température du BME680, à mesurer. Retirer ou remesurer l'offset temporaire `BME680_TEMPERATURE_OFFSET_C` (-5 C, `firmware/include/config.h`, ajouté le 2026-11-30). Livrable : photo + mesure. Dépend de : P9.2, P8.3.
 
