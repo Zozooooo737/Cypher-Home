@@ -20,7 +20,7 @@
 | P8    | Intégration et tests               | ESSENTIEL         | [ ]  |
 | P9    | Boîtier 3D et fixation (parallèle) | IMPORTANT         | [ ]  |
 | P10   | Sécurité (au fil de l'eau)         | ESSENTIEL / BONUS | [ ]  |
-| P11   | Batterie et solaire                | BONUS             | [ ]  |
+| P11   | Batterie et solaire                | BONUS             | [x]  |
 | P12   | Compte rendu final                 | ESSENTIEL         | [ ]  |
 
 Ordre : P0 → P1 → (P2 en parallèle dès P1.1 faite) → P3 → P4 → P5/P6 → P7 → P8 → P11. P9, P10 et P12 avancent en parallèle.
@@ -279,7 +279,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 - [x] **P11.1 Vérifications du CC 19.2** : polarité JST, compatibilité BMS / SunFlower, tension du convertisseur réglée à vide avant de le relier à la carte. Livrable : fiche de mesures. Dépend de : P8.3.
   - Note : critère atteint le 2026-12-01, hors séquence (P8.3 non cochée) : polarité du JST batterie identique à celle du DFR0579 (continuité), batterie à 3,8 V sans gonflement, aucun court-circuit sur BAT+/BAT-, Step-Up réglé à vide à 7,5 V ; fiche : docs/tests/alimentation_autonome.md.
-- [ ] **P11.2 Raccordement et mesure de consommation** : placer l'interrupteur DS12A (D10) ; puis mesure réelle. Validation : prototype fonctionne sur batterie (critère A20). Dépend de : P11.1, D6.
+- [x] **P11.2 Raccordement et mesure de consommation** : placer l'interrupteur DS12A (D10) ; puis mesure réelle. Validation : prototype fonctionne sur batterie (critère A20). Dépend de : P11.1, D6.
+  - Note : critère atteint le 2026-12-04, hors séquence (P8.3 non cochée) : carte sur VIN, VOUT 7,3 V stable (photo et Wi-Fi), 0,75 A moyen sur la batterie ; durée d'autonomie et pics à mesurer plus tard avec la jauge MAX17048 (D14).
 
 ---
 
