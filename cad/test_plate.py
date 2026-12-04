@@ -17,8 +17,8 @@ M2_BOSS, M2_PILOT = 5.0, 1.8
 M3_BOSS, M3_PILOT = 6.0, 2.5
 PILOT_FLOOR = 0.6
 
-# Hauteurs validées sur la plaque de test : plots de l'écran (verre), épaisseur de la carte perfo
-GLASS = 2.0
+# Plots de l'écran (place du verre : 2,0 sur la plaque de test, + 0,5 après essai), épaisseur de la carte perfo
+GLASS = 2.5
 PERFBOARD = 2.0
 
 # Matière autour des trous, autour des plots en bord d'éprouvette ; gravures (repères, diamètres)
