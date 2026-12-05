@@ -9,6 +9,7 @@ import cadquery as cq
 from cadquery.occ_impl.exporters.svg import getSVG
 
 from params import *  # noqa: F403 (cotes validées communes)
+from shapes import block, m, prism, rod
 
 # Parois de z = WALL (contre la face avant) à BACK_Z (contre le fond)
 BACK_Z = BOX_DEPTH - WALL
@@ -31,33 +32,11 @@ DS12A_AT = (70.0, 32.0)
 CLIPS_X, CLIP_Z = (30.0, 60.0), 32.0
 CLIP_OPENING, CLIP_W, CLIP_T = (14.0, 3.0), 5.0, 2.0
 
-# USB-C, paroi du bas : x du centre [H : à mesurer sur l'UNO], fente (largeur, hauteur) ;
+# USB-C, paroi du bas, en face du connecteur de l'UNO (params.py) : fente (largeur, hauteur) ;
 # épaisseur de la PCB et hauteur du connecteur [H], pour placer la fente en profondeur
-USB_X = 83.3
+USB_X = UNO_RIGHT_X - UNO_USB_Y
 USB_SLOT = (16.0, 10.0)
 PCB_T, USB_C_H = 1.6, 3.2
-
-
-# Point (x, y, z) vu de l'extérieur -> repère du modèle
-def m(x, y, z=0.0):
-    return cq.Vector(BOX_W - x, BOX_H - y, z)
-
-
-def block(x0, x1, y0, y1, z0, z1):
-    return cq.Workplane().box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((BOX_W - x1, BOX_H - y1, z0))
-
-
-# Cylindre de Ø d entre deux points
-def rod(p0, p1, d):
-    a, b = m(*p0), m(*p1)
-    return cq.Workplane(obj=cq.Solid.makeCylinder(d / 2, (b - a).Length, a, b - a))
-
-
-# Prisme : profil (u, v), v vers l'arrière (+z), tracé en p0 perpendiculairement à direction et extrudé de length
-def prism(p0, direction, length, points):
-    n = cq.Vector(-direction[0], -direction[1], direction[2])
-    plane = cq.Plane(origin=m(*p0), xDir=cq.Vector(0, 0, 1).cross(n), normal=n)
-    return cq.Workplane(plane).polyline(points).close().extrude(length)
 
 
 # Parois

@@ -20,8 +20,14 @@ TAB_T = 3.0
 # Fond et cadre, côté gauche : y des 2 plots à insert du cadre (x = CORNER_AT)
 BACK_BOSS_Y = (25.0, 115.0)
 
-# Hauteur des entretoises de l'UNO sur le fond (soudures du dessous hors du fond)
+# UNO R4 WiFi sur le fond, vue de face (USB-C en bas, connecteurs numériques à gauche) : hauteur des entretoises
+# (soudures du dessous hors du fond) ; [H] x du bord long côté alimentation/analogique et y du bord côté USB-C
+# (dossier du shield, lus sur photo, ± 2 mm) ; [H] distance de ce bord long au centre de l'USB-C (à mesurer) ;
+# [H] trous de fixation du plan mécanique de l'UNO (x depuis le bord USB, y depuis le bord alimentation/analogique)
 UNO_STANDOFF = 5.0
+UNO_RIGHT_X, UNO_USB_EDGE_Y = 121.4, 135.5
+UNO_USB_Y = 38.1
+UNO_HOLES = ((13.97, 2.54), (15.24, 50.8), (66.04, 7.62), (66.04, 35.56))
 
 # Charnière : axe vertical en x = BOX_W, à KNUCKLE_D / 2 de l'arrière ; charnons (diamètre, longueur, jeu), ouverture
 KNUCKLE_D, KNUCKLE_L, KNUCKLE_GAP = 8.0, 10.0, 0.3
