@@ -8,6 +8,7 @@ import upload
 
 JPEG = b"\xff\xd8photo\xff\xd9"
 IMAGE_ID = ObjectId()
+TO = "proprietaire@example.com"
 AT = datetime(2026, 11, 30, 13, 5, 0, tzinfo=timezone.utc)
 TIMERS = []
 
@@ -30,11 +31,13 @@ class FakeTimer:
 @pytest.fixture
 def state(monkeypatch):
     TIMERS.clear()
-    st = {"notify": {"intrusion": True, "smoke_gas": False, "critical": False}, "presence": [], "sent": []}
+    st = {"notify": {"intrusion": True, "smoke_gas": False, "critical": False}, "presence": [], "sent": [],
+          "account": {"username": "admin", "email": TO}}
     monkeypatch.setattr(mail, "db_get_config", lambda db: {"notify_email": st["notify"]})
+    monkeypatch.setattr(mail, "db_get_account", lambda db: st["account"])
     monkeypatch.setattr(mail, "db_events", lambda db, types, limit: st["presence"])
     monkeypatch.setattr(mail, "db_image", lambda db, image_id: JPEG if image_id == IMAGE_ID else None)
-    monkeypatch.setattr(mail, "mail_send", lambda title, rows, jpeg=None: st["sent"].append((title, rows, jpeg)))
+    monkeypatch.setattr(mail, "mail_send", lambda to, title, rows, jpeg=None: st["sent"].append((title, rows, jpeg)) if to == TO else None)
     monkeypatch.setattr(mail.threading, "Timer", FakeTimer)
     monkeypatch.setattr(mail, "intrusion_timer", None)
     return st
@@ -86,6 +89,14 @@ def test_upload_flushes_detection(state, monkeypatch, kind, sent):
 # Type décoché : aucun courriel ni attente.
 def test_intrusion_disabled(state):
     state["notify"]["intrusion"] = False
+    mail.mail_on_intrusion(None)
+    assert state["sent"] == [] and TIMERS == []
+
+
+# Aucun compte, ou compte sans courriel : aucun courriel ni attente.
+@pytest.mark.parametrize("account", [None, {"username": "admin"}])
+def test_no_recipient(state, account):
+    state["account"] = account
     mail.mail_on_intrusion(None)
     assert state["sent"] == [] and TIMERS == []
 
