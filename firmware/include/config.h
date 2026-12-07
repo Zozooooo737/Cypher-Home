@@ -102,6 +102,8 @@ constexpr uint16_t COL_CRIT_FILL = 0xB165;
 
 // Interface : durée du logo seul (E1) avant la barre du self-test (E2).
 constexpr unsigned long UI_BOOT_LOGO_MS = 1000;
+// Interface : durée de la ligne « KO: ... » sous la barre du self-test (E2) quand au moins un test a échoué.
+constexpr unsigned long UI_BOOT_KO_MS = 3000;
 
 // Interface : heure affichée = UTC + 1 h fixe (pas d'heure d'été).
 constexpr long UI_UTC_OFFSET_S = 3600;

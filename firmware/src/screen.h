@@ -5,8 +5,14 @@
 // E1 : efface l'écran, puis logo et titre « Cypher Home »
 void screen_boot_logo();
 
-// E2 : barre de progression à done / total sous le titre, puis nom du test en cours suivi de « ... » (aucun nom si label vaut nullptr)
+// E2 : barre de progression à done / total sous le titre, nom du test en cours suivi de « ... » (aucun nom si label vaut nullptr), points gris des tests done à total - 1
 void screen_boot_progress(uint8_t done, uint8_t total, const char *label);
+
+// E2 : point du test index sous le nom du test, vert si ok, rouge sinon (points des tests suivants en gris)
+void screen_boot_result(uint8_t index, bool ok);
+
+// E2 : ligne rouge « KO: noms » à la place du nom du test, après le dernier test
+void screen_boot_failures(const char *text);
 
 // Repos (E3) : efface l'écran, dessine le fond de l'en-tête, puis oublie ce qui était affiché (tout sera redessiné)
 void screen_idle();

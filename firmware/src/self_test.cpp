@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "self_test.h"
+#include "config.h"
 #include "screen.h"
 #include "components/camera.h"
 #include "components/bme680.h"
@@ -17,6 +18,7 @@ constexpr uint8_t SELF_TEST_STEPS = 11;
 static unsigned int s_ok_count = 0;
 static unsigned int s_ko_count = 0;
 static uint8_t s_done = 0;
+static char s_failures[27] = "KO:";
 
 static void self_test_banner(const char *name) {
     Serial.print("----- TEST ");
@@ -53,13 +55,22 @@ void self_test_print(const char *tag, const char *label, float value, const char
     Serial.println(unit);
 }
 
+static bool self_test_screen_result(const char *label, bool ok) {
+    screen_boot_result(s_done - 1, ok);
+    if (!ok) {
+        size_t used = strlen(s_failures);
+        snprintf(s_failures + used, sizeof(s_failures) - used, "%s%s", used > 3 ? ", " : " ", label);
+    }
+    return ok;
+}
+
 static bool self_test_step(const char *name, const char *label, bool (*test)()) {
     screen_boot_progress(s_done++, SELF_TEST_STEPS, label);
     self_test_banner(name);
     bool ok = test();
     mqtt_poll();
     Serial.println();
-    return ok;
+    return self_test_screen_result(label, ok);
 }
 
 static bool self_test_skip(const char *name, const char *label, const char *line) {
@@ -67,7 +78,7 @@ static bool self_test_skip(const char *name, const char *label, const char *line
     self_test_banner(name);
     Serial.println(line);
     Serial.println();
-    return false;
+    return self_test_screen_result(label, false);
 }
 
 static bool self_test_display() {
@@ -101,6 +112,10 @@ void self_test_run() {
     bool buzzer_ok = self_test_step("BUZZER", "Buzzer", buzzer_test);
     bool buttons_ok = self_test_step("BUTTONS", "Boutons", buttons_test);
     screen_boot_progress(s_done, SELF_TEST_STEPS, nullptr);
+    if (strlen(s_failures) > 3) {
+        screen_boot_failures(s_failures);
+        delay(UI_BOOT_KO_MS);
+    }
 
     self_test_banner("RECAPITULATIF");
     self_test_recap("camera", camera_ok);

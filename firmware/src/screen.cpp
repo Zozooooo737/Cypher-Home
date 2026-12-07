@@ -92,14 +92,25 @@ void screen_boot_logo() {
 
 void screen_boot_progress(uint8_t done, uint8_t total, const char *label) {
     int16_t filled = 120 * done / total;
-    s_gfx.fillRect(20, 96, filled, 5, COL_BLUE);
-    s_gfx.fillRect(20 + filled, 96, 120 - filled, 5, COL_CARD);
-    s_gfx.fillRect(0, 106, 160, 10, COL_BG);
+    s_gfx.fillRect(20, 90, filled, 5, COL_BLUE);
+    s_gfx.fillRect(20 + filled, 90, 120 - filled, 5, COL_CARD);
+    s_gfx.fillRect(0, 100, 160, 10, COL_BG);
     if (label != nullptr) {
         char text[16];
         snprintf(text, sizeof(text), "%s...", label);
-        screen_text_center(108, 1, COL_MUTED, text);
+        screen_text_center(102, 1, COL_MUTED, text);
     }
+    for (uint8_t i = done; i < total; i++) {
+        s_gfx.fillCircle(30 + 10 * i, 121, 2, COL_OFF);
+    }
+}
+
+void screen_boot_result(uint8_t index, bool ok) {
+    s_gfx.fillCircle(30 + 10 * index, 121, 2, ok ? COL_OK : COL_CRIT);
+}
+
+void screen_boot_failures(const char *text) {
+    screen_text_center(102, 1, COL_CRIT, text);
 }
 
 void screen_idle() {
