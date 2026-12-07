@@ -90,6 +90,9 @@ def home_page(request, db, client):
             for param, tile in tiles.items():
                 tile_update(tile, param, measure, config)
             mq2_update(mq2, measure, config, smoke_alert)
+            battery_pct = (measure or {}).get("battery_pct")
+            battery.set_visibility(battery_pct is not None)
+            battery_text.set_text(f"{battery_pct} %")
             alarm_update(config["surveillance_enabled"], alarm)
             notify(recent)
             count = smoke_alert + (surveillance_status()["phase"] == "intrusion")
@@ -112,7 +115,7 @@ def home_page(request, db, client):
         if status == data["status"]:
             return
         data["status"] = status
-        # Hors ligne : pastille « Hors ligne · depuis » à la place de la pastille « En ligne » ; alertes toujours visibles.
+        # Hors ligne : pastille « Hors ligne · depuis » à la place de la pastille « En ligne », batterie masquée ; alertes toujours visibles.
         header.classes(replace="header" if status == "online" else "header offline")
         offline_since.set_text("")
         if status != "online":
@@ -127,6 +130,9 @@ def home_page(request, db, client):
         with ui.element("span").classes("pill pill-bad alerts") as alerts:
             ui.icon("sym_o_warning")
             alerts_text = ui.label()
+        with ui.element("span").classes("pill pill-muted battery") as battery:
+            ui.icon("sym_o_battery_full")
+            battery_text = ui.label()
         with ui.element("div").classes("status").props("role=status"):
             with ui.element("span").classes("pill pill-ok online"):
                 with ui.element("span").classes("lead part"):

@@ -88,7 +88,7 @@ button{font-family:inherit;cursor:pointer}
 .status .q-icon{font-size:16px}
 .lead{display:inline-flex;align-items:center;gap:6px}
 .part+.part::before{content:"·";margin-right:6px}
-.part:empty,.header.offline .online,.header:not(.offline) .offline-pill{display:none}
+.part:empty,.header.offline .online,.header.offline .battery,.header:not(.offline) .offline-pill{display:none}
 .h2{font-size:16px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .tiles.stale{opacity:.5}
