@@ -13,10 +13,10 @@
 // ---------------------------------------------------------------------------
 // D0         : BUZZER_SIGNAL ; aussi le RX de Serial1 (non utilisé)
 // D1         : BUTTONS_CENTER ; aussi le TX de Serial1 (non utilisé, jamais initialisé)
-// D2         : BUTTONS_RIGHT
-// D3         : BUTTONS_LEFT
-// D4         : BUTTONS_UP
-// D5         : BUTTONS_DOWN
+// D2         : BUTTONS_LEFT
+// D3         : BUTTONS_RIGHT
+// D4         : BUTTONS_DOWN
+// D5         : BUTTONS_UP
 // D6         : DISPLAY_BLK
 // D7         : DISPLAY_CS
 // D8         : DISPLAY_RES
@@ -125,15 +125,16 @@ constexpr uint8_t LEDS_ORANGE_BIT = 4;
 // Chaque bouton : patte A1 sur la broche de la carte, patte B2 au GND (test de continuité du 2026-11-09).
 // Bouton -> broche de la carte
 //   CENTRE (validation) -> D1 : définie dans le code
-//   DROITE              -> D2 : définie dans le code
-//   GAUCHE              -> D3 : définie dans le code
-//   HAUT                -> D4 : définie dans le code
-//   BAS                 -> D5 : définie dans le code
+//   GAUCHE              -> D2 : définie dans le code
+//   DROITE              -> D3 : définie dans le code
+//   BAS                 -> D4 : définie dans le code
+//   HAUT                -> D5 : définie dans le code
+// (PCB des boutons retournée : directions inversées par rapport au câblage d'origine)
 constexpr uint8_t BUTTONS_CENTER_PIN = 1;
-constexpr uint8_t BUTTONS_RIGHT_PIN = 2;
-constexpr uint8_t BUTTONS_LEFT_PIN = 3;
-constexpr uint8_t BUTTONS_UP_PIN = 4;
-constexpr uint8_t BUTTONS_DOWN_PIN = 5;
+constexpr uint8_t BUTTONS_LEFT_PIN = 2;
+constexpr uint8_t BUTTONS_RIGHT_PIN = 3;
+constexpr uint8_t BUTTONS_DOWN_PIN = 4;
+constexpr uint8_t BUTTONS_UP_PIN = 5;
 
 // ---------------------------------------------------------------------------
 // Buzzer passif SVM06N (CONTEXTE_TECHNIQUE.md, § 3.9)

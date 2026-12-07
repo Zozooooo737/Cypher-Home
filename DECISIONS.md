@@ -122,10 +122,10 @@ Validée par l'étudiant le 2026-11-12, d'après `firmware/include/pins.h` et le
 | 74HC595 | QB, QC, QD, QE | aucune | LED rouge, bleue, jaune, orange (bits 1 à 4), chacune en série avec 270 Ω vers GND |
 | 74HC595 | QA, QF, QG, QH, QH' | non connectées | |
 | Boutons | A1 (centre) | D1 | `INPUT_PULLUP`, appuyé = LOW ; validation du PIN |
-| Boutons | A1 (droite) | D2 | `INPUT_PULLUP` |
-| Boutons | A1 (gauche) | D3 | `INPUT_PULLUP` |
-| Boutons | A1 (haut) | D4 | `INPUT_PULLUP` |
-| Boutons | A1 (bas) | D5 | `INPUT_PULLUP` |
+| Boutons | A1 (gauche) | D2 | `INPUT_PULLUP` ; PCB retournée (2026-12-07) |
+| Boutons | A1 (droite) | D3 | `INPUT_PULLUP` |
+| Boutons | A1 (bas) | D4 | `INPUT_PULLUP` |
+| Boutons | A1 (haut) | D5 | `INPUT_PULLUP` |
 | Boutons | B2 (×5) | GND | A2 et B1 non câblées |
 | SVM06N (buzzer) | Signal | D0 | `tone()` ; D0 est le RX de `Serial1`, jamais initialisé |
 | SVM06N (buzzer) | V+ | 5V | |
