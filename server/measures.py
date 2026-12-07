@@ -21,7 +21,7 @@ UtcDatetime = Annotated[datetime, AfterValidator(utc_required)]
 
 
 # Format du message : champ inconnu, type faux ou valeur hors plage = message entier rejeté.
-# mq2_raw est absent pendant le préchauffage, battery_pct sans batterie (jauge MAX17048, mode USB-C) ; air_quality_pct (indice calculé par la carte, P6.8) est facultatif :
+# mq2_raw est absent pendant le préchauffage, les champs battery_* sans batterie (jauge MAX17048, mode USB-C ; bornes = plage de la puce) ; air_quality_pct (indice calculé par la carte, P6.8) est facultatif :
 # une carte pas encore reflashée ou un message de test sans ce champ reste accepté ; states sert à l'affichage et
 # n'est pas enregistré.
 class Measure(BaseModel):
@@ -34,6 +34,8 @@ class Measure(BaseModel):
     air_quality_pct: int | None = Field(default=None, ge=0, le=100)
     mq2_raw: int | None = Field(default=None, ge=0, le=16383)
     battery_pct: int | None = Field(default=None, ge=0, le=100)
+    battery_v: float | None = Field(default=None, ge=0, le=5.12)
+    battery_rate_pct_h: float | None = Field(default=None, ge=-6816, le=6816)
     states: dict[Literal["temperature", "humidity", "pressure", "gas"], Literal["ok", "out", "critical"]] | None = None
 
 

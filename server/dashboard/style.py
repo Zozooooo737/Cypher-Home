@@ -51,6 +51,14 @@ button{font-family:inherit;cursor:pointer}
 .pill-ok{background:rgba(83,197,86,.14);color:#53c556}
 .pill-bad{background:rgba(248,81,73,.14);color:#ff7b72}
 .pill-muted{background:rgba(139,148,158,.16);color:#8b949e}
+.battery{background:rgba(57,197,207,.15);color:#39c5cf;border:1px solid rgba(57,197,207,.45);font-size:14px;cursor:pointer}
+.battery:hover{background:rgba(57,197,207,.25)}.battery .q-icon{font-size:18px}.battery .battery-more{font-size:16px;margin:0 -4px}
+.battery-value{font-size:40px;font-weight:700;color:var(--accent);line-height:1}
+.battery-bar{height:10px;border-radius:999px;background:#0d1117;border:1px solid #30363d;overflow:hidden}
+.battery-fill{height:100%;background:var(--accent)}
+.battery-row{padding:10px 12px}.battery-detail{font-weight:600}
+.battery-section{margin:0}.battery-periods{margin-left:auto}
+.battery-chart{width:100%;height:200px}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 .led{width:12px;height:12px;border-radius:50%;flex:none}
 .led-red{background:#3a1d1b;box-shadow:inset 0 0 0 1.5px rgba(255,123,114,.55)}

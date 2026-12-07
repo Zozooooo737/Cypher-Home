@@ -14,6 +14,7 @@ from events import events_board_status
 from measures import measures_latest
 from surveillance import surveillance_status
 from dashboard.alarm import alarm_create, alarm_read
+from dashboard.battery import battery_create
 from dashboard.history import chart_create, journal_create
 from dashboard.login import login_page
 from dashboard.screen import screen_create
@@ -123,6 +124,12 @@ def home_page(request, db, client):
             if lost is not None and lost["type"] == "connection_lost":
                 offline_since.set_text(f"depuis {clock(lost['at'])}")
 
+    battery_open = battery_create(db, session_ok)
+
+    async def on_battery():
+        if session_ok() and data["measure"] is not None and "battery_pct" in data["measure"]:
+            await battery_open(data["measure"])
+
     with ui.element("header").classes("header") as header:
         with ui.element("div").classes("brand"):
             logo(34)
@@ -130,9 +137,11 @@ def home_page(request, db, client):
         with ui.element("span").classes("pill pill-bad alerts") as alerts:
             ui.icon("sym_o_warning")
             alerts_text = ui.label()
-        with ui.element("span").classes("pill pill-muted battery") as battery:
+        with ui.element("button").classes("pill battery").props('aria-label="Détails de la batterie"').on(
+                "click", on_battery) as battery:
             ui.icon("sym_o_battery_full")
             battery_text = ui.label()
+            ui.icon("sym_o_chevron_right").classes("battery-more")
         with ui.element("div").classes("status").props("role=status"):
             with ui.element("span").classes("pill pill-ok online"):
                 with ui.element("span").classes("lead part"):
