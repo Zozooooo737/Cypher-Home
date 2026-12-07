@@ -25,14 +25,14 @@ RULES = {
 }
 
 
-# Serveur en marche = refus : ses sessions (gardées en mémoire) ne sont fermées, et la config par défaut envoyée à la
-# carte, qu'à son redémarrage.
-def setup_account_server_running():
+# Serveur en marche = refus, fin du script : ses sessions (gardées en mémoire) ne sont fermées, et la config par défaut
+# envoyée à la carte, qu'à son redémarrage. Vérifié au début et avant l'écriture (serveur démarré pendant la saisie).
+def setup_account_require_stopped():
     try:
         socket.create_connection(("127.0.0.1", SERVER_PORT), timeout=1).close()
-        return True
     except OSError:
-        return False
+        return
+    sys.exit(f"\n  {RED}Serveur en marche : l'arrêter avant la mise en service.{RESET}\n")
 
 
 def setup_account_step(number, title):
@@ -57,8 +57,7 @@ def setup_account_main():
     print(f"{CYAN}{BOLD}\n  ╔════════════════════════════════════════╗\n"
           f"  ║    CYPHER HOME  ·  Mise en service     ║\n"
           f"  ╚════════════════════════════════════════╝{RESET}")
-    if setup_account_server_running():
-        sys.exit(f"\n  {RED}Serveur en marche : l'arrêter avant la mise en service.{RESET}\n")
+    setup_account_require_stopped()
 
     setup_account_step(1, "Remise à zéro")
     print(f"  {DIM}Supprime mesures, événements, photos et compte ; remet les réglages par défaut.{RESET}")
@@ -85,6 +84,7 @@ def setup_account_main():
         print(f"  {label} {'.' * (16 - len(label))} {value}")
     if not setup_account_yes("Enregistrer ?"):
         sys.exit("  rien n'est enregistré")
+    setup_account_require_stopped()
 
     db = db_connect()
     if reset:
