@@ -10,6 +10,7 @@
 #include "components/buzzer.h"
 #include "components/bme680.h"
 #include "components/mq2.h"
+#include "components/max17048.h"
 #include "components/mqtt.h"
 #include "components/wifi.h"
 
@@ -20,6 +21,7 @@ static unsigned long s_last_ms = 0;
 static bool s_time_synced = false;
 static float s_values[CONFIG_PARAM_COUNT];
 static bool s_has_values = false;
+static int8_t s_battery_pct = -1;
 
 static void measure_smoke(uint16_t raw) {
     bool before = mq2_gas_detected();
@@ -56,6 +58,8 @@ void measure_loop() {
 
     uint16_t mq2_raw = mq2_read();
     measure_smoke(mq2_raw);
+    Max17048Data battery;
+    s_battery_pct = max17048_read(battery) ? min(100L, lroundf(battery.charge_pct)) : -1;
     Bme680Data data;
     if (!bme680_read(data)) {
         return;
@@ -86,10 +90,17 @@ void measure_loop() {
     if (mq2_ready()) {
         doc["mq2_raw"] = mq2_raw;
     }
+    if (s_battery_pct >= 0) {
+        doc["battery_pct"] = s_battery_pct;
+    }
     conformity_add_states(doc);
     char payload[320];
     serializeJson(doc, payload);
     mqtt_publish(MEASURES_TOPIC, payload);
+}
+
+int8_t measure_battery_pct() {
+    return s_battery_pct;
 }
 
 const float *measure_values() {

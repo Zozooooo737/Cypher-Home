@@ -42,7 +42,6 @@ void setup() {
     max17048_setup();
 
     self_test_run();
-    max17048_test();
 }
 
 void loop() {

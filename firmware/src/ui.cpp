@@ -199,7 +199,7 @@ static void ui_idle_loop(uint8_t events) {
         s_cell = -1;
     }
 
-    screen_header(s_online, surveillance_enabled(), s_minute);
+    screen_header(s_online, measure_battery_pct(), surveillance_enabled(), s_minute);
     const float *values = measure_values();
     for (uint8_t i = 0; i < CONFIG_PARAM_COUNT; i++) {
         char text[8] = "--";
@@ -273,7 +273,7 @@ static void ui_edit_loop(uint8_t events) {
         s_edit_value -= step;
     }
 
-    screen_header(s_online, surveillance_enabled(), s_minute);
+    screen_header(s_online, measure_battery_pct(), surveillance_enabled(), s_minute);
     char value[8];
     char low[8];
     char high[8];
@@ -306,7 +306,7 @@ static void ui_pin_loop(uint8_t events) {
             ui_show(SCREEN_IDLE);
             return;
         }
-        screen_header(s_online, surveillance_enabled(), s_minute);
+        screen_header(s_online, measure_battery_pct(), surveillance_enabled(), s_minute);
     }
     if (s_screen == SCREEN_DELAY) {
         long left = UI_DELAY_S + UI_DELAY_LAG_S - static_cast<long>((millis() - s_delay_ms) / 1000);

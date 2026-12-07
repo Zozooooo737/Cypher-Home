@@ -4,6 +4,7 @@
 #include "components/camera.h"
 #include "components/bme680.h"
 #include "components/mq2.h"
+#include "components/max17048.h"
 #include "components/leds.h"
 #include "components/buttons.h"
 #include "components/buzzer.h"
@@ -11,7 +12,7 @@
 #include "components/mqtt.h"
 
 constexpr int SELF_TEST_VALUE_COLUMN = 33;
-constexpr uint8_t SELF_TEST_STEPS = 10;
+constexpr uint8_t SELF_TEST_STEPS = 11;
 
 static unsigned int s_ok_count = 0;
 static unsigned int s_ko_count = 0;
@@ -89,6 +90,7 @@ void self_test_run() {
     bool camera_ok = self_test_step("CAMERA", "Cam\x82ra", camera_test);
     bool bme680_ok = self_test_step("BME680", "BME680", bme680_test);
     bool mq2_ok = self_test_step("MQ2", "MQ-2", mq2_test);
+    bool max17048_ok = self_test_step("MAX17048", "Batterie", max17048_test);
     bool wifi_ok = self_test_step("WIFI", "Wi-Fi", wifi_test);
     bool mqtt_ok = wifi_ok ? self_test_step("MQTT", "MQTT", mqtt_test) : self_test_skip("MQTT", "MQTT", "[mqtt] KO (wifi)");
     bool photo_ok = !wifi_ok     ? self_test_skip("PHOTO HTTP", "Photo HTTP", "[http] KO (wifi)")
@@ -104,6 +106,7 @@ void self_test_run() {
     self_test_recap("camera", camera_ok);
     self_test_recap("bme680", bme680_ok);
     self_test_recap("mq2", mq2_ok);
+    self_test_recap("max17048", max17048_ok);
     self_test_recap("wifi", wifi_ok);
     self_test_recap("mqtt", mqtt_ok);
     self_test_recap("photo http", photo_ok);

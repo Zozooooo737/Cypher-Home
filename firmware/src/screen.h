@@ -11,8 +11,8 @@ void screen_boot_progress(uint8_t done, uint8_t total, const char *label);
 // Repos (E3) : efface l'écran, dessine le fond de l'en-tête, puis oublie ce qui était affiché (tout sera redessiné)
 void screen_idle();
 
-// En-tête : statut en ligne ou hors ligne, badge « ARMÉE », heure HH:MM (minute du jour, -1 = « --:-- ») ; seule la partie changée est redessinée
-void screen_header(bool online, bool armed, int16_t minute);
+// En-tête : point en ligne (vert) ou hors ligne (rouge), batterie en % (-1 = rien), badge « ARMÉE », heure HH:MM (minute du jour, -1 = « --:-- ») ; seule la partie changée est redessinée
+void screen_header(bool online, int8_t battery_pct, bool armed, int16_t minute);
 
 // Tuile du paramètre param : valeur (texte) et unité, état, sélection (E4) ; tuile entière redessinée si l'état ou la sélection change, zone de la valeur seule si la valeur change
 void screen_tile(uint8_t param, const char *value, State state, bool selected);

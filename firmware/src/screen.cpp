@@ -35,6 +35,7 @@ constexpr int16_t HOLD_STEP_PX = 8;
 
 static Adafruit_GFX &s_gfx = display_gfx();
 static int8_t s_online;
+static int16_t s_battery_pct;
 static int8_t s_armed;
 static int16_t s_minute;
 static uint8_t s_tile_states[CONFIG_PARAM_COUNT];
@@ -71,6 +72,7 @@ static void screen_header_frame() {
     s_gfx.fillRect(0, 0, 160, 13, COL_CARD);
     s_gfx.fillRect(0, 13, 160, 1, COL_BORDER);
     s_online = -1;
+    s_battery_pct = -2;
     s_armed = -1;
     s_minute = -2;
 }
@@ -107,12 +109,19 @@ void screen_idle() {
     s_footer[0] = '\0';
 }
 
-void screen_header(bool online, bool armed, int16_t minute) {
+void screen_header(bool online, int8_t battery_pct, bool armed, int16_t minute) {
     if (online != s_online) {
         s_online = online;
-        s_gfx.fillRect(3, 3, 68, 8, COL_CARD);
-        s_gfx.fillRect(3, 4, 5, 5, online ? COL_OK : COL_OFF);
-        screen_text(11, 3, 1, online ? COL_TEXT : COL_CRIT, online ? "En ligne" : "Hors ligne");
+        s_gfx.fillRect(3, 4, 5, 5, online ? COL_OK : COL_CRIT);
+    }
+    if (battery_pct != s_battery_pct) {
+        s_battery_pct = battery_pct;
+        s_gfx.fillRect(11, 3, 60, 8, COL_CARD);
+        if (battery_pct >= 0) {
+            char text[5];
+            snprintf(text, sizeof(text), "%d%%", battery_pct);
+            screen_text(11, 3, 1, COL_TEXT, text);
+        }
     }
     if (armed != s_armed) {
         s_armed = armed;
