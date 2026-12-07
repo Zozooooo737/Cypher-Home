@@ -1,9 +1,9 @@
-# Authentification (auth.py, create_user_check) : hachage, sessions, blocage, saisies ; ni base ni HTTP.
+# Authentification (auth.py, RULES de setup_account.py) : hachage, sessions, blocage, saisies ; ni base ni HTTP.
 # L'horloge (time.monotonic) est remplacée pour tester expiration et blocage sans attendre.
 import pytest
 from pydantic import ValidationError
 import auth
-from create_user import create_user_check
+from setup_account import RULES
 
 PASSWORD = "mot-de-passe-de-test"
 USER = {"username": "admin", "password_hash": auth.auth_hash(PASSWORD)}
@@ -81,17 +81,18 @@ def test_credentials_rejected(body):
         auth.Credentials.model_validate(body)
 
 
-def test_create_user_accepted():
-    assert create_user_check("admin", "x" * 12, "1234") is None
-
-
-@pytest.mark.parametrize("username, password, pin", [
-    ("", "x" * 12, "1234"),
-    ("admin", "x" * 11, "1234"),
-    ("admin", "x" * 129, "1234"),
-    ("admin", "x" * 12, "1235"),
-    ("admin", "x" * 12, "123"),
-    ("admin", "x" * 12, "12345"),
+@pytest.mark.parametrize("field, value", [
+    ("username", "admin"), ("username", "x" * 64), ("password", "x" * 12), ("password", "x" * 128),
+    ("pin", "1234"), ("email", "proprietaire@example.com"),
 ])
-def test_create_user_rejected(username, password, pin):
-    assert create_user_check(username, password, pin) is not None
+def test_setup_accepted(field, value):
+    assert RULES[field][1](value)
+
+
+@pytest.mark.parametrize("field, value", [
+    ("username", ""), ("username", "x" * 65), ("password", "x" * 11), ("password", "x" * 129),
+    ("pin", "1235"), ("pin", "123"), ("pin", "12345"),
+    ("email", "proprietaire"), ("email", "a@b"), ("email", "a b@example.com"), ("email", "x" * 250 + "@a.fr"),
+])
+def test_setup_rejected(field, value):
+    assert not RULES[field][1](value)

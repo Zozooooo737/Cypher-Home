@@ -62,6 +62,14 @@ def db_init(db):
     db.config.update_one({"notify_email": {"$exists": False}}, {"$set": {"notify_email": DEFAULT_CONFIG["notify_email"]}})
 
 
+# Remise à zéro (mise en service, setup_account.py) : vide les 5 collections, index conservés, puis recrée le
+# document config avec les valeurs initiales ; renvoie le nombre de documents supprimés par collection.
+def db_reset(db):
+    deleted = {name: db[name].delete_many({}).deleted_count for name in ("measures", "events", "images", "users", "config")}
+    db_init(db)
+    return deleted
+
+
 # Enregistre une mesure déjà validée (champs de D7, received_at compris).
 def db_insert_measure(db, measure):
     db.measures.insert_one(measure)
@@ -106,7 +114,7 @@ def db_set_surveillance(db, enabled):
     return db.config.update_one({"surveillance_enabled": not enabled}, {"$set": {"surveillance_enabled": enabled}}).modified_count == 1
 
 
-# Compte unique (D7), ou None : son pin_hash sert à vérifier le PIN.
+# Compte unique (D7), ou None : son pin_hash sert à vérifier le PIN, son email à adresser les courriels.
 def db_get_account(db):
     return db.users.find_one({})
 
