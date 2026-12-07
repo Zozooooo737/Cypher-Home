@@ -55,7 +55,7 @@ bool bme680_read(Bme680Data &data) {
         return false;
     }
 
-    data.temperature_c = s_bme.temperature + BME680_TEMPERATURE_OFFSET_C;
+    data.temperature_c = s_bme.temperature;
     data.humidity_pct = s_bme.humidity;
     data.pressure_hpa = static_cast<float>(s_bme.pressure) / 100.0f;
 
