@@ -11,6 +11,7 @@
 #include "components/buzzer.h"
 #include "components/http.h"
 #include "components/mqtt.h"
+#include "components/max17048.h"
 #include "measure.h"
 #include "board_config.h"
 #include "conformity.h"
@@ -38,8 +39,10 @@ void setup() {
     buzzer_setup();
     http_setup();
     board_config_setup();
+    max17048_setup();
 
     self_test_run();
+    max17048_test();
 }
 
 void loop() {

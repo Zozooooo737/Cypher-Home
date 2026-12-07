@@ -31,7 +31,8 @@
 // A1         : LEDS_SER (74HC595, données)
 // A2         : LEDS_RCLK (74HC595, verrouillage)
 // A3         : LEDS_SRCLK (74HC595, horloge de décalage)
-// Adresses I2C (7 bits) : 0x3C caméra, 0x76 BME680
+// Qwiic     : bus I2C Wire1, 3,3 V (MAX17048)
+// Adresses I2C (7 bits) : 0x3C caméra, 0x76 BME680 (Wire) ; 0x36 MAX17048 (Wire1)
 
 // ---------------------------------------------------------------------------
 // Caméra ArduCAM Mini 5MP Plus, OV5642 (CONTEXTE_TECHNIQUE.md, § 3.3)
@@ -145,6 +146,16 @@ constexpr uint8_t BUTTONS_UP_PIN = 5;
 //   V+     -> 5V
 //   GND    -> GND
 constexpr uint8_t BUZZER_SIGNAL_PIN = 0;
+
+// ---------------------------------------------------------------------------
+// Jauge de batterie Adafruit MAX17048, réf. 5580 (D14, DECISIONS.md)
+// Bus : I2C Wire1 sur le connecteur Qwiic de la carte (3,3 V), adresse fixe 0x36.
+// La puce est alimentée par la batterie : sans batterie, elle ne répond pas (mode USB-C).
+// Aucune broche à définir dans le code.
+// Connecteur -> raccordement
+//   STEMMA QT -> Qwiic de la carte (câble JST SH 4 broches : 3.3V, GND, SDA, SCL de Wire1)
+//   JST BATT  -> batterie LiPo
+//   JST (2e)  -> JST batterie du SunFlower (les deux JST de la jauge sont en parallèle)
 
 // ---------------------------------------------------------------------------
 // Modèle de bloc par composant (à recopier, ne pas décommenter tel quel)
