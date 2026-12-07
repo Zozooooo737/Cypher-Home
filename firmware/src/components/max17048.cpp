@@ -22,6 +22,7 @@ bool max17048_read(Max17048Data &data) {
     }
     data.voltage_v = s_gauge.cellVoltage();
     data.charge_pct = s_gauge.cellPercent();
+    data.charge_rate_pct_h = s_gauge.chargeRate();
     return true;
 }
 
@@ -34,5 +35,6 @@ bool max17048_test() {
 
     self_test_print("max17048", "tension", data.voltage_v, "V");
     self_test_print("max17048", "charge", data.charge_pct, "%");
+    self_test_print("max17048", "vitesse de charge", data.charge_rate_pct_h, "%/h");
     return true;
 }

@@ -92,9 +92,11 @@ void measure_loop() {
     }
     if (s_battery_pct >= 0) {
         doc["battery_pct"] = s_battery_pct;
+        doc["battery_v"] = serialized(String(battery.voltage_v, 2));
+        doc["battery_rate_pct_h"] = serialized(String(battery.charge_rate_pct_h, 1));
     }
     conformity_add_states(doc);
-    char payload[320];
+    char payload[384];
     serializeJson(doc, payload);
     mqtt_publish(MEASURES_TOPIC, payload);
 }
