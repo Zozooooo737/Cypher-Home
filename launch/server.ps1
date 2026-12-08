@@ -16,6 +16,7 @@ $funnel = (tailscale funnel status 2>$null | Select-String "^(https://\S+) \(Fun
 if ($funnel) { Write-CypherValue "tailscale" "funnel" $funnel[0].Groups[1].Value "Cyan" }
 else { Write-CypherValue "tailscale" "funnel" "inactif" "Yellow" }
 
+Stop-CypherPrevious "serveur" "main.py"
 Write-Host ""
 Set-Location "$PSScriptRoot\..\server"
 & .\.venv\Scripts\python.exe main.py

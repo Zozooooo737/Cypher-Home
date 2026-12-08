@@ -26,6 +26,16 @@ function Stop-Cypher($Tag, $Label) {
     exit 1
 }
 
+# Arrête les anciennes instances d'un script Python de server/ restées ouvertes (fenêtre fermée sans Ctrl+C).
+function Stop-CypherPrevious($Tag, $Script) {
+    $old = Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
+        Where-Object { $_.CommandLine -like "*server\.venv\Scripts\python.exe*$Script*" }
+    if ($old) {
+        $old | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Write-CypherValue $Tag "ancienne instance" "arretee" "Yellow"
+    }
+}
+
 # Attend qu'un port de ce PC réponde, 60 s au plus ; True s'il répond.
 function Wait-CypherPort($Port) {
     for ($i = 0; $i -lt 60; $i++) {
