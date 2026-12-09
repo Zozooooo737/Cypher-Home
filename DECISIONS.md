@@ -37,6 +37,7 @@
 - Bibliothèque KiCad (P3.1) : hardware/kicad/CypherHome.kicad_sym, bibliothèque spécifique au projet, 15 symboles (un par composant ; LED partagée par les 4 LED, BUTTON par les 5 boutons, R 270 pour les résistances ; AK50X50 = cellule et DFR0579 = module de la SunFlower). Le symbole de la carte a les noms de broches de son modèle d'origine ; correspondances dans CONTEXTE_TECHNIQUE.md. Limites : empreintes non terminées ; plusieurs champs Footprint contiennent du texte libre ou une empreinte absente du projet (Registre, Solaire, Alimentation, LIPO 3,7 V 5000 mAh, 1825910-3:TE_1825910-3, ABX00087:MODULE_ABX00087), avertissements ERC attendus en P3.2 ; broche USB Charge IN absente du symbole DFR0579.
 - Interrupteur général (D10) : aucun interrupteur en mode USB-C (le prototype s'éteint en débranchant le câble) ; le DS12A est réservé au mode batterie (P11, BONUS), position exacte à fixer avec D6. Continuité du DS12A vérifiée : Borne 1 et Borne 2 reliées sur ON (2026-11-12), aucune continuité sur OFF (2026-11-13). Position fixée le 2026-12-04 (D6) : sur le +, entre BAT+ du SunFlower et VIN+ du Step-Up.
 - Raccordement en mode batterie (D6, 2026-12-04) : batterie → SunFlower → DS12A (sur le +) → Step-Up réglé à ~7,5 V → VIN. Sortie 3,3 V du SunFlower non utilisée. Ne jamais brancher USB-C et batterie en même temps.
+- Jauge de batterie (D14) : Adafruit MAX17048 (réf. 5580) sur le Qwiic (Wire1, I2C 0x36), insérée entre la batterie et le SunFlower. Lue directement par ses registres (VCELL, SOC, CRATE), sans la bibliothèque Adafruit_MAX1704X, dont le `begin()` réinitialise la jauge à chaque démarrage. Test au démarrage OK le 2026-12-09 ; 0 % affiché pour 3,3 V mesurés sous charge. Conservation du suivi après un arrêt-relance : à vérifier au-dessus de 10 %.
 - Schéma de câblage (P3.2) : `hardware/kicad/cypher-home.kicad_sch` (une feuille A4) et son export `hardware/kicad/cypher-home.pdf` ; connexions par étiquettes aux noms de `pins.h` (bus : I2C_SDA, I2C_SCL, SPI_MOSI, SPI_MISO, SPI_SCK) ; symboles d'alimentation +5V, +3V3, GND de la bibliothèque standard de KiCad, avec PWR_FLAG (5V et 3.3V fournis par la carte) ; hors schéma : DS12A, LiPo, SunFlower, convertisseur (P11). Revue contre la matrice : `docs/compatibilite.md`.
 - Câblage du prototype (P3.3) : câblage complet conforme au schéma et à la table D3, validé le 2026-11-13 ; DS12A et convertisseur Step-Up non câblés (hors schéma : D10, P11) ; fiche : docs/tests/cablage_prototype.md.
 
@@ -329,9 +330,7 @@ Base retenue : MongoDB (PyMongo, Docker). Dates en UTC, affichées à l'heure de
 ## À valider ou à trancher
 Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici et consignée dans « Décidé » avec son identifiant. L'étape qui dépend de chaque décision est indiquée dans `PLAN.md` (« Dépend de »).
 
-| #   | Décision                                                  | Options et proposition actuelle                                                                                   |
-| --- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| D14 | Jauge de batterie Adafruit MAX17048 (réf. 5580) | Sur le Qwiic (Wire1, I2C 0x36), insérée entre batterie et SunFlower ; commandée. Compatibilité de la bibliothèque Adafruit_MAX1704X avec l'UNO R4 WiFi à vérifier. |
+Aucune décision ouverte.
 
 ## Tableau des fonctions et d'avancement
 
