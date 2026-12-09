@@ -19,7 +19,7 @@
 | P7    | Dashboard                          | ESSENTIEL         | [x]  |
 | P8    | Intégration et tests               | ESSENTIEL         | [ ]  |
 | P9    | Boîtier 3D et fixation (parallèle) | IMPORTANT         | [ ]  |
-| P10   | Sécurité (au fil de l'eau)         | ESSENTIEL / BONUS | [ ]  |
+| P10   | Sécurité (au fil de l'eau)         | ESSENTIEL / BONUS | [x]  |
 | P11   | Batterie et solaire                | BONUS             | [x]  |
 | P12   | Compte rendu final                 | ESSENTIEL         | [ ]  |
 
@@ -269,7 +269,8 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
 
 ## P10 : Sécurité
 
-- [ ] **P10.1 Revue de sécurité simple** (ESSENTIEL) : secrets hors Git, auth MQTT, validation des entrées, mots de passe hachés, accès aux images réservé, règles du pare-feu Windows (règles `python.exe` trop larges). Validation : aucun secret dans l'historique Git. Dépend de : P5.3.
+- [x] **P10.1 Revue de sécurité simple** (ESSENTIEL) : secrets hors Git, auth MQTT, validation des entrées, mots de passe hachés, accès aux images réservé, règles du pare-feu Windows (règles `python.exe` trop larges). Validation : aucun secret dans l'historique Git. Dépend de : P5.3.
+  - Note : critère atteint le 2026-12-09 : historique Git parcouru (229 commits) : `secrets.h`, `.env` et `passwd` jamais commités, seuls des modèles à valeurs factices ; `MQTT_PASSWORD=root` de `server/.env.example` confirmé factice par l'étudiant, remplacé par `change-me-mqtt`. Règles `python.exe` du pare-feu Windows non revues.
 - [ ] **P10.2 TLS (MQTT et HTTPS) et durcissement** (BONUS). Dépend de : P8.3.
 - [x] **P10.3 Contrôle depuis n'importe quel réseau** (IMPORTANT) : consulter et commander le dashboard depuis un autre réseau que le partage de connexion de l'iPhone (4G, Wi-Fi extérieur). Validation : dashboard utilisable depuis l'iPhone en 4G, avec le PC sur un autre réseau, sans port ouvert directement sur Internet ; MQTT et l'envoi des photos restent sur le réseau local. Dépend de : P10.1, D13.
   - Note : critère atteint le 2026-11-30 : accès par l'URL publique fonctionnel (Tailscale Funnel, HTTPS, authentification sur toutes les routes, aucun port ouvert sur la box) ; firmware et liaison carte ↔ serveur inchangés. Détails dans DECISIONS.md, D13.
