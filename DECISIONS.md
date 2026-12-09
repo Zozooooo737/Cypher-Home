@@ -324,6 +324,7 @@ Base retenue : MongoDB (PyMongo, Docker). Dates en UTC, affichées à l'heure de
 - Modélisation en CadQuery, cotes en paramètres (`cad/test_plate.py` ; `.venv` de `cad/` sous Python 3.13, cadquery 2.8.0, qui ne s'installe pas sous Python 3.15) ; impression sur Bambu Lab A1 mini, PLA, sans support ; fixations par plots et vis autotaraudeuses.
 - Cotes validées par la plaque de test imprimée (2026-12-04) : avant-trous M2 1,8 et M3 2,5 ; LED 5,2 ; DS12A 20,5 ; distance bord haut de la PCB → centre des trous du haut : caméra et buzzer 2,0, BME680 2,5 ; plots du MQ-2 (entraxes 15 × 27,5 centrés) ; carte perfo de 2,0 serrée par les tourniquets (plots de 1,8) ; hauteur des plots : caméra 7,0, buzzer, BME680 et MQ-2 2,0.
 - Corrections demandées après l'essai, non réimprimées : objectif de la caméra Ø 14,4 (centre 0,5 mm plus bas, bord inférieur inchangé) ; trous des boutons 12,9 (centres inchangés) ; coins du logement de la cellule arrondis (R 4,5) ; jupe du BME680 fermée sur les 4 côtés ; plots de l'écran 2,5 (2,0 imprimés + 0,5) ; fenêtre de l'écran 38 × 32 limitée à la zone affichée (vue de l'extérieur, broches à droite, depuis le coin haut gauche de la PCB : x de 6,5 à 44,5, y de 2 à 34).
+- Montage final (2026-12-09) : boîtier imprimé, monté et fonctionnel ; USB-C accessible boîte fermée. Chaleur interne : le BME680 lit +2,4 °C stabilisé (USB-C, boîte fermée, 3 essais) ; pâte adhésive autour de la jupe et 16 trous de 5 mm (dessus et dessous) sans effet mesurable ; correction `BME680_TEMPERATURE_OFFSET_C` = -2,4 °C dans `config.h` (trop basse pendant les ~35 premières minutes, mode batterie non calibré, humidité non corrigée).
 
 ## À valider ou à trancher
 Décisions ouvertes uniquement. Une fois tranchée, la ligne est retirée d'ici et consignée dans « Décidé » avec son identifiant. L'étape qui dépend de chaque décision est indiquée dans `PLAN.md` (« Dépend de »).
@@ -426,3 +427,4 @@ Légende
 - 2026-12-01 : alimentation autonome fonctionnelle sur VIN (7,3 V, 0,75 A), montage provisoire.
 - 2026-12-04 : alimentation autonome validée sur VIN (7,3 V, 0,75 A moyen), autonomie à mesurer.
 - 2026-12-09 : P10.1 terminée : aucun secret dans l'historique Git (229 commits), seuls des modèles à valeurs factices versionnés.
+- 2026-12-09 : P9 terminée : boîtier monté et fonctionnel ; test de chauffe, correction de -2,4 °C sur la température du BME680.
