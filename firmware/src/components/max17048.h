@@ -7,7 +7,7 @@ struct Max17048Data {
     float charge_rate_pct_h;
 };
 
-// Met en place Wire1 (Qwiic) et la jauge ; false si elle ne répond pas
+// Met en place Wire1 (Qwiic), sans réinitialiser la jauge (elle garde son suivi) ; false si elle ne répond pas
 bool max17048_setup();
 
 // Lit la tension, le pourcentage et la vitesse de charge de la batterie ; false si la jauge ne répond pas
