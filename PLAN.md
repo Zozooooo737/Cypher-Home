@@ -264,6 +264,7 @@ Chaque composant validé produit : un module `firmware/src/components/<composant
   - Note (2026-12-04) : cotes des modules validées par la plaque de test imprimée (`cad/test_plate.py`) ; valeurs dans DECISIONS.md, bloc « Boîtier (P9) ». Reste : croquis de la disposition finale et position de l'USB-C.
 - [ ] **P9.2 Modélisation, impression, itérations** (IMPORTANT) : fixation murale, ventilation vers BME680 et MQ-2, champ de la caméra. Livrable : fichiers 3D dans `cad/` + photos. Dépend de : P9.1, P3.3.
 - [ ] **P9.3 Montage final et test de chauffe** (IMPORTANT) : [H] le chauffage du MQ-2 peut fausser la température du BME680, à mesurer. Offset temporaire `BME680_TEMPERATURE_OFFSET_C` (-5 C, ajouté le 2026-11-30) retiré le 2026-12-07 : BME680 éloigné du MQ-2 dans le boîtier. Livrable : photo + mesure. Dépend de : P9.2, P8.3.
+  - Note (2026-12-09) : test de chauffe en USB-C, boîte fermée, 3 essais contre un thermomètre extérieur : écart du BME680 de +1,0 à +1,4 °C à froid, +2,4 °C stabilisé (vers 35 min) ; fond ouvert, retombe à +1,5 °C. Pâte adhésive autour de la jupe et 16 trous de 5 mm (dessus et dessous) : sans effet mesurable. `BME680_TEMPERATURE_OFFSET_C` remis à -2,4 °C (valeur trop basse pendant les ~35 premières minutes ; mode batterie non calibré ; humidité non corrigée, 3 à 7 points au-dessus de la référence). Reste : vérification après flash.
 
 ---
 
