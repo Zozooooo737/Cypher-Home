@@ -332,7 +332,10 @@ void screen_pin_locked(uint8_t seconds) {
 
 void screen_smoke() {
     s_gfx.fillScreen(COL_CRIT_FILL);
-    screen_text_center(24, 3, COL_TEXT, "FUM\x90" "E");
+    screen_text_center(24, 3, COL_TEXT, "FUMEE");
+    for (int16_t i = 0; i < 3; i++) {
+        s_gfx.drawLine(94 + i, 21, 98 + i, 16, COL_TEXT);
+    }
     screen_text_center(54, 2, COL_TEXT2, "ou gaz");
     screen_text_center(110, 1, COL_TEXT2, "\x07 masquer");
     s_smoke_value = -1;
