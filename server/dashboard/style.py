@@ -285,7 +285,8 @@ button{font-family:inherit;cursor:pointer}
 .intrusion{padding:0!important}
 .intrusion>.alert-card{width:100vw;height:100dvh;max-height:100dvh!important;border-radius:0!important}
 .photo-card{padding:12px 16px 16px}
-.header{padding:12px 16px}.brand{font-size:17px}
+.header{padding:12px 16px;gap:8px}.brand{font-size:17px;flex:1 1 0;min-width:0;white-space:nowrap}
+.brand .nicegui-label{overflow:hidden;text-overflow:ellipsis}
 .alerts{order:1}.logout{order:2}.status{order:3;flex-basis:100%}
 .status .pill{flex:1;justify-content:space-between}.part+.part::before{content:none}
 .main{padding:16px;gap:16px}
